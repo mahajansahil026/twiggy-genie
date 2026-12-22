@@ -37,8 +37,8 @@ const filters = rules.extend({
 });
 export const specs: any = {
   search_restaurants: [
-    "Search dish names and cuisines, or supply an exact numbered restaurant name. Get eligible dishes and a filter breakdown. Optional sort is cheapest, fastest or rating. Use offset for more results. Set meal for combination search, quantity per course, max_price for the combined INR cap. Split meals need two separate approvals. Pass dietary restrictions again when adding.",
-    filters,
+    "Search dish names and cuisines, or supply an exact numbered restaurant name. Get eligible dishes and a filter breakdown. Optional sort is cheapest, fastest or rating. Use offset for more results. Set meal for combination search, quantity per course, max_price for the combined INR cap. Split meals need two separate approvals. Pass dietary restrictions again when adding. Use usual=true to look up the first dish of the latest delivered personal order, rechecked against current restrictions.",
+    filters.extend({ usual: z.boolean().optional() }),
   ],
   get_menu: [
     "List eligible dishes. Pass replace_dish_id to compare hypothetical cart totals and ETAs. Use returned version as expected_version on swap.",
@@ -147,7 +147,7 @@ function detail(d: any, p: any) {
     eta: d.prep_minutes + travel,
   };
 }
-export async function search(p: any, a: any, state?: any) {
+export async function search(p: any, a: any, state?: any, usualDish?: string) {
   const results: any[] = [];
   const lines = state ? cart(state).lines : [];
   const current = a.for_cart && lines.length ? lines : [];
@@ -186,6 +186,7 @@ export async function search(p: any, a: any, state?: any) {
   for (const d of menu) {
     const r = items[d.restaurant_id];
     if (
+      (a.usual && d.id !== usualDish) ||
       r.city !== p.city ||
       (a.restaurant_id && a.restaurant_id !== r.id) ||
       (current.length && r.id !== current[0].restaurant_id)
@@ -310,16 +311,31 @@ export function cart(s: any) {
   );
   const total = lines.reduce((n, x) => n + x.price * x.quantity, 0);
   const eta = Math.max(0, ...lines.map((x) => x.eta));
-  demand(
-    total <= Math.min(s.profile.budget, s.rules.max_price ?? Infinity),
-    "BUDGET_EXCEEDED",
-  );
+  const cap = Math.min(s.profile.budget, s.rules.max_price ?? Infinity);
+  // The companion is a separate checkout, but its cost is already reserved.
+  const remaining = cap - (s.split?.combined ?? total);
+  demand(remaining >= 0, "BUDGET_EXCEEDED");
   demand(eta <= (s.rules.max_eta_minutes ?? Infinity), "ETA_EXCEEDED");
   return {
     lines,
     total,
     eta,
     version: s.version,
+    limits: {
+      cap,
+      remaining,
+      diet: ["jain", "veg", "eggetarian", "nonveg"].find(
+        (d) => d === s.rules.diet || d === s.profile.diet,
+      ),
+      excludes: [
+        ...new Set<string>(
+          [...s.profile.allergens, ...(s.rules.allergens ?? [])].map(norm),
+        ),
+      ].sort(),
+      ...(s.rules.max_eta_minutes < 99999
+        ? { minutes: s.rules.max_eta_minutes }
+        : {}),
+    },
     ...(s.sharing || members(s).length
       ? {
           shares: shareAmounts(s, total),
@@ -497,6 +513,15 @@ export async function run(owner: string, name: string, args: any) {
   }
   if (["search_restaurants", "get_menu"].includes(name)) {
     const s = await stateFor(owner);
+    // History is opt-in. Only the dish ID feeds the current search.
+    if (a.usual) {
+      demand(!a.meal, "INVALID_SEARCH");
+      const [last] = await sql(
+        "select receipt->'lines'->0->>'id' as dish from purchases where owner=$1 and cancelled=false and placed<=$2 and receipt->'shares' is null and receipt->'split' is null order by placed desc, id limit 1",
+        [owner, Date.now() - 60000],
+      );
+      return search(s.profile, a, s, last?.dish);
+    }
     return search(s.profile, a, s);
   }
   if (name === "view_cart") return cart(await stateFor(owner));

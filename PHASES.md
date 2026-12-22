@@ -25,3 +25,11 @@ Publish the reviewed source and deploy one persistent service. Run the SDK suite
 ## Phase 4 • Group readiness and language polish
 
 [Phase 4 walkthrough](PHASE4-WALKTHROUGH.md) covers shared subtotals, host review locks, semantic follow-ups, the redesigned web app, editable voice transcripts and multilingual examples. The new tests check stale approvals, concurrent guest additions and ambiguous requests.
+
+## Phase 5 • Robustness and release checks
+
+[Phase 5](PHASE5-WALKTHROUGH.md) added thirty ordering regressions, phrase streaming and database-backed status snapshots.
+
+## Phase 6 • Final verification and walkthrough
+
+[Phase 6](PHASE6-WALKTHROUGH.md) adds exact personal dish lookup, visible order limits, multilingual follow-ups, a daily public check and a step-by-step rehearsal. See [submission](SUBMISSION.md) for the three lines and two URLs.

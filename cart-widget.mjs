@@ -16,6 +16,21 @@ function show(result) {
     ? "₹" + cart.total + " · " + cart.eta + " min"
     : "Your cart is empty";
   panel.append(total);
+  if (cart.lines.length && cart.limits) {
+    const info = document.createElement("p");
+    const { cap, remaining, diet, excludes, minutes } = cart.limits;
+    info.textContent = [
+      "₹" +
+        remaining +
+        " left of ₹" +
+        cap +
+        (cart.split ? " after dessert" : ""),
+      diet,
+      ...(minutes ? ["within " + minutes + " min"] : []),
+      ...excludes.map((x) => "no " + x.replaceAll("_", " ")),
+    ].join(" · ");
+    panel.append(info);
+  }
 }
 app.ontoolresult = show;
 document.querySelector("button").onclick = async () =>

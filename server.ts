@@ -149,6 +149,16 @@ const basket = {
   total: z.number(),
   eta: z.number(),
   version: z.number(),
+  // Historical receipts from before this field was introduced still work.
+  limits: z
+    .object({
+      cap: z.number().int(),
+      remaining: z.number().int(),
+      diet: z.string(),
+      excludes: z.array(z.string()),
+      minutes: z.number().int().optional(),
+    })
+    .optional(),
   groupLocked: z.boolean().optional(),
   sharing: z.boolean().optional(),
   shares: z

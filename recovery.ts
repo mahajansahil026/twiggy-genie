@@ -99,7 +99,7 @@ export function parsePrice(t: string) {
   // Catalog prices are whole rupees. Round each inclusive or exclusive limit
   // before taking the minimum, keeping delivery times out of the price parser.
   for (const m of clean.matchAll(
-    /(?:\b(?:under|below|less than|budget(?: of| is)?|within|at most|up to|(?:no|not|(?:do not|don't|must not) spend) more than|not over|(?:do not|don't|must not) exceed|cap(?: it)? at|max(?:imum)?(?: total| price)?|tak)\s*[:=]?\s*(?:₹|rs\.?|inr)?|₹|\brs\.?|\binr)\s*(-?\d+(?:\.\d+)?)\b(?!\s*(?:min|hours?|hrs?))|\b(\d+(?:\.\d+)?)\s*(?:ke andar|se kam|tak|rupees|rs|inr)\b/gi,
+    /(?:\b(?:under|below|less than|budget(?: of| is)?|within|at most|up to|(?:no|not|(?:do not|don't|must not) spend) more than|not over|(?:do not|don't|must not) exceed|cap(?: it)? at|max(?:imum)?(?: total| price)?|tak)\s*[:=]?\s*(?:₹|rs\.?|inr)?|₹|\brs\.?|\binr)\s*(-?\d+(?:\.\d+)?)\b(?!\s*(?:min|hours?|hrs?|[mh]\b)|\.\d)|\b(\d+(?:\.\d+)?)\s*(?:ke andar|se kam|tak|rupees|rs|inr)\b/gi,
   )) {
     const amount = Number(m[1] || m[2]);
     const strict =
@@ -112,9 +112,12 @@ export function parsePrice(t: string) {
 export function parseMinutes(text: string) {
   const limits = Array.from(
     text.matchAll(
-      /(?:(under|below|less than)\s+)?(\d+)\s*(?:mins?|minutes?)\b/g,
+      /(?:(under|below|less than)\s+)?(\d+(?:\.\d+)?)\s*(mins?|minutes?|m|hours?|hrs?|h)\b(?:\s+(se kam)\b)?/g,
     ),
-    (m) => Number(m[2]) - Number(!!m[1]),
+    (m) => {
+      const minutes = Number(m[2]) * (m[3].startsWith("h") ? 60 : 1);
+      return m[1] || m[4] ? Math.ceil(minutes) - 1 : Math.floor(minutes);
+    },
   );
   if (limits.length) return Math.min(...limits);
 }

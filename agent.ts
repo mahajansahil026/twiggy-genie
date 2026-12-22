@@ -149,6 +149,15 @@ async function interpret(t: string, emit: any) {
     )
       a.clarification = "What dish or cuisine would you like?";
   }
+  if (
+    /^(?:(?:find|order|show me|get me) )?(?:my usual|my last dish|wahi phir se)(?:$| (?:under|within|without|no |bina |below|₹|please))/.test(
+      t,
+    )
+  ) {
+    a.usual = true;
+    delete a.clarification;
+    delete a.query;
+  }
   const meal = parseMeal(t);
   if (meal) {
     a.meal = meal;
@@ -162,6 +171,7 @@ async function interpret(t: string, emit: any) {
   if (
     t.startsWith("find ") &&
     !meal &&
+    !a.usual &&
     !a.query &&
     !/\d|diet|vegetarian|veg|allerg|spicy/.test(t)
   )
@@ -289,9 +299,22 @@ export async function chat(
     const previous = candidates.get(session);
     candidates.delete(session);
     let retry = previous?.failed ? changeSearch(t, previous.args) : undefined;
-    const selected = previous?.choices?.find(
-      (q: string) => q === catalogueQuery(t),
+    const named = previous?.choices && catalogueQuery(t);
+    // "Masala dosa" refines the "dosa" branch. Keep the specific query.
+    const ordinal = t.match(
+      /^(?:option )?(first|second|third|[1-3])(?: one)?$/,
     );
+    const position =
+      ordinal &&
+      ({ first: 1, second: 2, third: 3 }[ordinal[1]] ?? Number(ordinal[1]));
+    const selected = position
+      ? previous?.choices?.[position - 1]
+      : named &&
+          previous.choices.some((q: string) =>
+            (" " + named + " ").includes(" " + q + " "),
+          )
+        ? named
+        : undefined;
     const consent = /^(yes|confirm|haan|han|ha|place order|yes please)$/.test(
       t,
     );
@@ -310,14 +333,45 @@ export async function chat(
     // new limits, then intersect them with the original filters and version.
     const replacement =
       previous?.failed && !previous.args.meal && /^try .+ instead$/.test(t);
-    if (selected || replacement) {
+    const narrowing =
+      /^(?:only |and |also |keep it |make it |show me )?(?:under|below|within|less than|up to|at most|without|no |avoid |bina |milder|mild|spicy|jain|vegetarian|rated |rating |at least |₹|\d+\s*(?:se kam|tak|minutes?|rupees|ke andar))/.test(
+        t,
+      );
+    const sortOnly =
+      /^(?:cheapest|fastest|quickest|soonest|top rated|highest rated)(?: one| please)?$/.test(
+        t,
+      );
+    // A filter or sort is not an answer to a pending dish choice.
+    if (!selected && previous?.choices && (narrowing || sortOnly)) {
       const delta = await interpret(t, emit);
+      if (delta.blocked) return delta.blocked;
+      const args = refine(previous.args, delta.filters);
+      candidates.set(session, { ...previous, args });
+      emit({ actions: previous.choices });
+      return "Which would you prefer, " + previous.choices.join(" or ") + "?";
+    }
+    if (selected || replacement) {
+      const delta = await interpret(position ? selected : t, emit);
       if (delta.blocked) return delta.blocked;
       if (delta.filters.clarification) return delta.filters.clarification;
       const query = selected ?? delta.filters.query;
       if (!query) return "Which dish would you like instead?";
       retry = { ...refine(previous.args, delta.filters), query, offset: 0 };
       if (parsePeople(t) != null) retry.quantity = delta.filters.quantity;
+    }
+    if (
+      !retry &&
+      previous?.ids &&
+      !previous.meals &&
+      narrowing &&
+      t !== "milder"
+    ) {
+      const delta = await interpret(t, emit);
+      if (delta.blocked) return delta.blocked;
+      if (delta.filters.choices) return delta.filters.clarification;
+      const { query, ...base } = previous.args;
+      retry = refine({ ...base, offset: 0 }, delta.filters);
+      retry.query = delta.filters.query ?? query;
     }
     if (!retry && previous?.ids?.length && !previous.meals) {
       const compare = t.match(
@@ -420,23 +474,6 @@ export async function chat(
           sort
         ) {
           retry = { ...previous.args, sort, offset: 0 };
-        } else if (
-          /^(?:only |and |also |keep it |make it |show me )?(?:under|below|within|less than|up to|at most|without|no |avoid |bina |milder|mild|spicy|jain|vegetarian|rated |rating |at least |₹|\d+\s*(?:se kam|tak|minutes?|rupees|ke andar))/.test(
-            t,
-          )
-        ) {
-          const delta = await interpret(t, emit);
-          if (delta.blocked) return delta.blocked;
-          if (delta.filters?.choices) return delta.filters.clarification;
-          if (
-            !delta.filters.allergens?.length &&
-            /without|avoid |bina |no /.test(t) &&
-            !delta.filters.diet
-          )
-            return "I cannot verify that exclusion. What other request should I check?";
-          const { query, ...base } = previous.args;
-          retry = refine({ ...base, offset: 0 }, delta.filters);
-          retry.query = delta.filters.query ?? query;
         }
       }
     }
@@ -641,7 +678,7 @@ export async function chat(
     const index = t.match(
       /^(?:choose |option |alternative |pick |add |the )?(first|second|third|[1-6])(?: one| option)?$/,
     );
-    if (pick || index) {
+    if (!retry && (pick || index)) {
       const pos = index
         ? ({ first: 1, second: 2, third: 3 }[index[1]] ?? Number(index[1])) - 1
         : 0;
@@ -764,6 +801,8 @@ export async function chat(
       );
     }
     if (!results.count) {
+      if (args.usual)
+        return "I couldn't find an eligible dish from your last delivered personal order. What would you like to search for?";
       const b = results.breakdown;
       const reason = explain(b, args.query);
       emit({ breakdown: b });
@@ -857,6 +896,7 @@ export async function chat(
     });
     if (
       !guestSearch &&
+      !args.usual &&
       !retry &&
       /^(order |get me |mangwa )/.test(t) &&
       !from
@@ -885,6 +925,12 @@ export async function chat(
         " विकल्प मिले। " +
         results.dishes[0].name +
         " से शुरू करें? समीक्षा के लिए एक विकल्प चुनें।"
+      );
+    if (args.usual)
+      return (
+        "Your last personal order included " +
+        results.dishes[0].name +
+        ". I've rechecked your current limits. Select the dish to review it."
       );
     if (args.offset || args.sort)
       return (

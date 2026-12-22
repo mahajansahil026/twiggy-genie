@@ -48,6 +48,14 @@ try {
       .waitFor();
     await p.locator(".dish button").first().click();
     await p.getByText("Yes, confirm").waitFor();
+    const limits = p.locator(".cart-limits");
+    await limits.waitFor({ state: "attached" });
+    assert.match(await limits.textContent(), /₹299.*within 30 min.*no peanut/);
+    const spent = await p
+      .getByLabel("Order budget used")
+      .evaluate((el) => [el.max, el.value]);
+    assert.equal(spent[0], 299);
+    assert(spent[1] > 0 && spent[1] <= spent[0]);
 
     if (width === 1280) {
       const input = p.getByLabel("Message Genie");

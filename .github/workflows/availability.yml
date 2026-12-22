@@ -1,0 +1,32 @@
+name: Twiggy public availability
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['check-live.mjs', '.github/workflows/availability.yml']
+  schedule:
+    # Approximately 09:17 in India. Cron has no year field, so guard it below.
+    - cron: '47 3 23-31 12 *'
+    - cron: '47 3 * 1 *'
+permissions:
+  contents: read
+jobs:
+  availability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - id: window
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" != schedule || "$(date -u +%Y%m%d)" -le 20270131 ]]; then
+            echo "active=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.window.outputs.active == 'true'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - if: steps.window.outputs.active == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: steps.window.outputs.active == 'true'
+        run: node check-live.mjs

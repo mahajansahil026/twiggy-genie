@@ -71,13 +71,14 @@ try {
   await f.getByText("Your cart is empty").waitFor();
   const res = await mcp.callTool({
     name: "add_to_cart",
-    arguments: { dish_id: "D2114" },
+    arguments: { dish_id: "D2114", max_price: 299, allergens: ["peanut"] },
   });
   assert(!res.isError);
   await f.getByText("Refresh cart").click();
   await f.getByText(/1 × Mysore Masala Dosa/).waitFor();
   const total = await f.locator("strong").innerText();
   assert.match(total, /₹272/);
+  await f.getByText(/₹27 left of ₹299 · veg · no peanut/).waitFor();
   assert.deepEqual(errors, []);
   console.log(
     "PASS official MCP Apps bridge, rendered empty state and live authenticated refresh",

@@ -19,6 +19,11 @@ export function exclusions(text: string) {
   if (/\blactose[- ]intoleran(?:ce|t)\b/.test(text)) tags.add("dairy");
   let rest = text
     .replaceAll("#", " ")
+    .replace(
+      /\b(?:(?:cannot|can’t|can't|can not|don't|do not) (?:eat|have|consume|include)|intolerant to|leave out|free of|free from)\b/g,
+      "avoid",
+    )
+    .replace(/\bse allergy(?: hai)?\b/g, "allergy")
     .replace(/\bno more than\b/g, "at most")
     .replace(
       /\b(?:meat[- ]free|no meat|no non[- ]?veg|no spice|no dessert|without dessert|bilkul teekha nahi)\b/g,
@@ -46,7 +51,7 @@ export function exclusions(text: string) {
       )
       .replace(/#\s+(?:allerg(?:y|ies)|nahi|mat)\b/g, "#")
       .replace(
-        /#\s*(?:(?:,|\/|&|\band\b|\bor\b|\baur\b)\s*)+(?=i\b|i'm\b|under\b|within\b|below\b|at most\b|veg\b|vegetarian\b|jain\b|spicy\b|mild\b|please\b|₹|\d)/g,
+        /#\s*(?:(?:,|\/|&|\band\b|\bor\b|\baur\b)\s*)+(?=i\b|i'm\b|under\b|within\b|below\b|at most\b|up to\b|veg\b|vegetarian\b|jain\b|spicy\b|mild\b|please\b|₹|\d)/g,
         "# ",
       );
     if (

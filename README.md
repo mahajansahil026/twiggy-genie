@@ -4,6 +4,16 @@
 
 A simulated food-ordering assistant for six Indian cities. Use the React chat or an authenticated MCP client. All orders stay in the simulation. There is no payment or delivery integration.
 
+## Phase 6 • Try the final build
+
+[Step-by-step rehearsal](PHASE6-WALKTHROUGH.md) · [Final submission](SUBMISSION.md) · [Public availability](https://github.com/mahajansahil026/twiggy-genie/actions/workflows/availability.yml) · [24 additional tests](phase6.ts)
+
+1. Choose **Try the demo**. Ask **order dosa under ₹300, within 30 min, no peanuts**. At ₹272 the current order has ₹27 left, even though the profile budget is ₹500. Web chat and the MCP cart card read the same calculation. Split meal headroom also accounts for the reserved second checkout.
+2. Say **make it two**. The cart keeps the permitted quantity. Review the order and explicitly approve it. After delivery, **find my usual** searches for the exact first dish of the latest eligible personal receipt. The result still needs a selection and a fresh preview. The corresponding MCP call is `search_restaurants` with `{"usual":true}`.
+3. Try **डोसा तीन सौ रुपये तक बिना मूंगफली** in a fresh cart. Other supported inputs include **within 15m**, **in a quarter of an hour**, and **I cannot eat peanuts or sesame**. The last example asks for a different request because sesame is unverified.
+
+Run `npm run test:phase6` against the sandbox. The extended lifecycle test observes separate personal and shared orders. Run `npm run check:live` to verify the public frontend, database health, model configuration and recorded evaluation without placing an order. [GitHub Actions](.github/workflows/availability.yml) requests a daily sample at approximately 09:17 IST through 31 January 2027. A successful sample cannot establish continuous uptime. The Eval panel remains a versioned Phase 5 benchmark.
+
 ## Phase 5 • Release review
 
 [18-minute walkthrough](PHASE5-WALKTHROUGH.md) · [Submission checklist](SUBMISSION.md) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md) · [Build and tests](https://github.com/mahajansahil026/twiggy-genie/actions)

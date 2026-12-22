@@ -496,7 +496,9 @@ function App() {
   const p = me?.profile || initial,
     c = me?.cart,
     o = me?.orders[0],
-    usual = me?.orders.find((x: any) => x.status === "DELIVERED");
+    usual = me?.orders.find(
+      (x: any) => x.status === "DELIVERED" && !x.shares && !x.split,
+    );
   const profileForm = (
     <form
       className="form"
@@ -732,11 +734,7 @@ function App() {
                   <Ideas pick={send} disabled={busy} />
                   <WeatherChoice key={p.city} city={p.city} send={send} />
                   {usual && (
-                    <button
-                      onClick={() =>
-                        send("find " + usual.lines[0].name.split(" (")[0])
-                      }
-                    >
+                    <button onClick={() => send("find my usual")}>
                       Find my usual · {usual.lines[0].name}
                     </button>
                   )}
@@ -1087,20 +1085,33 @@ function App() {
                     approval. Combined ₹{c.split.combined}.
                   </div>
                 )}
+                <div className="cart-limits" aria-label="Active order limits">
+                  <b>Order limit · ₹{c.limits.cap}</b>
+                  <small>
+                    {c.limits.diet}
+                    {c.limits.minutes
+                      ? " · within " + c.limits.minutes + " min"
+                      : ""}
+                    {c.limits.excludes.map(
+                      (x: string) => " · no " + x.replaceAll("_", " "),
+                    )}
+                  </small>
+                </div>
                 <div className="subtotal">
                   <div className="row">
                     <b>Subtotal</b>
                     <b>₹{c.total}</b>
                   </div>
                   <meter
-                    aria-label="Profile budget used"
+                    aria-label="Order budget used"
                     min={0}
-                    max={p.budget}
-                    value={c.total}
+                    max={c.limits.cap}
+                    value={c.split?.combined ?? c.total}
                   />
                 </div>
                 <p>
-                  <Clock /> {c.eta} min estimated · ₹{p.budget - c.total} left
+                  <Clock /> {c.eta} min estimated · ₹{c.limits.remaining} left
+                  {c.split && " after dessert"}
                 </p>
                 <button
                   className="primary wide"

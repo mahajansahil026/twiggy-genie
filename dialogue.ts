@@ -112,6 +112,13 @@ const words: Record<string, string> = {
   रुपये: "rupees",
   रुपए: "rupees",
   मिनट: "minutes",
+  सौ: "sau",
+  आधा: "half",
+  घंटा: "hour",
+  घंटे: "hours",
+  बीस: "20",
+  तीस: "30",
+  पंद्रह: "15",
   एक: "one",
   दो: "two",
   तीन: "three",
@@ -143,6 +150,18 @@ const words: Record<string, string> = {
   कृपया: "please",
   भी: "also",
 };
+const hundreds: Record<string, number> = {
+  ek: 1,
+  one: 1,
+  do: 2,
+  two: 2,
+  teen: 3,
+  three: 3,
+  chaar: 4,
+  four: 4,
+  paanch: 5,
+  five: 5,
+};
 export function normalizeTurn(message: string) {
   const raw = message
     .trim()
@@ -155,6 +174,17 @@ export function normalizeTurn(message: string) {
   const t = raw
     .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 2406))
     .replace(/[\u0900-\u0963\u0970-\u097f]+/g, (w) => words[w] ?? w)
+    .replace(/[’]/g, "'")
+    .replace(
+      /\b(ek|one|do|two|teen|three|chaar|four|paanch|five) (?:sau|hundred)\b/g,
+      (_, n) => String(100 * hundreds[n]),
+    )
+    .replace(/\b(?:a )?quarter (?:of )?an hour\b/g, "15 minutes")
+    .replace(/\bhalf (?:an )?hour\b/g, "30 minutes")
+    .replace(
+      /\b(\d+(?:\.\d+)?)(m|mins?|minutes?|h|hrs?|hours?|rs|inr)\b/g,
+      "$1 $2",
+    )
     .replace(/\b(\d+)\s*rupees\s+(se kam|tak|ke andar)\b/g, "$1 $2")
     .replace(/\bkam spicy\b/g, "mild")
     .replace(/\bspicy nahi\b/g, "not spicy")

@@ -61,6 +61,12 @@ async function nextData() {
     buffer += value;
   }
 }
+const personal = await make();
+const call = (name, args = {}) => http("tools/" + name, args, personal);
+await call("add_to_cart", { dish_id: "D2114" });
+const preview = await call("preview_order");
+await call("place_order", { confirmation_id: preview.confirmation_id });
+assert.equal((await call("search_restaurants", { usual: true })).count, 0);
 const observed = new Set();
 const start = Date.now();
 while (Date.now() - start < 95000) {
@@ -84,7 +90,47 @@ for (const status of observed) {
   assert.equal(event.cart.total, 0);
 }
 assert.equal((await http("me", undefined, bob)).orders.length, 0);
-await Promise.all([alice, bob].map((t) => http("logout", {}, t)));
+assert.equal(
+  (await tool("search_restaurants", { usual: true })).count,
+  0,
+  "group order was used as a personal preference",
+);
+const events = async (message) => {
+  const answer = await fetch(base + "/api/chat", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + personal,
+    },
+    body: JSON.stringify({ message }),
+    signal: AbortSignal.timeout(25000),
+  });
+  assert(answer.ok);
+  return (await answer.text())
+    .trim()
+    .split("\n")
+    .map((row) => JSON.parse(row));
+};
+// A separate personal order started after the group order.
+for (let attempt = 0; attempt < 8; attempt++) {
+  if ((await call("search_restaurants", { usual: true })).count) break;
+  await wait(1000);
+}
+const choices = await events("order my usual");
+assert.deepEqual(
+  choices.find((e) => e.dishes)?.dishes.map((x) => x.id),
+  ["D2114"],
+);
+assert(!choices.some((e) => e.tool === "add_to_cart" || e.preview));
+assert.equal((await call("view_cart")).total, 0);
+const blocked = await events("find my usual under ₹200");
+assert(!blocked.some((e) => e.dishes?.length || e.preview));
+assert.equal((await call("view_cart")).total, 0);
+assert.equal((await http("me", undefined, personal)).orders.length, 1);
+console.log(
+  "PASS opt-in personal memory, current budget, group exclusion and no automatic reorder",
+);
+await Promise.all([alice, bob, personal].map((t) => http("logout", {}, t)));
 assert.equal(await nextData(), null, "Expected the stream to end after logout");
 console.log(
   "PASS lifecycle, changed-only SSE updates, logout and cross-account separation",

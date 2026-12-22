@@ -50,6 +50,19 @@ for (const [i, status] of [
     status,
   );
 }
+const historySearch = () => run(uid, "search_restaurants", { usual: true });
+assert.equal((await historySearch()).count, 0);
+await sql("update purchases set placed=$1 where id=$2", [
+  Date.now() - 75000,
+  result.order_id,
+]);
+assert.equal((await historySearch()).dishes[0].id, "D2114");
+items.R085.is_open = false;
+assert.equal((await historySearch()).count, 0);
+items.R085.is_open = true;
+await sql("update purchases set cancelled=true where id=$1", [result.order_id]);
+assert.equal((await historySearch()).count, 0);
+console.log("PASS history excludes active, closed and cancelled selections");
 const dish = items.D2114;
 assert.equal(
   eligible({ ...dish, jain_friendly: false }, { ...p, diet: "jain" }),
