@@ -14,6 +14,7 @@
     "policy": "tsx policy.ts",
     "reliability": "tsx eval.ts --repeat",
     "challenges": "tsx challenges.ts",
+    "test:lifecycle": "node lifecycle.mjs",
     "release:check": "node release-check.mjs",
     "test:restart": "node release-check.mjs --restart",
     "inspector:install": "npm install --prefix ./data/inspector --ignore-scripts --no-save --no-audit --no-fund @modelcontextprotocol/inspector@2.20.0",

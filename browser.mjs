@@ -28,7 +28,7 @@ try {
     }
     await tap("Spicy under ₹300");
     await p
-      .getByText(/tool calls · AI details/)
+      .getByText(/tool calls? · AI details/)
       .first()
       .waitFor();
     await p.locator(".dish button").first().click();

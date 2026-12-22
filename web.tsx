@@ -658,7 +658,8 @@ function App() {
                     <div className="user">{m.user}</div>
                     <details>
                       <summary>
-                        {m.tools.length} tool calls
+                        {m.tools.length}{" "}
+                        {m.tools.length === 1 ? "tool call" : "tool calls"}
                         {m.models?.length ? " · AI details" : ""}
                       </summary>
                       {m.models?.map((x: any, j: number) => (

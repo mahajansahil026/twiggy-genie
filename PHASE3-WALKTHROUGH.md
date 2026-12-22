@@ -27,6 +27,8 @@ Use a fresh demo account. It starts in Bengaluru with a ₹500 vegetarian profil
 4. [release-check.mjs](release-check.mjs) inspects a completed inference event and a numeric embedding similarity. Then it stages, confirms, cancels, creates another cart and compares snapshots. In restart mode it terminates only its own test process and relaunches it against the same database. A bare “yes” must ask for review.
 5. [test.ts](test.ts) uses two authenticated clients, a foreign preview, concurrent placement, cancellation, a revoked invite, a large purchase and a stale swap. [policy.ts](policy.ts) tests expiry, restaurant closure, rollback and an atomic model quota. [inspect.mjs](inspect.mjs) invokes the official Inspector with temporary credentials, logs out and removes its local test configuration.
 
+**Live tracking exercise.** The [lifecycle test](lifecycle.mjs) creates a host and guest, checks an invited ₹272 dosa appears only in the host cart, confirms the simulated order and observes all five stages over about a minute. On the public run delivery was visible at 61 seconds. The script checks the guest has no access to the host order history. This is a separate scenario from the 40-case scorer.
+
 ## What the measurements support
 
 | Execution path | Passed | Detected violations | Mean time per case | p95 |
@@ -63,6 +65,7 @@ $env:BASE = "https://your-deployed-origin"
 $env:REPORT_DIR = "data/recheck"
 npm.cmd run release:check
 npm.cmd run test:inspector
+npm.cmd run test:lifecycle
 npm.cmd test
 npm.cmd run browser
 npm.cmd run eval
