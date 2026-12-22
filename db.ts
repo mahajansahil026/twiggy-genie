@@ -131,6 +131,13 @@ export async function change(
     return result;
   });
 }
+export async function inviteOwner(code: string, query: Query = sql) {
+  const [invite] = await query(
+    "select owner from invites where code=$1 and expires>$2",
+    [code, Date.now()],
+  );
+  return invite?.owner as string | undefined;
+}
 export const stateFor = async (owner: string) =>
   (await sql("select state from accounts where id=$1", [owner]))[0].state;
 export const initial = (p: any) => ({

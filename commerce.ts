@@ -25,6 +25,8 @@ const rules = z.object({
 const filters = rules.extend({
   meal: mealType.optional(),
   for_cart: z.boolean().optional(),
+  sort: z.enum(["fastest", "cheapest", "rating"]).optional(),
+  offset: z.number().int().min(0).max(3000).optional(),
   meaning: z.string().max(600).optional(),
   query: z.string().max(100).optional(),
   cuisine: id.optional(),
@@ -34,7 +36,7 @@ const filters = rules.extend({
 });
 export const specs: any = {
   search_restaurants: [
-    "Search dish names and cuisines, or supply an exact numbered restaurant name. Get eligible dishes and a filter breakdown. Set meal for combination search, quantity per course, max_price for the combined INR cap. Split meals need two separate approvals. Pass dietary restrictions again when adding.",
+    "Search dish names and cuisines, or supply an exact numbered restaurant name. Get eligible dishes and a filter breakdown. Optional sort is cheapest, fastest or rating. Use offset for more results. Set meal for combination search, quantity per course, max_price for the combined INR cap. Split meals need two separate approvals. Pass dietary restrictions again when adding.",
     filters,
   ],
   get_menu: [
@@ -257,12 +259,41 @@ export async function search(p: any, a: any, state?: any) {
       a.id.localeCompare(b.id),
   );
   await rank(a.meaning, results);
+  // Stable sort on the entire eligible pool. Semantic rank breaks ties.
+  if (a.sort === "fastest") results.sort((x, y) => x.eta - y.eta);
+  if (a.sort === "cheapest") results.sort((x, y) => x.total - y.total);
+  if (a.sort === "rating") results.sort((x, y) => y.rating - x.rating);
+  const offset = a.offset ?? 0;
   return {
     count: results.length,
     breakdown: stats,
     version: state?.version,
-    dishes: results.slice(0, a.limit ?? (a.restaurant_id ? 25 : 8)),
+    dishes: results.slice(
+      offset,
+      offset + (a.limit ?? (a.restaurant_id ? 25 : 8)),
+    ),
   };
+}
+// Keep participant keys in account state. The receipt contains only aliases
+// and amounts. Unassigned portions belong to the host.
+type Member = { label: string; portions: Record<string, number> };
+function members(s: any) {
+  return Object.values(s.members ?? {}) as Member[];
+}
+function shareAmounts(s: any, total: number) {
+  const guests = members(s)
+    .map(({ label, portions }) => ({
+      label,
+      total: Object.entries(portions).reduce(
+        (sum, [id, n]) => sum + items[id].price * n,
+        0,
+      ),
+    }))
+    .filter((x) => x.total > 0)
+    .sort((a, b) => a.label.localeCompare(b.label));
+  const remainder = total - guests.reduce((sum, x) => sum + x.total, 0);
+  demand(remainder >= 0, "GUEST_PORTIONS");
+  return [{ label: "Host", total: remainder }, ...guests];
 }
 export function cart(s: any) {
   const lines = Object.keys(s.cart).map((id) => {
@@ -288,6 +319,13 @@ export function cart(s: any) {
     total,
     eta,
     version: s.version,
+    ...(s.sharing || members(s).length
+      ? {
+          shares: shareAmounts(s, total),
+          groupLocked: !!s.groupLocked,
+          sharing: !!s.sharing,
+        }
+      : {}),
     ...(s.split ? { split: s.split } : {}),
     ...(s.next ? { next: s.next } : {}),
   };
@@ -360,12 +398,27 @@ export function edit(s: any, a: any) {
   // A manual change cancels the follow-up suggestion, never an already placed order.
   delete s.next;
   delete s.split;
-  if (op === "clear") s.cart = {};
-  else {
+  if (op === "clear") {
+    s.cart = {};
+    delete s.members;
+    delete s.sharing;
+    delete s.groupLocked;
+  } else {
     demand(/^D\d{4}$/.test(key) && items[key], "UNKNOWN_DISH");
-    if (op === "remove") delete s.cart[key];
-    else {
+    if (op === "remove") {
+      delete s.cart[key];
+      for (const person of members(s)) delete person.portions[key];
+    } else {
+      if (op === "set")
+        demand(
+          n >= members(s).reduce((a, p) => a + (p.portions[key] || 0), 0),
+          "GUEST_PORTIONS",
+        );
       if (op === "swap") {
+        demand(
+          !members(s).some((p) => p.portions[a.replace_dish_id]),
+          "GUEST_PORTIONS",
+        );
         demand(Object.hasOwn(s.cart, a.replace_dish_id), "MISSING_ORIGINAL");
         delete s.cart[a.replace_dish_id];
       }
@@ -447,8 +500,13 @@ export async function run(owner: string, name: string, args: any) {
   }
   if (name === "view_cart") return cart(await stateFor(owner));
   return change(owner, async (s, q) => {
-    if (name === "add_to_cart") return edit(s, a);
+    if (name === "add_to_cart") {
+      if (a.operation === "clear" && s.sharing)
+        await q("delete from invites where owner=$1", [owner]);
+      return edit(s, a);
+    }
     if (name === "preview_order" || name === "place_order") {
+      if (name === "preview_order" && s.sharing) s.groupLocked = true;
       const receipt = cart(s);
       demand(receipt.total, "EMPTY_CART");
       if (s.split) {
@@ -506,6 +564,7 @@ export async function run(owner: string, name: string, args: any) {
         "insert into purchases(id,owner,placed,receipt) values($1,$2,$3,$4::text::jsonb) returning *",
         [key, owner, Date.now(), JSON.stringify(receipt)],
       );
+      if (s.sharing) await q("delete from invites where owner=$1", [owner]);
       edit(s, { operation: "clear" });
       if (receipt.split) s.next = { ...receipt.split, order_id: key };
       return order(r);

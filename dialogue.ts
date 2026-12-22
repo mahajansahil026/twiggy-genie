@@ -1,0 +1,238 @@
+// Keep command translation separate from consent. Never drop unknown words
+// from an affirmative request. The complete utterance must match a command.
+const commands: Record<string, string> = {
+  हाँ: "yes",
+  हां: "yes",
+  "जी हाँ": "yes",
+  "जी हां": "yes",
+  नहीं: "no",
+  नही: "no",
+  रुको: "no",
+  "रद्द करो": "no",
+  पहला: "option 1",
+  दूसरा: "option 2",
+  तीसरा: "option 3",
+  "पहला वाला": "option 1",
+  "दूसरा वाला": "option 2",
+  "पहला विकल्प": "option 1",
+  "दूसरा विकल्प": "option 2",
+  "पहले दो की तुलना करो": "compare 1 and 2",
+  "तुलना करो": "compare 1 and 2",
+  "और दिखाओ": "more options",
+  "सबसे सस्ता": "cheapest",
+  "सबसे सस्ता दिखाओ": "cheapest",
+  "सबसे जल्दी": "fastest",
+  "सबसे तेज़": "fastest",
+  "दो कर दो": "make it two",
+  "एक कर दो": "make it one",
+  "तीन कर दो": "make it three",
+  "कार्ट दिखाओ": "view cart",
+  "कार्ट खाली करो": "clear cart",
+  "ऑर्डर दिखाओ": "review",
+  "पुष्टि करो": "review",
+  "ऑर्डर कहाँ है": "track",
+  "ऑर्डर रद्द करो": "cancel order",
+  "कम तीखा": "less spicy",
+  "कम तीखा करो": "less spicy",
+  "pehla wala": "option 1",
+  "dusra wala": "option 2",
+  "aur dikhao": "more options",
+  "sabse sasta": "cheapest",
+  "sabse jaldi": "fastest",
+  "dono compare karo": "compare 1 and 2",
+  "ek kar do": "make it one",
+  "teen kar do": "make it three",
+  "cart dikhao": "view cart",
+};
+const words: Record<string, string> = {
+  डोसा: "dosa",
+  दोसा: "dosa",
+  डोसे: "dosa",
+  मसाला: "masala",
+  मैसूर: "mysore",
+  पनीर: "paneer",
+  पिज़्ज़ा: "pizza",
+  पिज्जा: "pizza",
+  पिज़्जा: "pizza",
+  बिरयानी: "biryani",
+  चिकन: "chicken",
+  दाल: "dal",
+  चावल: "rice",
+  रोटी: "roti",
+  इडली: "idli",
+  थाली: "thali",
+  समोसा: "samosa",
+  राजमा: "rajma",
+  छोले: "chole",
+  नान: "naan",
+  पराठा: "paratha",
+  खिचड़ी: "khichdi",
+  सलाद: "salad",
+  पास्ता: "pasta",
+  खाना: "food",
+  मीठा: "dessert",
+  नाश्ता: "breakfast",
+  लंच: "lunch",
+  डिनर: "dinner",
+  मिठाई: "dessert",
+  गुलाब: "gulab",
+  जामुन: "jamun",
+  शाकाहारी: "veg",
+  वेज: "veg",
+  जैन: "jain",
+  वीगन: "vegan",
+  तीखा: "spicy",
+  तीखी: "spicy",
+  हल्का: "mild",
+  कम: "kam",
+  बिना: "without",
+  नहीं: "nahi",
+  नही: "nahi",
+  मत: "avoid",
+  मूंगफली: "peanut",
+  मूँगफली: "peanut",
+  दूध: "milk",
+  डेयरी: "dairy",
+  दही: "dairy",
+  अंडा: "egg",
+  अंडे: "egg",
+  सोया: "soy",
+  ग्लूटेन: "gluten",
+  तिल: "sesame",
+  काजू: "cashew",
+  बादाम: "almond",
+  प्याज: "onion",
+  लहसुन: "garlic",
+  एलर्जी: "allergy",
+  या: "or",
+  के: "ke",
+  से: "se",
+  तक: "tak",
+  अंदर: "andar",
+  रुपये: "rupees",
+  रुपए: "rupees",
+  मिनट: "minutes",
+  एक: "one",
+  दो: "two",
+  तीन: "three",
+  चार: "four",
+  पांच: "five",
+  पाँच: "five",
+  प्लेट: "plates",
+  लोगों: "people",
+  लोग: "people",
+  लिए: "liye",
+  में: "mein",
+  जल्दी: "fastest",
+  सस्ता: "cheapest",
+  कितने: "how many",
+  मुझे: "mujhe",
+  कुछ: "kuch",
+  चाहिए: "chahiye",
+  दिखाओ: "dikhao",
+  ऑर्डर: "order",
+  करो: "karo",
+  करना: "karna",
+  और: "and",
+  साथ: "with",
+  है: "hai",
+  का: "ka",
+  की: "ki",
+  वाला: "wala",
+  वाली: "wali",
+  कृपया: "please",
+  भी: "also",
+};
+export function normalizeTurn(message: string) {
+  const raw = message
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/[.!?।]+$/, "");
+  const hindi = /[\u0900-\u097f]/.test(raw);
+  if (Object.hasOwn(commands, raw))
+    return { hindi, t: commands[raw], unknown: false };
+  const t = raw
+    .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 2406))
+    .replace(/[\u0900-\u0963\u0970-\u097f]+/g, (w) => words[w] ?? w)
+    .replace(/\b(\d+)\s*rupees\s+(se kam|tak|ke andar)\b/g, "$1 $2")
+    .replace(/\bkam spicy\b/g, "mild")
+    .replace(/\bspicy nahi\b/g, "not spicy")
+    .replace(/\b(?:mujhe|please)\s+(?=(?:one|two|three|four|five|\d+) )/g, "")
+    .replace(/\b(?:pehla|pehli) option\b/g, "option 1")
+    .replace(/\bdusra option\b/g, "option 2");
+  return { t, hindi, unknown: /[\u0900-\u097f]/.test(t) };
+}
+export function orderBy(t: string) {
+  if (/\b(?:quickest|soonest|fastest|sabse jaldi)\b/.test(t)) return "fastest";
+  if (/\b(?:cheapest|lowest price|least expensive|sabse sasta)\b/.test(t))
+    return "cheapest";
+  if (/\b(?:best rated|highest rated|top rated)\b/.test(t)) return "rating";
+}
+export function refine(previous: any, delta: any) {
+  const next = { ...previous, ...delta, quantity: previous.quantity };
+  // A refinement narrows eligibility. Broadening a failed search is a
+  // separate explicit recovery step, still capped by the profile.
+  for (const k of ["max_price", "max_eta_minutes", "max_spice"]) {
+    if (previous[k] != null && delta[k] != null)
+      next[k] = Math.min(previous[k], delta[k]);
+  }
+  next.allergens = [
+    ...new Set([...(previous.allergens ?? []), ...(delta.allergens ?? [])]),
+  ];
+  if (previous.diet || delta.diet)
+    next.diet = ["jain", "veg", "eggetarian", "nonveg"].find(
+      (d) => d === previous.diet || d === delta.diet,
+    );
+  if (delta.max_spice != null) delete next.min_spice;
+  if (delta.min_spice != null) delete next.max_spice;
+  delete next.clarification;
+  return next;
+}
+export function comparison(
+  dishes: any[],
+  one: number,
+  two: number,
+  hi: boolean,
+) {
+  const a = dishes[one - 1],
+    b = dishes[two - 1];
+  if (!a || !b || one === two)
+    return hi
+      ? "कौन से दो विकल्पों की तुलना करूँ?"
+      : "Which two different option numbers should I compare?";
+  const line = (d: any, i: number) =>
+    i +
+    ". " +
+    d.name +
+    " · ₹" +
+    d.total +
+    " · " +
+    d.eta +
+    (hi ? " मिनट" : " min");
+  const money = Math.abs(a.total - b.total),
+    time = Math.abs(a.eta - b.eta);
+  const cheaper = a.total < b.total ? one : two,
+    faster = a.eta < b.eta ? one : two;
+  const price = hi
+    ? money
+      ? "विकल्प " + cheaper + " ₹" + money + " सस्ता है।"
+      : "दोनों की कीमत बराबर है।"
+    : money
+      ? "Option " + cheaper + " saves ₹" + money + "."
+      : "Both cost the same.";
+  const eta = hi
+    ? time
+      ? "विकल्प " + faster + " " + time + " मिनट पहले आएगा।"
+      : "समय बराबर है।"
+    : time
+      ? "Option " + faster + " arrives " + time + " min sooner."
+      : "Same estimated arrival.";
+  return [
+    line(a, one),
+    line(b, two),
+    price,
+    eta,
+    hi ? "किसे चुनें?" : "Which would you like to review?",
+  ].join("  •  ");
+}

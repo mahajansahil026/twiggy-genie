@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, copyFileSync } from "node:fs";
 const result = await build({
   entryPoints: ["cart-widget.mjs"],
   bundle: true,
@@ -14,3 +14,15 @@ writeFileSync(
     code +
     "</script>",
 );
+for (const family of ["dm-sans", "fraunces"])
+  copyFileSync(
+    "node_modules/@fontsource-variable/" + family + "/LICENSE",
+    "dist/" + family + "-LICENSE.txt",
+  );
+for (const name of ["feast", "menu"]) {
+  const path = name + ".webp";
+  writeFileSync(
+    "dist/" + path,
+    Buffer.from(readFileSync(path + ".b64", "utf8"), "base64"),
+  );
+}

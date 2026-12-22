@@ -4,6 +4,17 @@
 
 A simulated food-ordering assistant for six Indian cities. Use the React chat or an authenticated MCP client. All orders stay in the simulation. There is no payment or delivery integration.
 
+## Phase 4 • Try the new flows
+
+[17-minute interview rehearsal](PHASE4-WALKTHROUGH.md) · [Conversation tests](phase4.ts) · [Latest automated build](https://github.com/mahajansahil026/twiggy-genie/actions)
+
+- Choose **Try the demo**. Ask **Find dosa under ₹500 without peanuts** and then **Which would be easiest on my wallet?** Check the MiniLM preference signal in AI details. Try **Fastest**, **Compare 1 and 2**, **More options** and **option 2**. Only a preview followed by explicit approval can place an order.
+- Choose हिंदी in the composer. Type **डोसा या पिज्जा ₹५०० तक बिना मूंगफली**. Answer **डोसा**, then **पहला**. On compatible browsers, allow the microphone and edit dictated words before sending. Audio processing follows the browser's speech service. Some messages and controls remain in English.
+- Create a Group invite. Open it in a separate browser session, set a guest name and add a portion. Each guest has a subtotal. Reviewing a cart locks changes from guests. Reopening it requires a fresh preview.
+- The web build packages DM Sans, Fraunces, and original generated food photos. The photos illustrate broad categories. All actual menu facts come from the competition dataset.
+
+Run `npm run test:phase4` against the model-enabled sandbox to check guest isolation, concurrent additions, stale confirmations, English and Hindi ordering, comparison math, and semantic sorting. The browser suite tests editable speech with simulated browser events. The measured tables below are archived Phase 3 runs. See GitHub Actions for current build status.
+
 ## Phase 3 • Run the live demo
 
 [Walkthrough and release checks](PHASE3-WALKTHROUGH.md) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md) · [CI](https://github.com/mahajansahil026/twiggy-genie/actions)
@@ -31,7 +42,7 @@ Open http://127.0.0.1:4317 and choose **Try the demo** for a fresh account. The 
 
 Ask “Order something spicy under 300 in 30 minutes, no peanuts”. Try “make it two”, “review”, “yes” and “track order”. Use Orders to cancel before preparation. Use Profile to edit dietary settings. If an existing cart blocks a change, clear it first.
 
-The first launch imports the [competition ZIP](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip) and keeps local PostgreSQL state under data/pg. The model setup verifies [quantized MiniLM](https://huggingface.co/Xenova/all-MiniLM-L6-v2) and [FLAN-T5 Small](https://huggingface.co/Xenova/flan-t5-small). Both run on the server CPU. Without model files the ranker falls back to structured sorting. To enable optional remote intent extraction, copy .env.example to .env and set OPENAI_API_KEY privately. That sends message text to the model provider and can incur charges. The local mode supports a restricted set of English and Hinglish phrases.
+The first launch imports the [competition ZIP](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip) and keeps local PostgreSQL state under data/pg. The model setup verifies [quantized MiniLM](https://huggingface.co/Xenova/all-MiniLM-L6-v2) and [FLAN-T5 Small](https://huggingface.co/Xenova/flan-t5-small). Both run on the server CPU. Without model files the ranker falls back to structured sorting. To enable optional remote intent extraction, copy .env.example to .env and set OPENAI_API_KEY privately. That sends message text to the model provider and can incur charges. The local mode supports common English, Hinglish and Hindi ordering phrases.
 
 ## MCP client setup
 
@@ -82,7 +93,7 @@ Browser tests use installed Edge by default. Set BROWSER=chrome for installed Ch
 
 The `npm test` command also runs [chat regressions](refinement.ts). Run just those checks with `npm run test:refinement`. They inspect the persisted cart after quantity edits, ambiguous choices, conflicting price limits and stale approvals. Browser checks cover a fresh account, a simulated interrupted reply and edits across tabs.
 
-## Measured results
+## Measured results from Phase 3
 
 | Run | Confirmed passes | Detected violations | Calls/case | Mean | p95 | Model API cost |
 |---|---:|---:|---:|---:|---:|---:|

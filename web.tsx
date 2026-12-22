@@ -3,7 +3,6 @@ import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowUp,
-  Mic,
   Volume2,
   VolumeX,
   ShoppingBag,
@@ -19,12 +18,18 @@ import {
   X,
   History,
   Plug,
-  Utensils,
-  Flame,
-  Leaf,
-  IndianRupee,
 } from "lucide-react";
+import {
+  Brand,
+  Landing,
+  Ideas,
+  How,
+  VoiceInput,
+  Shares,
+  Journey,
+} from "./Experience.js";
 import "./style.css";
+import "./premium.css";
 const initial = {
   city: "Bengaluru",
   diet: "veg",
@@ -84,16 +89,6 @@ async function lines(r: Response, cb: (x: any) => void) {
     for (const p of parts)
       if (p.trim()) cb(JSON.parse(p.replace(/^data: /, "")));
   }
-}
-function Logo() {
-  return (
-    <div className="logo">
-      <span>
-        <Utensils size={22} />
-      </span>
-      Twiggy <em>Genie</em>
-    </div>
-  );
 }
 function Report() {
   const [result, set] = useState<any>();
@@ -303,16 +298,45 @@ function App() {
     [modal, setModal] = useState(""),
     [notice, setNotice] = useState(""),
     [voice, setVoice] = useState(false),
+    [language, setLanguage] = useState(
+      localStorage.language === "hi-IN" ? "hi-IN" : "en-IN",
+    ),
+    [dictated, setDictated] = useState(false),
+    [alias, setAlias] = useState(""),
+    [joining, setJoining] = useState(false),
     [link, setLink] = useState(""),
     [mobile, setMobile] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
+  const modalRef = useRef<HTMLDialogElement>(null);
+  const composer = useRef<HTMLInputElement>(null);
+  const hi = language === "hi-IN";
+  useEffect(() => {
+    if (!modal) return;
+    const dialog = modalRef.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, [modal]);
   const refresh = async () => setMe(await json("/api/me"));
   const act = async (fn: () => Promise<any>) => {
     try {
       setNotice("");
       await fn();
     } catch (e: any) {
-      setNotice(e.message);
+      const errors: Record<string, string> = {
+        GROUP_LOCKED:
+          "The host is reviewing the order. Ask them to reopen the cart.",
+        HOST_CART_CONFLICT:
+          "The host’s restaurant, budget or food restrictions rule out this dish.",
+        BUDGET_EXCEEDED: "This would exceed your budget.",
+        NAME_TAKEN: "Choose a different guest name.",
+        GROUP_FULL: "This group already has seven guests.",
+        MEAL_IN_PROGRESS: "The host has a split meal in progress.",
+        DIET_CONFLICT:
+          "Your diet conflicts with the current cart. Remove the affected items first.",
+        ALLERGEN_CONFLICT:
+          "This conflicts with the current cart. Check the allergen tags first.",
+      };
+      setNotice(errors[e.message] || e.message);
     }
   };
   useEffect(() => {
@@ -364,8 +388,16 @@ function App() {
     };
   }, [!!me]);
   useEffect(() => {
-    bottom.current?.scrollIntoView({ block: "nearest" });
-  }, [messages]);
+    const target = bottom.current?.previousElementSibling;
+    const container = bottom.current?.parentElement;
+    if (!target || !container || !messages.length) return;
+    const article = container.querySelector("article:last-of-type");
+    if (article)
+      container.scrollTop +=
+        article.getBoundingClientRect().top -
+        container.getBoundingClientRect().top -
+        8;
+  }, [messages, busy]);
   function open(m: string) {
     setNotice("");
     setLink("");
@@ -381,6 +413,7 @@ function App() {
     act(async () => {
       if (!text.trim() || busy) return;
       setInput("");
+      setDictated(false);
       setBusy(true);
       setMobile(false);
       const msg: any = { user: text, tools: [], answer: "" };
@@ -389,32 +422,54 @@ function App() {
       setMessages((old) => [...old, msg]);
       let complete = false;
       try {
-        await lines(await api("/api/chat", { message: text }), (x) => {
-          if (x.done) complete = true;
-          if (x.tool) msg.tools.push(x);
-          if (x.inference) (msg.models ??= []).push(x);
-          if (x.text) msg.answer += x.text;
-          if (x.actions) msg.actions = x.actions;
-          if (x.breakdown) msg.breakdown = x.breakdown;
-          if (x.meals) msg.meals = x.meals;
-          if (x.dishes) {
-            msg.dishes = x.dishes;
-            msg.swap = x.swap;
-            msg.alternatives = x.alternatives;
-          }
-          if (x.preview) {
-            msg.preview = true;
-            msg.freshness = x.freshness;
-          }
-          update();
-        });
+        await lines(
+          await api("/api/chat", {
+            message: text,
+            guestSearch: !!invite,
+            language,
+            expectedPreview: messages.at(-1)?.preview
+              ? messages.at(-1).freshness
+              : null,
+          }),
+          (x) => {
+            if (x.done) complete = true;
+            if (x.tool) msg.tools.push(x);
+            if (x.inference) (msg.models ??= []).push(x);
+            if (x.text) msg.answer += x.text;
+            if (x.actions) msg.actions = x.actions;
+            if (x.refinements) msg.refinements = x.refinements;
+            if (x.criteria) msg.criteria = x.criteria;
+            if (x.breakdown) msg.breakdown = x.breakdown;
+            if (x.meals) msg.meals = x.meals;
+            if (x.dishes) {
+              msg.dishes = x.dishes;
+              msg.swap = x.swap;
+              msg.alternatives = x.alternatives;
+            }
+            if (x.preview) {
+              msg.preview = true;
+              msg.freshness = x.freshness;
+            }
+            update();
+          },
+        );
         if (!complete || !msg.answer) throw Error("Reply interrupted.");
-        if (voice && window.speechSynthesis)
-          speechSynthesis.speak(new SpeechSynthesisUtterance(msg.answer));
+        if (voice && window.speechSynthesis) {
+          try {
+            const speech = new SpeechSynthesisUtterance(msg.answer);
+            speech.lang = /[\u0900-\u097f]/.test(msg.answer)
+              ? "hi-IN"
+              : "en-IN";
+            speechSynthesis.cancel();
+            speechSynthesis.speak(speech);
+          } catch {
+            setNotice("Readback unavailable. The reply is shown in chat.");
+          }
+        }
         await refresh();
       } catch (e) {
         msg.preview = false;
-        msg.dishes = msg.actions = msg.meals = undefined;
+        msg.dishes = msg.actions = msg.meals = msg.refinements = undefined;
         msg.answer =
           "I couldn’t verify the result. Check your cart and Orders before retrying.";
         update();
@@ -424,40 +479,21 @@ function App() {
         setBusy(false);
       }
     });
-  function listen() {
-    const SR =
-      (window as any).SpeechRecognition ||
-      (window as any).webkitSpeechRecognition;
-    if (!SR) return setNotice("Speech input unavailable in this browser.");
-    const rec = new SR();
-    rec.lang = "en-IN";
-    rec.onresult = (e: any) => setInput(e.results[0][0].transcript);
-    rec.onerror = () =>
-      setNotice("Microphone unavailable. Type your request instead.");
-    rec.start();
-  }
+  const demo = (prompt?: string) =>
+    act(async () => {
+      if (busy) return;
+      setBusy(true);
+      try {
+        await auth("eval/token", initial);
+        if (prompt) await send(prompt);
+      } finally {
+        setBusy(false);
+      }
+    });
   const p = me?.profile || initial,
     c = me?.cart,
     o = me?.orders[0],
     usual = me?.orders.find((x: any) => x.status === "DELIVERED");
-  const prompts = [
-    [
-      "Spicy under ₹300",
-      "Something spicy under ₹300 in 30 minutes, no peanuts",
-      Flame,
-    ],
-    ["Jain lunch", "Get me a light Jain lunch", Leaf],
-    [
-      "Budget dinner",
-      "Vegetarian dinner without dairy under ₹350",
-      IndianRupee,
-    ],
-    [
-      "Meal for two",
-      "Find dinner for two with a main course and dessert within ₹500",
-      Utensils,
-    ],
-  ] as const;
   const profileForm = (
     <form
       className="form"
@@ -585,6 +621,8 @@ function App() {
       <b>{x.status.replaceAll("_", " ")}</b> · ₹{x.total}
       <p>{x.lines.map((d: any) => d.quantity + " × " + d.name).join(", ")}</p>
       <small>#{x.order_id}</small>
+      <Journey order={x} />
+      <Shares cart={x} />
       {["PLACED", "ACCEPTED"].includes(x.status) && (
         <button
           onClick={() =>
@@ -601,8 +639,8 @@ function App() {
   );
   return (
     <>
-      <header>
-        <Logo />
+      <header className={me ? "session" : "front"}>
+        <Brand />
         {me ? (
           <>
             <button onClick={() => open("profile")}>
@@ -626,61 +664,69 @@ function App() {
               <button title="Profile" onClick={() => open("profile")}>
                 <SlidersHorizontal />
               </button>
-              <button className="mobile" onClick={() => setMobile(!mobile)}>
+              <button
+                className="mobile"
+                aria-label="Toggle cart"
+                aria-expanded={mobile}
+                onClick={() => setMobile(!mobile)}
+              >
                 <ShoppingBag />
                 {c.lines.length}
               </button>
             </nav>
           </>
         ) : (
-          <button onClick={() => open("login")}>Sign in</button>
+          <nav>
+            <button onClick={() => open("how it works")}>How it works</button>
+            <button className="signin" onClick={() => open("login")}>
+              Sign in
+            </button>
+          </nav>
         )}
       </header>
       {!me ? (
-        <section className="welcome">
-          <div className="art">
-            <Utensils />
-            <Sparkles />
-          </div>
-          <small>FOOD ASSISTANT / SIX CITIES</small>
-          <h1>
-            What are you
-            <br />
-            <em>craving?</em>
-          </h1>
-          <p>Find a meal that fits your taste, your diet and your budget.</p>
-          <div className="actions">
-            <button
-              className="primary"
-              onClick={() => act(() => auth("eval/token", initial))}
-            >
-              Try the demo
-            </button>
-            <button onClick={() => open("signup")}>Create account</button>
-          </div>
-          <small>Simulated ordering · No payments</small>
-        </section>
+        <Landing
+          demo={demo}
+          busy={busy}
+          create={() => open("signup")}
+          invited={!!invite}
+        />
       ) : (
         <main>
           <section className="chat">
+            {invite && (
+              <div className="invite">
+                <Users />
+                <span>Guest mode · + adds one portion to the host’s cart</span>
+                <input
+                  aria-label="Guest name"
+                  placeholder="Your name"
+                  maxLength={22}
+                  value={alias}
+                  onChange={(e) => setAlias(e.target.value)}
+                />
+                <a href="/" onClick={() => location.replace("/")}>
+                  Leave
+                </a>
+              </div>
+            )}
             <div className="scroll">
               {!messages.length ? (
                 <div className="intro">
-                  <div className="mark">
+                  <div className="eyebrow">
                     <Sparkles />
+                    {hi ? "आपका फ़ूड असिस्टेंट" : "Your food assistant"}
                   </div>
                   <h1>
-                    What sounds <em>good?</em>
+                    {hi ? "आज क्या " : "What sounds "}
+                    <em>{hi ? "खाएँगे?" : "good?"}</em>
                   </h1>
-                  <p>Tell me a dish, a budget, or both.</p>
-                  <div className="actions">
-                    {prompts.map(([label, text, Icon]) => (
-                      <button key={label} onClick={() => send(text)}>
-                        <Icon />
-                        {label}
-                      </button>
-                    ))}
-                  </div>
+                  <p>
+                    {hi
+                      ? "अपनी पसंद और बजट बताएं या नीचे से चुनें।"
+                      : "Ask for a dish, add a budget, or start with an idea."}
+                  </p>
+                  <Ideas pick={send} disabled={busy} />
                   <WeatherChoice key={p.city} city={p.city} send={send} />
                   {usual && (
                     <button
@@ -696,6 +742,10 @@ function App() {
                 messages.map((m, i) => (
                   <article key={i}>
                     <div className="user">{m.user}</div>
+                    <div className="speaker">
+                      <Sparkles />
+                      Genie
+                    </div>
                     <details>
                       <summary>
                         {m.tools.length}{" "}
@@ -706,9 +756,15 @@ function App() {
                         <small key={j}>
                           {x.inference} · {x.ms} ms{" "}
                           {x.ok
-                            ? x.focus
-                              ? " · Ranked by “" + x.focus + "”"
-                              : " · Ran"
+                            ? x.inference === "MiniLM preference"
+                              ? (x.sort
+                                  ? " · " + x.sort
+                                  : " · Ask for preference") +
+                                " · similarity " +
+                                x.similarity
+                              : x.focus
+                                ? " · Ranked by “" + x.focus + "”"
+                                : " · Ran"
                             : " · Unavailable, using local fallback"}
                           <br />
                         </small>
@@ -720,7 +776,34 @@ function App() {
                         </small>
                       ))}
                     </details>
-                    <p>{m.answer || "Checking…"}</p>
+                    <p className="response" aria-live={busy ? "off" : "polite"}>
+                      {m.answer || (hi ? "देख रहा हूँ…" : "Checking…")}
+                    </p>
+                    {m.criteria && (
+                      <div className="limits">
+                        <span>{m.criteria.city}</span>
+                        <span>₹{m.criteria.cap} limit</span>
+                        {m.criteria.minutes && (
+                          <span>Within {m.criteria.minutes} min</span>
+                        )}
+                        <span>
+                          {m.criteria.quantity}{" "}
+                          {m.criteria.quantity === 1 ? "portion" : "portions"}
+                        </span>
+                      </div>
+                    )}
+                    {m.refinements &&
+                      !m.preview &&
+                      i === messages.length - 1 &&
+                      !busy && (
+                        <div className="refine">
+                          {m.refinements.map((x) => (
+                            <button key={x} onClick={() => send(x)}>
+                              {x}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     {m.breakdown && <Breakdown data={m.breakdown} />}
                     {m.meals && (
                       <MealCards
@@ -730,56 +813,73 @@ function App() {
                       />
                     )}
                     {m.alternatives && <b>Alternatives · different dishes</b>}
-                    {m.dishes?.map((d: any) => (
-                      <div className="dish" key={d.id}>
-                        <div>
-                          <b>
-                            {d.quantity > 1 ? d.quantity + " × " : ""}
-                            {d.name}
-                          </b>
-                          <small>
-                            {d.restaurant} · {d.veg_type} · spice{" "}
-                            {d.spice_level}/5
-                          </small>
-                          <small>
-                            <Star />
-                            {d.rating} · {d.prep_minutes} + {d.travel} min ·{" "}
-                            {d.allergens.join(", ") || "No listed allergens"}
-                          </small>
+                    {!m.preview &&
+                      m.dishes?.map((d: any, number: number) => (
+                        <div className="dish" key={d.id}>
+                          <span className="rank">{number + 1}</span>
+                          <div>
+                            <b>
+                              {d.quantity > 1 ? d.quantity + " × " : ""}
+                              {d.name}
+                            </b>
+                            <small>
+                              {d.restaurant} · {d.veg_type} · spice{" "}
+                              {d.spice_level}/5
+                            </small>
+                            <small>
+                              <Star />
+                              {d.rating} · {d.prep_minutes} + {d.travel} min ·{" "}
+                              {d.allergens.join(", ") || "No listed allergens"}
+                            </small>
+                          </div>
+                          <strong>
+                            {m.swap ? (
+                              <>
+                                Cart ₹{d.cart_total}
+                                <small>{d.cart_eta} min</small>
+                              </>
+                            ) : (
+                              <>₹{d.total ?? d.price}</>
+                            )}
+                          </strong>
+                          <button
+                            title={(m.swap ? "Swap for " : "Add ") + d.name}
+                            disabled={
+                              busy ||
+                              joining ||
+                              i !== messages.length - 1 ||
+                              m.preview
+                            }
+                            onClick={() =>
+                              m.swap
+                                ? send("swap " + d.id)
+                                : invite
+                                  ? act(async () => {
+                                      setJoining(true);
+                                      try {
+                                        const info = await json("/api/join", {
+                                          code: invite,
+                                          dish_id: d.id,
+                                          label: alias,
+                                        });
+                                        setAlias(info.label);
+                                        setNotice(
+                                          "Added to the host’s cart · " +
+                                            info.label +
+                                            " · Your total ₹" +
+                                            info.total,
+                                        );
+                                      } finally {
+                                        setJoining(false);
+                                      }
+                                    })
+                                  : send("add " + d.id)
+                            }
+                          >
+                            {m.swap ? "Swap" : <Plus />}
+                          </button>
                         </div>
-                        <strong>
-                          {m.swap ? (
-                            <>
-                              Cart ₹{d.cart_total}
-                              <small>{d.cart_eta} min</small>
-                            </>
-                          ) : (
-                            <>₹{d.total ?? d.price}</>
-                          )}
-                        </strong>
-                        <button
-                          title={(m.swap ? "Swap for " : "Add ") + d.name}
-                          disabled={
-                            busy || i !== messages.length - 1 || m.preview
-                          }
-                          onClick={() =>
-                            m.swap
-                              ? send("swap " + d.id)
-                              : invite
-                                ? act(async () => {
-                                    await json("/api/join", {
-                                      code: invite,
-                                      dish_id: d.id,
-                                    });
-                                    setNotice("Added to shared cart");
-                                  })
-                                : send("add " + d.id)
-                          }
-                        >
-                          {m.swap ? "Swap" : <Plus />}
-                        </button>
-                      </div>
-                    ))}
+                      ))}
                     {m.actions && i === messages.length - 1 && (
                       <div className="actions">
                         {m.actions.map((action) => (
@@ -833,23 +933,62 @@ function App() {
                 send(input);
               }}
             >
+              {dictated && (
+                <div className="transcript" role="status">
+                  {hi ? "भेजने से पहले जाँचें" : "Edit or send your transcript"}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInput("");
+                      setDictated(false);
+                    }}
+                  >
+                    Discard
+                  </button>
+                </div>
+              )}
+              <select
+                className="lang"
+                aria-label="Voice and chat language"
+                value={language}
+                onChange={(e) => {
+                  setLanguage(e.target.value);
+                  localStorage.language = e.target.value;
+                }}
+              >
+                <option value="en-IN">EN</option>
+                <option value="hi-IN">हिंदी</option>
+              </select>
               <input
+                ref={composer}
                 aria-label="Message Genie"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask Genie in English or Hinglish…"
+                placeholder={hi ? "खाना या बजट बताएं…" : "Ask Genie…"}
                 maxLength={600}
               />
               <button
                 type="button"
                 title="Read replies"
-                onClick={() => setVoice(!voice)}
+                aria-pressed={voice}
+                onClick={() => {
+                  if (voice) window.speechSynthesis?.cancel();
+                  setVoice(!voice);
+                }}
               >
                 {voice ? <Volume2 /> : <VolumeX />}
               </button>
-              <button type="button" title="Voice input" onClick={listen}>
-                <Mic />
-              </button>
+              <VoiceInput
+                key={language}
+                language={language}
+                busy={busy}
+                notice={setNotice}
+                transcribe={(text) => {
+                  setInput(text);
+                  setDictated(true);
+                  composer.current?.focus();
+                }}
+              />
               <button aria-label="Send" disabled={busy} className="primary">
                 <ArrowUp />
               </button>
@@ -863,9 +1002,12 @@ function App() {
           </section>
           <aside className={mobile ? "shown" : ""}>
             <div className="row">
-              <h2>Your cart</h2>
+              <h2>
+                <ShoppingBag /> Your cart
+              </h2>
               <button title="Group order" onClick={() => open("share")}>
                 <Users />
+                <span>Group</span>
               </button>
             </div>
             <button onClick={() => open("profile")}>
@@ -880,11 +1022,28 @@ function App() {
                 </a>
               </p>
             )}
+            <Shares cart={c} />
+            {c.groupLocked && (
+              <button
+                onClick={() =>
+                  act(async () => {
+                    await json("/api/group/reopen", {});
+                    await refresh();
+                  })
+                }
+              >
+                Reopen guest edits
+              </button>
+            )}
             {!c.lines.length ? (
               <div className="empty">
                 <ShoppingBag />
                 <p>Your cart is empty</p>
                 <small>Choose a dish to get started.</small>
+                <div className="promise">
+                  <Check />
+                  You review every order before it’s placed.
+                </div>
               </div>
             ) : (
               <>
@@ -925,6 +1084,18 @@ function App() {
                     approval. Combined ₹{c.split.combined}.
                   </div>
                 )}
+                <div className="subtotal">
+                  <div className="row">
+                    <b>Subtotal</b>
+                    <b>₹{c.total}</b>
+                  </div>
+                  <meter
+                    aria-label="Profile budget used"
+                    min={0}
+                    max={p.budget}
+                    value={c.total}
+                  />
+                </div>
                 <p>
                   <Clock /> {c.eta} min estimated · ₹{p.budget - c.total} left
                 </p>
@@ -943,17 +1114,27 @@ function App() {
         </main>
       )}
       {modal && (
-        <div className="overlay">
+        <dialog
+          ref={modalRef}
+          aria-label={modal}
+          className="overlay"
+          onCancel={() => open("")}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) open("");
+          }}
+        >
           <section
             className={modal === "evaluations" ? "panel report-panel" : "panel"}
           >
             <div className="row">
               <h2>{modal}</h2>
-              <button onClick={() => open("")}>
+              <button aria-label="Close dialog" onClick={() => open("")}>
                 <X />
               </button>
             </div>
-            {["login", "profile", "signup"].includes(modal) ? (
+            {modal === "how it works" ? (
+              <How />
+            ) : ["login", "profile", "signup"].includes(modal) ? (
               profileForm
             ) : modal === "orders" ? (
               me.orders.length ? (
@@ -968,17 +1149,18 @@ function App() {
                 <Planner />
                 <p>
                   Friends can add a single portion per click from a matching
-                  restaurant. Only you can check out. Links expire in one hour.
+                  restaurant. Review locks guest edits. Reopening needs a new
+                  approval. Links expire in one hour or when the cart is cleared
+                  or ordered.
                 </p>
                 <button
+                  disabled={c.groupLocked}
                   onClick={() =>
-                    act(async () =>
-                      setLink(
-                        location.origin +
-                          "/#" +
-                          (await json("/api/invite", {})).code,
-                      ),
-                    )
+                    act(async () => {
+                      const info = await json("/api/invite", {});
+                      setLink(location.origin + "/#" + info.code);
+                      await refresh();
+                    })
                   }
                 >
                   Create invite
@@ -987,6 +1169,7 @@ function App() {
                   onClick={() =>
                     act(async () => {
                       await json("/api/invite", undefined, "DELETE");
+                      await refresh();
                       setLink("");
                     })
                   }
@@ -1025,15 +1208,29 @@ function App() {
             )}
             {link && (
               <input
+                aria-label={modal === "share" ? "Invite URL" : "Access token"}
                 readOnly
                 value={link}
                 onClick={(e) => e.currentTarget.select()}
               />
             )}
+            {link && (
+              <button
+                onClick={() =>
+                  act(async () => {
+                    await navigator.clipboard.writeText(link);
+                    setNotice("Copied");
+                  })
+                }
+              >
+                Copy {modal === "share" ? "invite" : "token"}
+              </button>
+            )}
+            {notice && <p role="alert">{notice}</p>}
           </section>
-        </div>
+        </dialog>
       )}
-      {notice && (
+      {notice && !modal && (
         <button className="notice" onClick={() => setNotice("")}>
           {notice} <X />
         </button>

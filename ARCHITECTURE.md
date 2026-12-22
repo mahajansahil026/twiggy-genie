@@ -61,3 +61,13 @@ With no OpenAI key, the chat parser extracts explicit filters. For ordinary sear
 With a key, the OpenAI provider can fill a structured search schema. Each attempt reserves a slot using an atomic PostgreSQL upsert. The default daily maximum is 150 attempts. A timeout, provider error or exhausted allocation falls back to local interpretation and produces a visible failure event. This is a request limit. Apply a separate provider spending limit before enabling any paid integration.
 
 The health route runs a database query. The release check exercises a real search and asserts a successful model event, a similarity score and persisted state. The server deliberately forgets chat approvals after a restart. PostgreSQL retains the account, quote record, simulated orders and cart. Details and demo prompts are in [the Phase 3 guide](PHASE3-WALKTHROUGH.md).
+
+## Phase 4 • Conversation and group checkout
+
+[dialogue.ts](dialogue.ts) normalizes supported Hindi phrases and digits before extracting constraints. Only exact full commands can signal consent. A chat session retains its current eligible shortlist, search parameters, page and cart version. The supported refinement commands change one preference or narrow filters. The server reruns the typed search and rejects selections against changed versions. Sorting applies before pagination. A comparison reads amounts and ETAs from the current selection.
+
+[rank.ts](rank.ts) caches example vectors for three possible priorities. A preference question gets only a proposed sort order. A weak or ambiguous match asks for one clarification. The assistant cannot infer consent or a change in dietary requirements through vector similarity. This is a bounded conversational feature.
+
+The host account stores allocations by private participant key. [commerce.ts](commerce.ts) derives the host remainder and participant subtotals from menu prices. Guest additions and checkout acquire the same PostgreSQL row lock. After acquiring it, the host state, invite owner, expiration and review lock are checked. Editing a group cart after review requires reopening guest access for further contributions. A group review locks additions. Reopening invalidates the active quote. A dismissed or interrupted chat never silently reopens guest edits. The host can remove a whole line. A guest allocation cannot be swapped into a different dish.
+
+Speech recognition and readback use the browser APIs. Dictation only edits the message box. The server receives text. Voice services may process audio externally depending on the browser. The web client sends the displayed approval marker to guard against another tab replacing a review. The database transaction validates the actual confirmation independently.

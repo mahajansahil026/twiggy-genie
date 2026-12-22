@@ -24,4 +24,4 @@ Publish the reviewed source and deploy one persistent service. Run the SDK suite
 
 ## Phase 4 • Group readiness and language polish
 
-Build on [Swiggy group ordering](https://blog.swiggy.com/life-at-swiggy/heres-how-swiggy-built-the-group-ordering-feature/). Add participant labels, per-person subtotals and a host review lock. Test simultaneous guest additions, invite expiry, private dietary data and stale confirmation. Add editable voice transcripts and Hindi/Hinglish clarification examples. Voice commands must not skip review. Skip these extras if production or walkthrough evidence is incomplete.
+[Phase 4 walkthrough](PHASE4-WALKTHROUGH.md) covers shared subtotals, host review locks, semantic follow-ups, the redesigned web app, editable voice transcripts and multilingual examples. The new tests check stale approvals, concurrent guest additions and ambiguous requests.

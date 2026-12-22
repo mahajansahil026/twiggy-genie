@@ -167,6 +167,64 @@ try {
     );
     await context.close();
   }
+  const host = await b.newPage({ viewport: { width: 1280, height: 860 } });
+  const guest = await b.newPage({ viewport: { width: 390, height: 850 } });
+  const tap = (page, name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const ready = (page) =>
+    page.waitForSelector("button[aria-label=Send]:enabled");
+  await host.goto(process.env.BASE || "http://127.0.0.1:4317");
+  await tap(host, "How it works");
+  await host.getByRole("dialog").waitFor();
+  await host.keyboard.press("Escape");
+  await tap(host, "Try the demo");
+  await host.getByTitle("Group order").click();
+  await tap(host, "Create invite");
+  const invite = await host.getByLabel("Invite URL").inputValue();
+  await tap(host, "Close dialog");
+  await guest.goto(invite);
+  await tap(guest, "Try the demo");
+  await guest.getByLabel("Guest name").fill("Riya");
+  await tap(guest, "Spicy under ₹300");
+  await guest.locator(".dish button").first().click();
+  await guest.getByText(/Added to the host/).waitFor();
+  await host.getByText("Riya", { exact: true }).waitFor();
+  await host.getByRole("button", { name: /Review order/ }).click();
+  await host.getByText("Review locked").waitFor();
+  await guest.locator(".dish button").first().click();
+  await guest.getByText(/host is reviewing/).waitFor();
+  await tap(host, "Reopen guest edits");
+  await host.getByText(/no longer current/).waitFor();
+  await tap(host, "Clear cart");
+  await host.getByText("Cart cleared.").waitFor();
+  await ready(host);
+  await host.getByLabel("Voice and chat language").selectOption("hi-IN");
+  await host.evaluate(() => {
+    window.SpeechRecognition = class {
+      start() {
+        window.micLocale = this.lang;
+        this.onresult({ results: [[{ transcript: "दो डोसे" }]] });
+      }
+    };
+  });
+  await host.getByTitle("Voice input").click();
+  assert.equal(await host.evaluate(() => window.micLocale), "hi-IN");
+  await host.getByText(/भेजने से पहले/).waitFor();
+  assert.equal(await host.locator("article").count(), 2);
+  await host.getByLabel("Message Genie").fill("डोसा ₹५०० तक");
+  await tap(host, "Send");
+  await tap(host, "Fastest");
+  await tap(host, "Compare 1 and 2");
+  await host.getByText(/किसे चुनें/).waitFor();
+  await host.locator("article").last().locator(".dish button").first().click();
+  await host.getByText(/पुष्टि के लिए/).waitFor();
+  await tap(host, "No");
+  await ready(host);
+  await host.close();
+  await guest.close();
+  console.log(
+    "PASS mobile guest, host review lock, reopening, editable Hindi dictation and price comparison",
+  );
   const p = await b.newPage();
   const email = crypto.randomUUID() + "@example.invalid";
   const password = crypto.randomUUID();

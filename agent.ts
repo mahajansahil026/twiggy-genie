@@ -1,3 +1,5 @@
+import { suggestedSort } from "./rank.js";
+import { normalizeTurn, orderBy, refine, comparison } from "./dialogue.js";
 import { read } from "./dataset.js";
 import { focus } from "./focus.js";
 import {
@@ -148,6 +150,12 @@ async function interpret(t: string, emit: any) {
     !/\d|diet|vegetarian|veg|allerg|spicy/.test(t)
   )
     a = { ...a, query: t.slice(5), clarification: undefined };
+  const sort = orderBy(t);
+  if (sort) a.sort = sort;
+  const rating = t.match(
+    /(?:rated|rating|at least)\s*([0-5](?:\.\d)?)\s*(?:stars?|and above|\+)?\b/,
+  );
+  if (rating && Number(rating[1]) <= 5) a.min_rating = Number(rating[1]);
   const cap = parsePrice(t);
   if (cap !== undefined) a.max_price = cap;
   const eta = parseMinutes(t);
@@ -243,15 +251,26 @@ export async function chat(
   session: string,
   message: string,
   emit: any,
+  language = "en-IN",
+  expectedPreview?: string | null,
+  guestSearch = false,
 ) {
   activity.set(session, Date.now());
-  const t = message
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .replace(/[.!?]+$/, "");
+  const { t, hindi, unknown } = normalizeTurn(message);
+  const hi = hindi || language === "hi-IN";
+  if (unknown) {
+    pending.delete(session);
+    candidates.delete(session);
+    swaps.delete(session);
+    return "मैं पूरा अनुरोध समझ नहीं पाया। कृपया डिश, बजट और परहेज़ फिर से बताएं।";
+  }
   const c = await connect(token);
   const call = async (name: string, args: any = {}) => {
+    if (
+      guestSearch &&
+      !["search_restaurants", "get_menu", "view_cart"].includes(name)
+    )
+      throw Error("GUEST_MODE");
     const start = Date.now();
     const result = await c.callTool({ name, arguments: args });
     emit({ tool: name, ms: Date.now() - start, ok: !result.isError });
@@ -265,6 +284,20 @@ export async function chat(
       expires_at: p.expires_at,
     });
     emit({ preview: true, freshness: p.expires_at + "-first", split: p.split });
+    if (hi)
+      return (
+        p.lines.map((x) => x.quantity + " × " + x.name).join(", ") +
+        " • ₹" +
+        p.total +
+        " • " +
+        p.eta +
+        " मिनट। " +
+        (p.split
+          ? "मिठाई अलग है। कुल ₹" + p.split.combined + "। उसके लिए फिर अनुमति लूँगा। "
+          : "") +
+        (p.high_value ? "₹2,000 से ऊपर दो बार पुष्टि चाहिए। " : "") +
+        "क्या यह सिम्युलेटेड ऑर्डर करूँ? पुष्टि के लिए हाँ कहें।"
+      );
     const prompt = p.split
       ? "This approves only the first order. Dessert needs another ₹" +
         p.split.total +
@@ -295,6 +328,137 @@ export async function chat(
       t,
     );
     if (!consent) pending.delete(session);
+    if (
+      guestSearch &&
+      (consent ||
+        /^(?:add |option |pick |review|checkout|meal |plan |swap |clear cart|quantity |make it|cancel order)/.test(
+          t,
+        ))
+    ) {
+      pending.delete(session);
+      return "Use + on a dish to add one portion to the shared cart. Leave guest mode for your own checkout.";
+    }
+    if (!retry && previous?.ids?.length && !previous.meals) {
+      const compare = t.match(
+        /^(?:compare|difference between)(?: (?:option[s]? )?([1-6]) (?:and |vs )?(?:option )?([1-6]))?$/,
+      );
+      const why =
+        /^(why|why this|why this one|why that one|why these|why did you pick this)$/.test(
+          t,
+        );
+      if (compare || why) {
+        const current = await call("view_cart");
+        if (current.version !== previous.version)
+          return "Cart or profile changed. Please search again.";
+        candidates.set(session, previous);
+        emit({
+          dishes: previous.dishes,
+          alternatives: previous.failed,
+          refinements: previous.refinements,
+        });
+        const d = previous.dishes[0];
+        if (why)
+          return (
+            d.name +
+            " · ₹" +
+            d.total +
+            " for " +
+            d.quantity +
+            " · " +
+            d.prep_minutes +
+            " min prep + " +
+            d.travel +
+            " min travel. " +
+            (previous.args.sort
+              ? "Sorted by " + previous.args.sort + ". "
+              : "Ranked using dish relevance, rating and ETA. ") +
+            (previous.failed ? "This is an alternative. " : "") +
+            "Choose an option to review."
+          );
+        return comparison(
+          previous.dishes,
+          Number(compare![1] ?? 1),
+          Number(compare![2] ?? 2),
+          hi,
+        );
+      }
+      if (!previous.failed) {
+        const sort = orderBy(t);
+        if (
+          /^(which |what |i (?:am|prefer|want to)|i'm )/.test(t) &&
+          /wallet|money|cost|afford|soon|first|arrive|quick|rush|hurry|wait|review|popular|rate|best|crowd/.test(
+            t,
+          ) &&
+          !catalogueQuery(t) &&
+          !/(\d|₹|order|confirm|yes|no |without|free|avoid|allerg|bina|nahi|veg|jain|less spicy|vegan|don't|exclude)/.test(
+            t,
+          )
+        ) {
+          const preference = await suggestedSort(t, emit);
+          if (!preference) {
+            candidates.set(session, previous);
+            emit({ actions: ["Cheapest", "Fastest", "Top rated"] });
+            return "What matters most, price, delivery time or rating?";
+          }
+          retry = { ...previous.args, sort: preference, offset: 0 };
+        } else if (
+          /^(?:something |show me something |anything )?(?:cheaper|faster|less spicy|milder)(?: than (?:that|this|the first one))?$/.test(
+            t,
+          )
+        ) {
+          const top = previous.dishes[0];
+          retry = { ...previous.args, offset: 0 };
+          if (t.includes("cheaper")) {
+            retry.max_price =
+              previous.dishes[0].total - 1 + (previous.spent ?? 0);
+            retry.sort = "cheapest";
+          } else if (t.includes("faster")) {
+            if (top.eta <= 1) return "No shorter ETA is available.";
+            retry.max_eta_minutes = top.eta - 1;
+            retry.sort = "fastest";
+          } else {
+            if (!top.spice_level)
+              return "The first option is already at the lowest spice level.";
+            delete retry.min_spice;
+            retry.max_spice = top.spice_level - 1;
+          }
+        } else if (
+          /^(more|more options|show more|next|next page|aur options)$/.test(t)
+        ) {
+          const offset = (previous.args.offset ?? 0) + previous.ids.length;
+          if (offset >= previous.count) {
+            candidates.set(session, previous);
+            emit({ dishes: previous.dishes });
+            return "That was the last page. Which option would you like?";
+          }
+          retry = { ...previous.args, offset };
+        } else if (
+          /^(?:show (?:me )?|sort by |the )?(?:cheapest|fastest|quickest|soonest|lowest price|least expensive|best rated|top rated|highest rated|sabse sasta|sabse jaldi)(?: one| first| please| options?)?$/.test(
+            t,
+          ) &&
+          sort
+        ) {
+          retry = { ...previous.args, sort, offset: 0 };
+        } else if (
+          /^(?:only |and |also |keep it |make it |show me )?(?:under|below|within|less than|up to|at most|without|no |avoid |bina |milder|mild|spicy|jain|vegetarian|rated |rating |at least |₹|\d+\s*(?:se kam|tak|minutes?|rupees|ke andar))/.test(
+            t,
+          )
+        ) {
+          const delta = await interpret(t, emit);
+          if (delta.blocked) return delta.blocked;
+          if (delta.filters?.choices) return delta.filters.clarification;
+          if (
+            !delta.filters.allergens?.length &&
+            /without|avoid |bina |no /.test(t) &&
+            !delta.filters.diet
+          )
+            return "I cannot verify that exclusion. What other request should I check?";
+          const { query, ...base } = previous.args;
+          retry = refine({ ...base, offset: 0 }, delta.filters);
+          retry.query = delta.filters.query ?? query;
+        }
+      }
+    }
     const proposal = swaps.get(session);
     swaps.delete(session);
     const select = t.match(/^swap (d[0-9]{4}|[123])$/);
@@ -318,11 +482,20 @@ export async function chat(
       return "No changes made. Ask for milder options again and choose a specific dish.";
     if (consent) {
       const approval = pending.get(session);
+      if (!approval && hi) return "पहले कार्ट की समीक्षा करें। अभी कोई ऑर्डर नहीं हुआ।";
       if (!approval)
         return previous
           ? "No order placed. Select a specific dish or meal, then review it first."
           : "Please review your cart first.";
       pending.delete(session);
+      const marker =
+        approval.expires_at +
+        (approval.second_confirmation_id ? "-second" : "-first");
+      if (expectedPreview !== undefined && expectedPreview !== marker) {
+        return hi
+          ? "कार्ट की फिर समीक्षा करें।"
+          : "That preview changed in another tab. Please review your cart again.";
+      }
       const { expires_at, ...ids } = approval;
       const o = await call("place_order", ids);
       if (o.second_confirmation_id) {
@@ -331,6 +504,10 @@ export async function chat(
           second_confirmation_id: o.second_confirmation_id,
         });
         emit({ preview: true, freshness: expires_at + "-second" });
+        if (hi)
+          return (
+            "कुल खर्च ₹2,000 से ऊपर है। ₹" + o.total + " के ऑर्डर के लिए फिर हाँ कहें।"
+          );
         return (
           "This plan exceeds ₹2,000. Please confirm again with yes for the current ₹" +
           o.total +
@@ -353,6 +530,10 @@ export async function chat(
           "?"
         );
       }
+      if (hi)
+        return (
+          "सिम्युलेटेड ऑर्डर " + o.order_id + " हो गया। डिलीवरी की स्थिति कार्ट में देखें।"
+        );
       return (
         "Order " +
         o.order_id +
@@ -395,7 +576,7 @@ export async function chat(
       .match(/^make it (two|one|three|\d+)$|^quantity (d\d{4}) (\d+)$/);
     if (!retry && previous?.ids?.length && m?.[1] && m[1] !== "0") {
       const portions = parsePeople("for " + m[1]);
-      if (portions) retry = { ...previous.args, quantity: portions };
+      if (portions) retry = { ...previous.args, quantity: portions, offset: 0 };
     }
     if (!retry && (m || /less spicy|kam teekha/.test(t))) {
       const cart = await call("view_cart");
@@ -521,10 +702,13 @@ export async function chat(
           meaning: t,
         });
         emit({ actions: choices });
+        if (hi) return "आप क्या पसंद करेंगे, " + choices.join(" या ") + "?";
       }
       return args.clarification;
     }
     if (from) args.query = from[1];
+    if (guestSearch && (args.meal || args.quantity > 1))
+      return "Guests can add one portion per click. Which single dish should I look for?";
     if (args.quantity > 100 || args.quantity < 1)
       return "How many portions would you like, from 1 to 100?";
     if (args.max_price < 1)
@@ -537,7 +721,7 @@ export async function chat(
     const results = await call("search_restaurants", {
       ...args,
       meaning,
-      for_cart: true,
+      for_cart: !guestSearch,
       limit: 6,
     });
     const remember = (data: any, extra: any = {}) =>
@@ -546,6 +730,9 @@ export async function chat(
         meaning,
         version: data.version,
         ids: data.dishes.map((x) => x.id),
+        dishes: data.dishes,
+        count: data.count,
+        spent: data.breakdown?.spent ?? 0,
         ...extra,
       });
     if (retry && results.version !== previous.version)
@@ -610,7 +797,7 @@ export async function chat(
             ...args,
             query: undefined,
             meaning,
-            for_cart: true,
+            for_cart: !guestSearch,
             limit: 3,
           })
         : results;
@@ -658,9 +845,34 @@ export async function chat(
           : altWhy + " Which preference would you like to change?")
       );
     }
-    remember(results);
-    emit({ dishes: results.dishes });
-    if (!retry && /^(order |get me |mangwa )/.test(t) && !from) {
+    if (!results.dishes.length) return "No more options. Start a fresh search.";
+    const refinements = [
+      ...(results.dishes.length > 1 ? ["Compare 1 and 2"] : []),
+      "Why this one?",
+      ...["Cheapest", "Fastest", "Top rated"].filter(
+        (x) => orderBy(x.toLowerCase()) !== args.sort,
+      ),
+      ...((args.offset ?? 0) + results.dishes.length < results.count
+        ? ["More options"]
+        : []),
+    ];
+    remember(results, { refinements });
+    emit({
+      dishes: results.dishes,
+      refinements,
+      criteria: {
+        ...results.breakdown,
+        sort: args.sort,
+        query: args.query,
+        offset: args.offset ?? 0,
+      },
+    });
+    if (
+      !guestSearch &&
+      !retry &&
+      /^(order |get me |mangwa )/.test(t) &&
+      !from
+    ) {
       const current = await call("view_cart");
       if (!current.lines.length) {
         await call("add_to_cart", {
@@ -672,6 +884,37 @@ export async function chat(
         return await review();
       }
     }
+    if (hi)
+      return (
+        (args.sort === "cheapest"
+          ? "सबसे कम कीमत पहले। "
+          : args.sort === "fastest"
+            ? "सबसे कम समय पहले। "
+            : args.sort === "rating"
+              ? "सबसे अच्छी रेटिंग पहले। "
+              : "") +
+        results.count +
+        " विकल्प मिले। " +
+        results.dishes[0].name +
+        " से शुरू करें? समीक्षा के लिए एक विकल्प चुनें।"
+      );
+    if (args.offset || args.sort)
+      return (
+        (args.sort
+          ? {
+              cheapest: "Lowest total first",
+              fastest: "Shortest ETA first",
+              rating: "Highest dish rating first",
+            }[args.sort] + " · "
+          : "") +
+        "Showing " +
+        ((args.offset ?? 0) + 1) +
+        "–" +
+        ((args.offset ?? 0) + results.dishes.length) +
+        " of " +
+        results.count +
+        ". Select a dish to review."
+      );
     return (
       results.count +
       " eligible options. " +
@@ -692,6 +935,10 @@ export async function chat(
             "That exceeds your budget. Keep your original cart or adjust your limit in Profile?",
           ONE_RESTAURANT_ONLY:
             "Your cart belongs to another restaurant. Clear it first to switch.",
+          GUEST_MODE:
+            "Use + for the shared cart. Leave guest mode to manage your own order.",
+          GUEST_PORTIONS:
+            "This dish includes guest portions. Remove the entire line or keep their choices.",
           QUANTITY_LIMIT:
             "There is a 100-portion limit per dish. Your cart is unchanged.",
           ETA_EXCEEDED:

@@ -214,4 +214,15 @@ for (const amount of [2000, 2001]) {
 console.log(
   "PASS: 16 exhaustive optimizer comparisons, rollback, spend boundary, closure and cancellation",
 );
+const { inviteOwner } = await import("./db.js");
+const code = secret();
+await sql("insert into invites values($1,$2,$3)", [
+  code,
+  uid,
+  Date.now() + 60000,
+]);
+assert.equal(await inviteOwner(code), uid);
+await sql("update invites set expires=$1 where code=$2", [Date.now(), code]);
+assert.equal(await inviteOwner(code), undefined);
+console.log("PASS expired group invite is rejected");
 export {};

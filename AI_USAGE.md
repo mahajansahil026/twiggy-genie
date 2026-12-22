@@ -29,3 +29,9 @@ Codex used the Neon and Railway CLIs after the account owner completed sign-in. 
 ## Regression review
 
 Codex reproduced quantity, price limit, clarification and allergen handling failures using fresh simulated profiles. It edited the parser and checkout UI, added persisted-state assertions, and ran browser journeys with two tabs and an interrupted response. Exact-match scoring still counts all five unfulfilled requests as incomplete. The new checks are separate from the official sample scores.
+
+## Phase 4
+
+Codex implemented the responsive interface, browser speech controls, bilingual ordering vocabulary, MiniLM preference routing, group allocations and checkout locking. OpenAI image generation produced a paneer hero and a four-photo food sheet. The build decodes compressed WebP assets stored as text in the repository. Photographs are illustrative. No catalogue entries were changed. DM Sans and Fraunces are bundled with the font licenses.
+
+Tests exercise actual FLAN-T5 and MiniLM inference, independent guest sessions, Hindi consent, refusal, and simultaneous cart updates. Browser speech events are simulated. Physical speech recognition and optional paid OpenAI interpretation need separate verification. The evaluator in the app remains a recorded baseline. No hidden competition tests were available.

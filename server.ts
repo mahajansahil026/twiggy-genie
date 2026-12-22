@@ -10,6 +10,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import {
   sql,
   databaseKind,
+  inviteOwner,
   change,
   session,
   profile,
@@ -142,6 +143,11 @@ const basket = {
   total: z.number(),
   eta: z.number(),
   version: z.number(),
+  groupLocked: z.boolean().optional(),
+  sharing: z.boolean().optional(),
+  shares: z
+    .array(z.object({ label: z.string(), total: z.number() }))
+    .optional(),
   split: z
     .object({ name: z.string(), total: z.number(), combined: z.number() })
     .passthrough()
@@ -366,30 +372,95 @@ app.post("/api/group-plan", async (req, res) => {
 });
 app.post("/api/invite", async (_, res) => {
   const code = secret();
-  await sql("insert into invites values($1,$2,$3)", [
-    hash(code),
-    res.locals.owner,
-    Date.now() + 3600000,
-  ]);
+  await change(res.locals.owner, async (s, q) => {
+    if (s.groupLocked) throw Error("GROUP_LOCKED");
+    await q("insert into invites values($1,$2,$3)", [
+      hash(code),
+      res.locals.owner,
+      Date.now() + 3600000,
+    ]);
+    s.sharing = true;
+    s.version++;
+    delete s.preview;
+  });
   res.json({ code });
 });
 app.delete("/api/invite", async (_, res) => {
-  await sql("delete from invites where owner=$1", [res.locals.owner]);
+  await change(res.locals.owner, async (s, q) => {
+    await q("delete from invites where owner=$1", [res.locals.owner]);
+    delete s.sharing;
+    delete s.groupLocked;
+    delete s.preview;
+    s.version++;
+  });
+  res.json({ ok: true });
+});
+app.post("/api/group/reopen", async (_, res) => {
+  await change(res.locals.owner, async (s) => {
+    if (!s.sharing || !s.groupLocked) throw Error("NO_LOCKED_GROUP");
+    delete s.groupLocked;
+    delete s.preview;
+    s.version++;
+  });
   res.json({ ok: true });
 });
 app.post("/api/join", async (req, res) => {
-  const [invite] = await sql(
-    "select owner from invites where code=$1 and expires>$2",
-    [hash(req.body.code), Date.now()],
-  );
-  if (!invite) return res.sendStatus(403);
+  const code = hash(z.string().max(128).parse(req.body.code));
+  const owner = await inviteOwner(code);
+  if (!owner || owner === res.locals.owner)
+    return res
+      .status(403)
+      .json({
+        error: "Invite expired or unavailable. Ask the host for a new link.",
+      });
+  const alias = z
+    .string()
+    .trim()
+    .max(22)
+    .regex(/^[\p{L}\p{M}0-9 .'-]*$/u)
+    .optional()
+    .parse(req.body.label);
+  const id = z
+    .string()
+    .regex(/^D\d{4}$/)
+    .parse(req.body.dish_id);
   const guest = await stateFor(res.locals.owner);
-  const line = { dish_id: z.string().parse(req.body.dish_id), quantity: 1 };
-  edit({ ...initial(guest.profile) }, line);
-  await change(invite.owner, async (s) => {
-    edit(s, line);
+  const key = hash(owner + "." + res.locals.owner);
+  // Serialize with both revocation and checkout. Recheck the invite after
+  // acquiring the host's row lock, before touching any quantities.
+  const result = await change(owner, async (s, q) => {
+    if ((await inviteOwner(code, q)) !== owner) return null;
+    if (s.groupLocked || s.preview?.expires_at > Date.now())
+      throw Error("GROUP_LOCKED");
+    if (s.split || s.next) throw Error("MEAL_IN_PROGRESS");
+    s.sharing = true;
+    s.members ??= {};
+    const all = Object.values(s.members) as any[];
+    if (!s.members[key] && all.length >= 7) throw Error("GROUP_FULL");
+    const label = alias || "Guest " + (all.length + 1);
+    if (
+      !s.members[key] &&
+      (all.some((x) => x.label.toLowerCase() === label.toLowerCase()) ||
+        /^(host|guest \d+)$/i.test(alias || ""))
+    )
+      throw Error("NAME_TAKEN");
+    const member = (s.members[key] ??= { label, portions: {} });
+    const line = { dish_id: id, quantity: 1 };
+    const personal = edit(
+      { ...initial(guest.profile), cart: { ...member.portions } },
+      line,
+    );
+    try {
+      edit(s, line);
+    } catch {
+      throw Error("HOST_CART_CONFLICT");
+    }
+    member.portions[id] = (member.portions[id] || 0) + 1;
+    return { ok: true, label: member.label, total: personal.total };
   });
-  res.json({ ok: true });
+  if (!result)
+    return res.status(403).json({ error: "Invite expired or unavailable." });
+  res.json(result);
 });
 // A session has a single active preview and selection. Two tabs must not
 // interleave changes to them while an earlier turn is still running.
@@ -413,7 +484,15 @@ app.post("/api/chat", async (req, res) => {
   emit({ start: true });
   activeTurns.add(key);
   try {
-    const answer = await chat(res.locals.token, key, message, emit);
+    const answer = await chat(
+      res.locals.token,
+      key,
+      message,
+      emit,
+      req.body.language === "hi-IN" ? "hi-IN" : "en-IN",
+      req.body.expectedPreview,
+      req.body.guestSearch === true,
+    );
     for (const chunk of answer.match(/\S+\s*/g) || []) {
       emit({ text: chunk });
       await new Promise((resolve) => setTimeout(resolve, 10));
