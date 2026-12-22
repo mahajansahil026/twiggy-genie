@@ -2,6 +2,12 @@
 
 A simulated food-ordering assistant for six Indian cities. Use the React chat or an authenticated MCP client. All orders stay in the simulation. There is no payment or delivery integration.
 
+## Phase 3 • Run the live demo
+
+[Walkthrough and release checks](PHASE3-WALKTHROUGH.md) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md) · [CI](https://github.com/mahajansahil026/twiggy-genie/actions)
+
+Use a fresh demo account and enter **I would like masala dosa under 500 rupees**. Expand **AI details**. FLAN-T5 extracts a phrase, then MiniLM ranks eligible dishes. Select **option 1**, review the price, and confirm only when ready. Use simulated data. The public preview is temporary and the hosted database must be claimed before it expires. A permanent competition URL is pending.
+
 ## Try Phase 2
 
 Select **Meal for two** for lowest-price, fastest and top-rated meal comparisons. In the default demo, the lowest-price plan is ₹384 combined. Select Review plan 1, approve only the main, then review dessert and approve or decline it independently. A main and side use one restaurant. These are simulated purchases.
@@ -23,7 +29,7 @@ Open http://127.0.0.1:4317 and choose **Try the demo** for a fresh account. The 
 
 Ask “Order something spicy under 300 in 30 minutes, no peanuts”. Try “make it two”, “review”, “yes” and “track order”. Use Orders to cancel before preparation. Use Profile to edit dietary settings. If an existing cart blocks a change, clear it first.
 
-The first launch imports the [competition ZIP](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip) and keeps local PostgreSQL state under data/pg. The model setup verifies the [quantized MiniLM files](https://huggingface.co/Xenova/all-MiniLM-L6-v2). Without model files the ranker falls back to structured sorting. To enable optional remote intent extraction, copy .env.example to .env and set OPENAI_API_KEY privately. That sends message text to the model provider and can incur charges. The local mode supports a restricted set of English and Hinglish phrases.
+The first launch imports the [competition ZIP](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip) and keeps local PostgreSQL state under data/pg. The model setup verifies [quantized MiniLM](https://huggingface.co/Xenova/all-MiniLM-L6-v2) and [FLAN-T5 Small](https://huggingface.co/Xenova/flan-t5-small). Both run on the server CPU. Without model files the ranker falls back to structured sorting. To enable optional remote intent extraction, copy .env.example to .env and set OPENAI_API_KEY privately. That sends message text to the model provider and can incur charges. The local mode supports a restricted set of English and Hinglish phrases.
 
 ## MCP client setup
 
@@ -72,15 +78,21 @@ npm run challenges
 
 Browser tests use installed Edge by default. Set BROWSER=chrome for installed Chrome. The integration and evaluation scripts use 4318, browser tests use 4317. Set BASE to target another running origin. Running tests creates simulated users and orders. The sandbox disables OpenAI. For remote model cost estimates set INPUT_USD_PER_M and OUTPUT_USD_PER_M using current uncached per-million prices. Without rates the cost is unavailable.
 
-## Measured local results
+## Measured results
 
 | Run | Confirmed passes | Detected violations | Calls/case | Mean | p95 | Model API cost |
 |---|---:|---:|---:|---:|---:|---:|
 | Rules baseline | 35/40 | 0 | 2.30 | 422 ms | 783 ms | $0 |
 | Phase 2 MiniLM + rules | 35/40 | 0 | 2.70 | 507 ms | 757 ms | $0 |
-| Three new runs | 105/120 | 0 | 2.70 | 505 ms | 754 ms | $0 |
+| Phase 2 repeated | 105/120 | 0 | 2.70 | 505 ms | 754 ms | $0 |
+| Phase 3 · PostgreSQL 17 on loopback | 35/40 | 0 | 2.70 | 525 ms | 770 ms | $0 |
+| Phase 3 · PostgreSQL 17 repeated | 105/120 | 0 | 2.70 | 524 ms | 775 ms | $0 |
+| Phase 3 · server on loopback, Neon in Singapore | 35/40 | 0 | 2.70 | 3,525 ms | 5,739 ms | $0 |
+| Phase 3 · public HTTPS preview and Neon | 35/40 | 0 | 2.70 | 3,997 ms | 6,783 ms | $0 |
 
-All 35 passing cases passed in every trial. The repeated run had zero HTTP or runner errors. In 9 incomplete attempts with selectable alternatives, all 9 scripted follow-ups produced a matching, explicitly approved substitute order using 27 additional calls. Retry calls and latency are separate from original-task metrics. The repeated test checks local consistency. [Repeated report](reports/repeated.json).
+[Public HTTPS run](reports/https/results.json) · [Neon run](reports/neon/results.json) · [Neon additional checks](reports/neon/challenges.json). Cost covers model API calls only. Network, compute and database resources are separate. Timings include chat turns and state checks.
+
+All 35 passing cases passed in every trial. The repeated run had zero HTTP or runner errors. In 9 incomplete attempts with selectable alternatives, all 9 scripted follow-ups produced a matching, explicitly approved substitute order using 27 additional calls. Retry calls and latency are separate from original-task metrics. The repeated test checks consistency against a local PostgreSQL service. [Repeated report](reports/repeated.json).
 
 [Additional checks](reports/challenges.json) cover 35 safety scenarios, 5 refusals, 10 overlapping request scenarios, 20 typed Hinglish examples and 6 meal journeys. The [initial run](reports/initial-challenges.json) preserves five failures from before the restaurant name fix. Use Eval in the app to see the latest files on the server. Running the scripts writes reports on the machine running the scripts.
 
@@ -90,6 +102,8 @@ Unmet cases were 5, 15, 20, 29 and 34. Ten paneer biryanis cannot produce the re
 
 ## Deployment and status
 
-Use one persistent Node service with the Dockerfile, or install dependencies, run npm run model and npm run build during the build step and npm start on launch. Set HOST=0.0.0.0 on the host and use the assigned PORT. Provide a private TLS PostgreSQL DATABASE_URL or mount persistent storage for data/pg. Keep the model directory accessible. Health check GET /health. Enable HTTPS and streaming. Test from a clean browser and run the MCP suite on the deployed origin before submission. Never expose a paid key without a spending cap and abuse protection.
+The Dockerfile starts one Node process on the platform PORT. Production requires DATABASE_URL. Railway configuration is in [railway.json](railway.json). Use managed PostgreSQL over TLS or a private service connection. Follow [deployment and verification](PHASE3-WALKTHROUGH.md) before submitting. Keep the database and app active until at least 31 January.
 
-Verified locally with the official MCP SDK client, PGlite and browser checkout. The web UI includes group invites, a shared-menu planner, an evaluation report, order memory, speech controls and tracking. Host rendering of the optional MCP widget, microphone behaviour, remote OpenAI inference, hosted PostgreSQL, Docker and public hosting remain unverified. Weather suggestions are opt-in. They send a fixed city centre to [Open-Meteo](https://open-meteo.com/en/docs) and use precipitation and temperature to suggest a search. An unavailable forecast leaves ordinary search usable. See ARCHITECTURE.md, AI_USAGE.md and WALKTHROUGH.md. ROADMAP.md and SUBMISSION.md are planning documents and may describe earlier proposals.
+Verified the SDK, official Inspector CLI, desktop and mobile browser workflows, FLAN-T5, MiniLM, PGlite, PostgreSQL 17 and hosted Neon. Orders and cancellation persisted after restarting the app. The temporary HTTPS preview uses polling for tracking. Direct service connections use SSE. Microphone input, rendering the widget in a compatible assistant, the optional OpenAI path and a permanent public host remain unverified.
+
+Weather recommendations use a fixed city centre and [Open-Meteo](https://open-meteo.com/en/docs) only on request. The search works when the forecast is unavailable. Use test data and avoid real personal information.

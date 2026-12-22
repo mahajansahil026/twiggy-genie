@@ -1,5 +1,9 @@
 # Twiggy Genie • Judge demo and submission
 
+[Phase 3 demo and release checks](PHASE3-WALKTHROUGH.md) · [Public repository](https://github.com/mahajansahil026/twiggy-genie)
+
+Do not submit the temporary tunnel URL. Verify the permanent origin in a private browser first.
+
 ## A 90-second demo
 
 1. Start in a clean Bengaluru account. Ask “₹300 ke andar spicy veg chahiye, peanut nahi, 30 minute mein.” Show the saved constraints and the actual search call. With the city-centre approximation in demo-check.mjs, four matches qualify. D2114 wins on ETA and rating and ties for lowest price. Show it only once.
@@ -33,4 +37,4 @@ The form locks links on submission. It shows 27 Dec 11:59 PM IST. Target 26 Dec 
 
 Twiggy Genie helps people find meals within their diet, budget and delivery time, then confirm and track simulated orders from chat or an MCP client.
 React and Express share eight authenticated MCP tools backed by PostgreSQL, with server-side checks and single-use order previews.
-Next I would add shared carts that find one restaurant with suitable options for everyone in a group.
+Next I would compare the on-server FLAN-T5 and MiniLM pipeline against a cloud interpreter using the same 40 tasks and report cost and latency.

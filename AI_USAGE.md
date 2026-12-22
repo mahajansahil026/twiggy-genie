@@ -10,8 +10,14 @@ Codex assisted with interpreting the supplied competition screenshots, auditing 
 | Safety | Suggested stripping raw descriptions and explicit approval state | Tested closure, expiry, rejected budget edit, stale approval and double approval |
 | Evaluation | Generated the scorer and inspected failures | Kept five unresolved official cases in the report |
 
-Runtime local AI uses quantized MiniLM embeddings. The hosted model path requires a separate API key and has not been exercised. The model never receives the expected evaluation output. Review notes from the entrant should be added after hands-on verification.
+Runtime local AI uses quantized MiniLM embeddings and, from Phase 3, FLAN-T5 Small. The hosted model path requires a separate API key and has not been exercised. The model never receives the expected evaluation output. Review notes from the entrant should be added after hands-on verification.
 
 ## Phase 2
 
 Codex implemented filter diagnostics, constrained meal comparison, separate approvals, UI cards, the evaluation runner and tests. It executed the official set in local MiniLM mode, then three more fresh trials and an additional challenge suite. The initial suite found dish searches incorrectly matching restaurant names. Dataset inspection identified 430 spice-zero records that the original default excluded. Both changes have regression coverage. Tests use simulated accounts and the local sandbox. Hosted model and microphone behaviour were outside the measured runs.
+
+## Phase 3
+
+Codex implemented the production PostgreSQL fixes, model downloads, FLAN-T5 extraction, inference evidence, CI and release checks. A local PostgreSQL run caught incorrect JSON parameter typing. Testing a sweet/savoury classifier produced unreliable answers, so the implementation confines the generated phrase to an optional ranking hint. The model has no checkout authority.
+
+The official SDK, Inspector CLI, browser automation, PostgreSQL restart checks and sample scenarios ran against real services using synthetic accounts. The demo uses server-side model inference without a paid API key. The remote OpenAI comparison remains pending. The GitHub connector published the reviewed tree as a snapshot. Original local commits were retained in local Git. The entrant should review the code and describe their own decisions before making the competition declaration.

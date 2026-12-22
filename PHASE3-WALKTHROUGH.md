@@ -1,0 +1,77 @@
+# Phase 3 • How Twiggy reaches a confirmed order
+
+[GitHub repository](https://github.com/mahajansahil026/twiggy-genie) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md) · [Container validation](https://github.com/mahajansahil026/twiggy-genie/actions/runs/51072504487)
+
+## Start with a working example
+
+Use a fresh demo account. It starts in Bengaluru with a ₹500 vegetarian profile. Use synthetic information only. Open the page in a private window to show that another person's cart is unavailable.
+
+| Time | Demonstrate | Explain in your own words |
+|---|---|---|
+| 0–2 min | Open /health and select Try the demo | One Express server serves the React UI, the commerce API and a remote Streamable HTTP MCP server. The database and model names are visible without exposing credentials. A green health check means PostgreSQL answered. |
+| 2–4 min | Send “I would like masala dosa under 500 rupees”. Expand AI details | The quantized FLAN-T5 Small model extracts “masala dosa”. The allowed output is a short phrase already in the request. This ranking hint has no permission to change the user's constraints or place an order. |
+| 4–6 min | Show dish price, ETA and the search tool | The commerce code checks city, opening status, diet, allergens and total cost before ranking. MiniLM represents the request and eligible dish labels as vectors. Their dot product rewards semantic similarity. Rating and delivery time adjust the order. ETA combines preparation with estimated travel. |
+| 6–8 min | Type “option 1”, then “make it two”. Check the displayed total | The assistant remembers candidate IDs and the cart version. A change goes through the same MCP tools as an external client. The server validates the whole proposed cart in a transaction. A rejected change leaves the previous cart intact. |
+| 8–10 min | Say “review”, read the preview, then say “yes” once. Open Orders and cancel promptly | The assistant can request a preview but consent comes from a later affirmative turn. A preview expires in five minutes and belongs to the account and current cart. Above ₹2,000 a second challenge is required. The simulator advances every 15 seconds. Cancel before preparation. |
+| 10–12 min | Use Inspector to list the eight tools and call view_cart | A bearer token identifies the account. Generate a token in Connect for the existing cart, or use POST /api/eval/token to create a fresh identity. Never paste a bearer token into a screenshot or README. |
+| 12–14 min | Ask “dosa within 10 minutes” and expand Why no match | The server reports counts at each filter stage. The user must agree to change an ETA or select an alternative. No automatic substitution is counted as a successful exact match. |
+| 14–16 min | Open the hosted and local reports below | Compare final database state with the expected outcomes. Count violations independently of task success. Describe the five unresolved cases and the additional recovery checks. |
+| 16–18 min | Explain the production bug and show the restart test | The PostgreSQL driver encoded pre-serialized JSON as a JSON string. Casting the bound string to text and then to JSONB kept the same representation across drivers. The application now refuses to start in production without DATABASE_URL. |
+| 18–20 min | Explain the trade-offs and AI assistance | PostgreSQL retains orders, profiles, carts and sessions. Chat-specific pending consent is kept in one server process. A restart therefore requires a fresh chat review. A durable multi-replica service would need coordinated chat state. Describe the work you personally reviewed and what Codex generated. |
+
+## Read the code in this order
+
+1. [dataset.ts](dataset.ts) checks the ZIP before reading it. [db.ts](db.ts) seeds 120 restaurants and 3,000 dishes, omits raw restaurant descriptions and defines account transactions. The hosted connection reads a secret at runtime.
+2. [server.ts](server.ts) verifies the bearer token and attaches the account. MCP input and output schemas protect the tool boundary. [agent.ts](agent.ts) uses the official client over HTTP, even from the same server.
+3. [focus.ts](focus.ts) bounds generation. [rank.ts](rank.ts) scores eligible dishes. [commerce.ts](commerce.ts) owns the cart checks, account lock and the single-use confirmation. Search may suggest an item. Authorization happens again when adding and placing.
+4. [release-check.mjs](release-check.mjs) inspects a completed inference event and a numeric embedding similarity. Then it stages, confirms, cancels, creates another cart and compares snapshots. In restart mode it terminates only its own test process and relaunches it against the same database. A bare “yes” must ask for review.
+5. [test.ts](test.ts) uses two authenticated clients, a foreign preview, concurrent placement, cancellation, a revoked invite, a large purchase and a stale swap. [policy.ts](policy.ts) tests expiry, restaurant closure, rollback and an atomic model quota. [inspect.mjs](inspect.mjs) invokes the official Inspector with temporary credentials, logs out and removes its local test configuration.
+
+## What the measurements support
+
+| Execution path | Passed | Detected violations | Mean time per case | p95 |
+|---|---:|---:|---:|---:|
+| [PostgreSQL 17 on loopback](reports/results.json) | 35/40 | 0 | 525 ms | 770 ms |
+| [Three fresh trials on loopback](reports/repeated.json) | 105/120 | 0 | 524 ms | 775 ms |
+| [Neon with local HTTP](reports/neon/results.json) | 35/40 | 0 | 3,525 ms | 5,739 ms |
+| [Neon with public HTTPS](reports/https/results.json) | 35/40 | 0 | 3,997 ms | 6,783 ms |
+
+The three single runs averaged 2.70 tool calls per case. Each recorded 34 successful FLAN-T5 calls and no failed model calls. Commands and clarifying turns can use deterministic logic. The scoring script includes network and state checks. These measurements do not isolate inference time. No external model API charges were incurred. Hosting resources are separate.
+
+The five unmet tasks were 5, 15, 20, 29 and 34. The failures involved ten paneer biryanis against a ₹400 profile cap, unavailable exact chicken biryani matches, and missing budget-compatible desserts. In the repeated test all nine offered follow-ups completed after explicit selection. The original requests remain failures. [Neon challenge results](reports/neon/challenges.json) show 76/76 across safety, refusal, concurrency, Hinglish and meals. These scripts test specific fixtures. The organizers' hidden cases have not been run.
+
+**One failed experiment to explain.** A small generative classifier produced inconsistent sweet and savoury labels. The released model does extractive question answering instead. It produces a short phrase which is used only when the text matches a bounded span of the original request. Negated requests keep the original ranking text. The restrictive rules still run on the original request and stored profile.
+
+**One important limit.** A third-party client holding both a valid bearer and a fresh confirmation can invoke placement. The server can prove that a valid quote exists. The web chat separately waits for a later yes. A real payment system would need user-bound payment approval. All orders here are simulated.
+
+## Deploy and recheck
+
+1. Use the public main branch and the supplied Dockerfile in a persistent service with a single replica. The [Railway configuration](railway.json) provides a health check. [Railway deployment documentation](https://docs.railway.com/deployments) describes GitHub deployments.
+2. Supply the claimed Neon TLS connection as DATABASE_URL via the host's private variables, or use a [private PostgreSQL service](https://docs.railway.com/guides/postgresql). Keep the host and database in the same region where possible. No connection strings belong in Git, commands pasted into chats, browser bundles or build logs.
+3. The image downloads checksum-verified models and the catalogue during the build. Keep PORT assigned by the host. Leave OPENAI_API_KEY unset for the tested FLAN-T5 and MiniLM path. An optional [structured OpenAI interpreter](https://developers.openai.com/api/docs/guides/structured-outputs) sends user messages to the provider. It was not exercised here. A daily request limit and a separate provider budget are advisable before enabling it.
+4. Generate a [public HTTPS domain](https://docs.railway.com/guides/public-networking). Use the same origin for the app, /api/eval/token and /mcp. Run the checks below against that origin in a fresh checkout. The test scripts create synthetic accounts and orders.
+5. The preview used [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/), which depend on a running local service and lack SSE support. The UI polls /api/me on the preview hostname. Direct service tests verified SSE reconnect. Claim the [Neon project](https://neon.com/docs/cli/claim) before expiry. Only submit a stable link after retesting independently, and keep it available through 31 January.
+
+~~~powershell
+npm.cmd ci --ignore-scripts
+npm.cmd run model
+npm.cmd run build
+npm.cmd run typecheck
+npm.cmd run policy
+npm.cmd run inspector:install
+$env:BASE = "https://your-deployed-origin"
+$env:REPORT_DIR = "data/recheck"
+npm.cmd run release:check
+npm.cmd run test:inspector
+npm.cmd test
+npm.cmd run browser
+npm.cmd run eval
+npm.cmd run reliability
+npm.cmd run challenges
+~~~
+
+Run **npm run test:restart** separately with a disposable PostgreSQL DATABASE_URL injected into the shell. The script creates a local test server on port 4322. It never restarts a public deployment. For a paid cloud comparison set REQUIRE_OPENAI=1 on the release check, use a separate report folder, and check provider usage, inferenceFailures and actual pricing before reporting a cost.
+
+## Before the interview
+
+The GitHub connector published a source snapshot. The original local development commits remain in the workspace. Review the code yourself and keep genuine future commits. The portal asks for the entrant's own declaration and locks links. Do not claim a permanent deployment or complete the form while the URL depends on a temporary service.

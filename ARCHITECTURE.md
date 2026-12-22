@@ -5,6 +5,7 @@ The UI, MCP service and commerce handlers share a single Express process. The ch
 ~~~mermaid
 flowchart TD
     UI[React web app] -->|POST /api/chat| Agent[agent.ts]
+    Agent -->|Extract ranking phrase| Focus[FLAN-T5 Small]
     Agent -->|Optional structured interpretation| Model[OpenAI via AI SDK]
     Agent -->|SDK client with bearer| MCP[POST /mcp]
     Host[External MCP client] --> MCP
@@ -24,6 +25,7 @@ flowchart TD
 | sessions | token hash | Account reference and expiry in milliseconds |
 | purchases | order id | Account reference, creation time, cancellation flag, snapshot of items, price and ETA |
 | invites | invitation hash | Owner and one-hour expiry |
+| model_usage | UTC day | Number of reserved cloud inference calls, shared across restarts |
 | catalogue | R or D identifier | Versioned source records without raw restaurant descriptions |
 
 The profile uses a text address for display. ETA uses provided coordinates or a city mean. No geocoding runs. Prices are integer INR and the simulation adds no fees. Parallel preparation uses maximum prep time plus rounded-up travel at 20 km/h over Haversine distance. Closing status uses is_open. Status advances every 15 seconds from the persisted placement time. Cancellation is terminal and permitted during the first two stages.
@@ -40,7 +42,7 @@ Structured extraction with an optional remote model or local patterns creates a 
 
 The web agent requires a fresh affirmative turn. A third-party bearer client can call tools independently, so possession of a preview ID proves access to the quote, not that a person read it. A real-money implementation would require authenticated out-of-band approval. No payments are supported.
 
-The local database uses PGlite. DATABASE_URL selects external PostgreSQL. The fixed catalogue is loaded into memory to simplify search. Conversation candidates and pending chat approvals are process-local. Restarting requires a new chat review. Use one replica. Short demo sessions use browser local storage. Before handling real data, isolate web sessions in secure cookies, add distributed rate limits, account recovery, cleanup of expired demo accounts and a stronger origin and token policy. The hosted PostgreSQL path has not been integration-tested.
+The local database uses PGlite. DATABASE_URL selects external PostgreSQL. The fixed catalogue is loaded into memory to simplify search. Conversation candidates and pending chat approvals are process-local. Restarting requires a new chat review. Use one replica. Short demo sessions use browser local storage. Before handling real data, isolate web sessions in secure cookies, add distributed rate limits, account recovery, cleanup of expired demo accounts and a stronger origin and token policy. The PostgreSQL driver and a Neon database in Singapore passed integration tests. Pre-serialized JSON is bound as text and explicitly cast to JSONB. Preview tracking on trycloudflare.com polls the authenticated account endpoint every four seconds. Direct connections retain the SSE stream.
 
 ## Phase 2 • Meals and recovery
 
@@ -49,3 +51,11 @@ search_restaurants provides sequential count summaries for single-dish requests.
 The add_to_cart meal operation validates the proposed IDs and quantity against the latest account version. A same-venue pair is added atomically in the existing account transaction. A cross-venue plan stores split metadata beside the main, checks the second item again at preview and placement, and transfers it to a pending next suggestion when the first order commits. The remaining budget is capped at the original limit minus the first subtotal. The next suggestion is revalidated at staging. A cancellation, profile change or manual cart edit can invalidate it. A failed second checkout cannot roll back a previously approved first order.
 
 The chat saves options for one follow-up in the current session. The recovery parser supports a named alternative, an ETA edit, changing quantity, a budget edit within the profile cap and mains only. Recovery does not directly place an order. Formatted tool results go to the UI. Read [Phase 2](PHASE2-WALKTHROUGH.md) for an example.
+
+## Phase 3 • Inference and failure handling
+
+With no OpenAI key, the chat parser extracts explicit filters. For ordinary searches, focus.ts generates up to twelve tokens using FLAN-T5 Small, then accepts an exact, bounded phrase from the request as a ranking hint. It rejects hints on negated requests. Unusable output keeps the original search text. The server filters first. MiniLM encodes the remaining candidate labels and ranks them against the hint. Commands like “yes” bypass generation and check application state.
+
+With a key, the OpenAI provider can fill a structured search schema. Each attempt reserves a slot using an atomic PostgreSQL upsert. The default daily maximum is 150 attempts. A timeout, provider error or exhausted allocation falls back to local interpretation and produces a visible failure event. This is a request limit. Apply a separate provider spending limit before enabling any paid integration.
+
+The health route runs a database query. The release check exercises a real search and asserts a successful model event, a similarity score and persisted state. The server deliberately forgets chat approvals after a restart. PostgreSQL retains the account, quote record, simulated orders and cart. Details and demo prompts are in [the Phase 3 guide](PHASE3-WALKTHROUGH.md).
