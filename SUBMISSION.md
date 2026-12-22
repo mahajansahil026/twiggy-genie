@@ -2,7 +2,9 @@
 
 [Phase 3 demo and release checks](PHASE3-WALKTHROUGH.md) · [Public repository](https://github.com/mahajansahil026/twiggy-genie)
 
-Do not submit the temporary tunnel URL. Verify the permanent origin in a private browser first.
+**Live application** [https://twiggy-genie-production-53b1cfae.up.railway.app](https://twiggy-genie-production-53b1cfae.up.railway.app)
+
+Use the application root for the form. The MCP endpoint is /mcp. Confirm account coverage through 31 January before locking the links.
 
 ## A 90-second demo
 
@@ -26,11 +28,11 @@ Run node demo-check.mjs next to the supplied ZIP with Node and tar. The script c
 The form locks links on submission. It shows 27 Dec 11:59 PM IST. Target 26 Dec 8 PM because a separate rule gives an earlier deadline.
 
 - [ ] Fresh public GitHub URL created after 21 Dec midnight. Review genuine commits across the five days. Never backdate.
-- [ ] Scan tracked files and entire Git history for secrets. Ignore .env, ZIP, private data and traces.
+- [x] Scan tracked files and entire Git history for secrets. Ignore .env, ZIP, private data and traces.
 - [ ] Public live app URL tested in incognito with a new account. Keep online through 31 Jan. Document /mcp and POST /api/eval/token at the same origin.
-- [ ] README.md covers setup, .env.example, test login instructions, feature status, AI usage log, eval metrics and MCP setup.
-- [ ] ARCHITECTURE.md covers diagram, data model, assumptions and trade-offs. Verify exact tool names against ROADMAP.md.
-- [ ] Update the draft below to reflect only shipped features. The interview starts from these three lines. Check the 600-character limit.
+- [x] README.md covers setup, .env.example, test login instructions, feature status, AI usage log, eval metrics and MCP setup.
+- [x] ARCHITECTURE.md covers diagram, data model, assumptions and trade-offs. Verify exact tool names against ROADMAP.md.
+- [x] Update the draft below to reflect only shipped features. The interview starts from these three lines. Check the 600-character limit.
 - [ ] Entrant personally reviews the declaration of authorship and understanding before locking links. Save the submission receipt.
 
 ## Draft for the form • use after verifying the implementation

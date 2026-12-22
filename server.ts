@@ -39,22 +39,23 @@ app.use((req, res, next) => {
     return res.sendStatus(403);
   next();
 });
-app.get("/api/report", (_, res) =>
-  res.json(
-    existsSync("reports/results.json")
-      ? {
-          ...JSON.parse(readFileSync("reports/results.json", "utf8")),
-          repeated: existsSync("reports/repeated.json")
-            ? JSON.parse(readFileSync("reports/repeated.json", "utf8")).summary
-            : null,
-          extended: existsSync("reports/challenges.json")
-            ? JSON.parse(readFileSync("reports/challenges.json", "utf8"))
-                .summary
-            : null,
-        }
-      : { rows: [] },
-  ),
-);
+// Only serve recorded evaluation files. Never run a benchmark on a visitor request.
+const hostedReport =
+  !!process.env.RAILWAY_SERVICE_ID &&
+  existsSync("reports/railway/results.json");
+const reportDir = hostedReport ? "reports/railway/" : "reports/";
+function report(name: "results" | "repeated" | "challenges") {
+  const path = reportDir + name + ".json";
+  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
+}
+app.get("/api/report", (_, res) => {
+  res.json({
+    ...(report("results") ?? { rows: [] }),
+    source: hostedReport ? "Railway · Singapore" : "Local benchmark",
+    repeated: report("repeated")?.summary ?? null,
+    extended: report("challenges")?.summary ?? null,
+  });
+});
 app.get("/health", async (_, res) => {
   try {
     await sql("select 1");
@@ -64,7 +65,10 @@ app.get("/health", async (_, res) => {
   res.json({
     database: databaseKind,
     ranking: semantic ? "MiniLM" : "structured",
-    revision: process.env.RAILWAY_GIT_COMMIT_SHA?.slice(0, 12) || null,
+    revision:
+      (process.env.RAILWAY_GIT_COMMIT_SHA || process.env.APP_REVISION)?.match(
+        /^[a-f0-9]{7,12}/i,
+      )?.[0] || null,
     ok: true,
     cities,
     cloud: !!process.env.OPENAI_API_KEY,

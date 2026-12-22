@@ -98,6 +98,7 @@ function Report() {
   const s = result.summary;
   return (
     <>
+      <small>Recorded evaluation · {result.source}</small>
       <h3>
         {s.passed}/{s.attempted} passed · {s.mode}
       </h3>

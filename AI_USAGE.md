@@ -21,3 +21,7 @@ Codex implemented filter diagnostics, constrained meal comparison, separate appr
 Codex implemented the production PostgreSQL fixes, model downloads, FLAN-T5 extraction, inference evidence, CI and release checks. A local PostgreSQL run caught incorrect JSON parameter typing. Testing a sweet/savoury classifier produced unreliable answers, so the implementation confines the generated phrase to an optional ranking hint. The model has no checkout authority.
 
 The official SDK, Inspector CLI, browser automation, PostgreSQL restart checks and sample scenarios ran against real services using synthetic accounts. The demo uses server-side model inference without a paid API key. The remote OpenAI comparison remains pending. The GitHub connector published the reviewed tree as a snapshot. Original local commits were retained in local Git. The entrant should review the code and describe their own decisions before making the competition declaration.
+
+## Hosted validation
+
+Codex used the Neon and Railway CLIs after the account owner completed sign-in. It configured one Railway replica in Singapore, reduced model memory demand and ran the [hosted benchmarks](reports/railway) with the development tunnel off. The real models run on the Railway CPU.

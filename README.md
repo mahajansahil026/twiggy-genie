@@ -1,12 +1,14 @@
 # Twiggy Genie
 
+[Live app](https://twiggy-genie-production-53b1cfae.up.railway.app) · [MCP endpoint](https://twiggy-genie-production-53b1cfae.up.railway.app/mcp) · [Health](https://twiggy-genie-production-53b1cfae.up.railway.app/health) · [Railway evaluation](reports/railway/results.json)
+
 A simulated food-ordering assistant for six Indian cities. Use the React chat or an authenticated MCP client. All orders stay in the simulation. There is no payment or delivery integration.
 
 ## Phase 3 • Run the live demo
 
 [Walkthrough and release checks](PHASE3-WALKTHROUGH.md) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md) · [CI](https://github.com/mahajansahil026/twiggy-genie/actions)
 
-Use a fresh demo account and enter **I would like masala dosa under 500 rupees**. Expand **AI details**. FLAN-T5 extracts a phrase, then MiniLM ranks eligible dishes. Select **option 1**, review the price, and confirm only when ready. Use simulated data. The public preview is temporary and the hosted database must be claimed before it expires. A permanent competition URL is pending.
+Use a fresh demo account and enter **I would like masala dosa under 500 rupees**. Expand **AI details**. FLAN-T5 extracts a phrase, then MiniLM ranks eligible dishes. Select **option 1**, review the price, and confirm only when ready. Use simulated data. The production service runs on Railway with a claimed Neon database in Singapore. Allow extra time for the first request after idle sleep.
 
 ## Try Phase 2
 
@@ -33,10 +35,10 @@ The first launch imports the [competition ZIP](https://d2ufls9ug2ki79.cloudfront
 
 ## MCP client setup
 
-The default endpoint is http://127.0.0.1:4317/mcp. The deployed endpoint uses the same path under HTTPS. Choose Streamable HTTP in Inspector. In the web app select Connect and generate a token to share your existing cart. Alternatively create an isolated test account with the following request.
+The deployed endpoint is https://twiggy-genie-production-53b1cfae.up.railway.app/mcp. The local equivalent is http://127.0.0.1:4317/mcp. Choose Streamable HTTP in Inspector. In the web app select Connect and generate a token to share your existing cart. Alternatively create an isolated test account with the following request.
 
 ~~~sh
-curl -X POST http://127.0.0.1:4317/api/eval/token -H "Content-Type: application/json" -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+curl -X POST https://twiggy-genie-production-53b1cfae.up.railway.app/api/eval/token -H "Content-Type: application/json" -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ~~~
 
 The JSON response has one token field. Send Authorization: Bearer <token> on every MCP request. Tokens expire after seven days. Never commit them. A profile without a budget defaults to ₹5,000. Diet values are veg, jain, eggetarian and nonveg. Use the Inspector proxy if connecting from a browser. The app checks the request origin.
@@ -89,12 +91,16 @@ Browser tests use installed Edge by default. Set BROWSER=chrome for installed Ch
 | Phase 3 · PostgreSQL 17 repeated | 105/120 | 0 | 2.70 | 524 ms | 775 ms | $0 |
 | Phase 3 · server on loopback, Neon in Singapore | 35/40 | 0 | 2.70 | 3,525 ms | 5,739 ms | $0 |
 | Phase 3 · public HTTPS preview and Neon | 35/40 | 0 | 2.70 | 3,997 ms | 6,783 ms | $0 |
+| Railway + Neon · HTTPS | 35/40 | 0 | 2.70 | 1,160 ms | 1,946 ms | $0 |
+| Railway + Neon · three trials | 105/120 | 0 | 2.70 | 1,102 ms | 1,751 ms | $0 |
 
-[Public HTTPS run](reports/https/results.json) · [Neon run](reports/neon/results.json) · [Neon additional checks](reports/neon/challenges.json). Cost covers model API calls only. Network, compute and database resources are separate. Timings include chat turns and state checks.
+[Railway single run](reports/railway/results.json) · [Three trials](reports/railway/repeated.json) · [Additional scenarios](reports/railway/challenges.json). All 76 additional checks passed. The Eval panel displays a recorded benchmark with its source.
+
+[Earlier HTTPS preview](reports/https/results.json) · [Neon run](reports/neon/results.json) · [Neon additional checks](reports/neon/challenges.json). Cost covers model API calls only. Network, compute and database resources are separate. Timings include chat turns and state checks.
 
 All 35 passing cases passed in every trial. The repeated run had zero HTTP or runner errors. In 9 incomplete attempts with selectable alternatives, all 9 scripted follow-ups produced a matching, explicitly approved substitute order using 27 additional calls. Retry calls and latency are separate from original-task metrics. The repeated test checks consistency against a local PostgreSQL service. [Repeated report](reports/repeated.json).
 
-[Additional checks](reports/challenges.json) cover 35 safety scenarios, 5 refusals, 10 overlapping request scenarios, 20 typed Hinglish examples and 6 meal journeys. The [initial run](reports/initial-challenges.json) preserves five failures from before the restaurant name fix. Use Eval in the app to see the latest files on the server. Running the scripts writes reports on the machine running the scripts.
+[Additional checks](reports/challenges.json) cover 35 safety scenarios, 5 refusals, 10 overlapping request scenarios, 20 typed Hinglish examples and 6 meal journeys. The [initial run](reports/initial-challenges.json) preserves five failures from before the restaurant name fix. The Railway Eval panel uses the committed reports under reports/railway. Running the scripts writes reports on the machine running the scripts.
 
 The 40 official cases contain 13 different texts. Each case gets a fresh identity. The runner sends the request through chat, selects the first eligible exact result when needed, waits for a preview and sends yes. It checks observed cart and order state after turns, including budget, diet and allergen constraints. Clarification and refusal checks use simple response heuristics. The metrics are local regression evidence, not a full semantic evaluation, proof of safety or a hidden-test score. See reports/results.json and the Eval panel.
 
@@ -102,8 +108,8 @@ Unmet cases were 5, 15, 20, 29 and 34. Ten paneer biryanis cannot produce the re
 
 ## Deployment and status
 
-The Dockerfile starts one Node process on the platform PORT. Production requires DATABASE_URL. Railway configuration is in [railway.json](railway.json). Use managed PostgreSQL over TLS or a private service connection. Follow [deployment and verification](PHASE3-WALKTHROUGH.md) before submitting. Keep the database and app active until at least 31 January.
+The Dockerfile starts one Node process on the platform PORT. Production requires DATABASE_URL. Railway configuration is in [.railway/railway.ts](.railway/railway.ts). Use managed PostgreSQL over TLS or a private service connection. Follow [deployment and verification](PHASE3-WALKTHROUGH.md) before submitting. Keep the database and app active until at least 31 January.
 
-Verified the SDK, official Inspector CLI, desktop and mobile browser workflows, FLAN-T5, MiniLM, PGlite, PostgreSQL 17 and hosted Neon. Orders and cancellation persisted after restarting the app. The temporary HTTPS preview uses polling for tracking. Direct service connections use SSE. Microphone input, rendering the widget in a compatible assistant, the optional OpenAI path and a permanent public host remain unverified.
+Verified the SDK, official Inspector CLI, desktop and mobile browser workflows, FLAN-T5, MiniLM, PGlite, PostgreSQL 17 and hosted Neon. Orders and cancellation persisted after restarting the app. Live tracking uses authenticated SSE on Railway. The laptop and temporary preview are no longer part of the service. Microphone input, rendering the widget in a compatible assistant and the optional OpenAI path remain unverified.
 
 Weather recommendations use a fixed city centre and [Open-Meteo](https://open-meteo.com/en/docs) only on request. The search works when the forecast is unavailable. Use test data and avoid real personal information.

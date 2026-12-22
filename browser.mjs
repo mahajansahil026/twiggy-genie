@@ -19,6 +19,10 @@ try {
     if (width === 1280) {
       await tap("Eval");
       await p.getByText(/\d+\/40 passed/).waitFor();
+      if (process.env.BASE?.includes(".up.railway.app"))
+        await p
+          .getByText("Recorded evaluation · Railway · Singapore")
+          .waitFor();
       await p.locator(".panel .row button").first().click();
       await tap("Suggest a meal for today’s weather");
       await p

@@ -16,9 +16,9 @@ Show the exact reason for no match using server-side counts. Never drop diet, al
 
 Use [τ-bench](https://arxiv.org/abs/2406.12045) as inspiration for repeated runs. Compare expected and observed database state across three fresh sessions per scenario. Report all-three success, failure reasons, extra calls and latency. Keep this separate from the original 40-case report.
 
-## Phase 3 • Hosted database and temporary HTTPS verified
+## Phase 3 • Railway and Neon verified
 
-[Walkthrough and release checks](PHASE3-WALKTHROUGH.md). GitHub source is public. Permanent application hosting and cloud OpenAI comparison remain open.
+[Walkthrough and release checks](PHASE3-WALKTHROUGH.md). The [live Railway app](https://twiggy-genie-production-53b1cfae.up.railway.app) runs independently of the laptop with server-side inference and claimed Neon PostgreSQL. The optional cloud OpenAI comparison remains open.
 
 Publish the reviewed source and deploy one persistent service. Run the SDK suite and Inspector over HTTPS with separate user tokens. Validate shared cart edits, cancellation, restart persistence and event reconnect. Compare local MiniLM and optional cloud interpretation using the same scorer. Verify no keys are present in history. Do not lock submission URLs until tested independently.
 

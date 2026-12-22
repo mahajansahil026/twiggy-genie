@@ -1,6 +1,6 @@
 # Phase 3 • How Twiggy reaches a confirmed order
 
-[GitHub repository](https://github.com/mahajansahil026/twiggy-genie) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md) · [Container validation](https://github.com/mahajansahil026/twiggy-genie/actions/runs/51072504487)
+[GitHub repository](https://github.com/mahajansahil026/twiggy-genie) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md) · [Container validation](https://github.com/mahajansahil026/twiggy-genie/actions/runs/51076397827)
 
 ## Start with a working example
 
@@ -37,22 +37,32 @@ Use a fresh demo account. It starts in Bengaluru with a ₹500 vegetarian profil
 | [Three fresh trials on loopback](reports/repeated.json) | 105/120 | 0 | 524 ms | 775 ms |
 | [Neon with local HTTP](reports/neon/results.json) | 35/40 | 0 | 3,525 ms | 5,739 ms |
 | [Neon with public HTTPS](reports/https/results.json) | 35/40 | 0 | 3,997 ms | 6,783 ms |
+| [Railway and Neon in Singapore](reports/railway/results.json) | 35/40 | 0 | 1,160 ms | 1,946 ms |
+| [Three Railway trials](reports/railway/repeated.json) | 105/120 | 0 | 1,102 ms | 1,751 ms |
 
-The three single runs averaged 2.70 tool calls per case. Each recorded 34 successful FLAN-T5 calls and no failed model calls. Commands and clarifying turns can use deterministic logic. The scoring script includes network and state checks. These measurements do not isolate inference time. No external model API charges were incurred. Hosting resources are separate.
+The single runs averaged 2.70 tool calls per case. Each recorded 34 successful FLAN-T5 calls and no failed model calls. Commands and clarifying turns can use deterministic logic. The scoring script includes network and state checks. These measurements do not isolate inference time. No external model API charges were incurred. Hosting resources are separate.
 
-The five unmet tasks were 5, 15, 20, 29 and 34. The failures involved ten paneer biryanis against a ₹400 profile cap, unavailable exact chicken biryani matches, and missing budget-compatible desserts. In the repeated test all nine offered follow-ups completed after explicit selection. The original requests remain failures. [Neon challenge results](reports/neon/challenges.json) show 76/76 across safety, refusal, concurrency, Hinglish and meals. These scripts test specific fixtures. The organizers' hidden cases have not been run.
+The five unmet tasks were 5, 15, 20, 29 and 34. The failures involved ten paneer biryanis against a ₹400 profile cap, unavailable exact chicken biryani matches, and missing budget-compatible desserts. In the repeated test all nine offered follow-ups completed after explicit selection. The original requests remain failures. [Railway challenge results](reports/railway/challenges.json) show 76/76 across safety, refusal, concurrency, Hinglish and meals. These scripts test specific fixtures. The organizers' hidden cases have not been run.
 
 **One failed experiment to explain.** A small generative classifier produced inconsistent sweet and savoury labels. The released model does extractive question answering instead. It produces a short phrase which is used only when the text matches a bounded span of the original request. Negated requests keep the original ranking text. The restrictive rules still run on the original request and stored profile.
 
 **One important limit.** A third-party client holding both a valid bearer and a fresh confirmation can invoke placement. The server can prove that a valid quote exists. The web chat separately waits for a later yes. A real payment system would need user-bound payment approval. All orders here are simulated.
 
+## How the hosted service works
+
+[Live application](https://twiggy-genie-production-53b1cfae.up.railway.app) · [Service health](https://twiggy-genie-production-53b1cfae.up.railway.app/health) · [MCP](https://twiggy-genie-production-53b1cfae.up.railway.app/mcp)
+
+Railway builds the image from the Dockerfile and runs a single instance in Singapore. The server is compiled ahead of time. The OpenAI client and embedded database load only when configured. The two quantized models use one inference thread each. GitHub Actions runs the production image with a 470 MiB memory cap and swap disabled. The restart test receives extra capacity for its second process.
+
+The claimed Neon project holds carts and orders. Claiming rotates the original connection. Railway stores the new value privately. Idle sleep saves resources and can reset pending consent, so the agent may ask the user for a fresh review. Check [Railway plan limits](https://docs.railway.com/pricing/free-plan) before the trial ends to keep service through 31 January.
+
 ## Deploy and recheck
 
-1. Use the public main branch and the supplied Dockerfile in a persistent service with a single replica. The [Railway configuration](railway.json) provides a health check. [Railway deployment documentation](https://docs.railway.com/deployments) describes GitHub deployments.
+1. Link the intended Railway project and production service. The [infrastructure file](.railway/railway.ts) manages only the app. Review **railway config plan** before applying any updates. [Railway infrastructure guide](https://docs.railway.com/infrastructure-as-code).
 2. Supply the claimed Neon TLS connection as DATABASE_URL via the host's private variables, or use a [private PostgreSQL service](https://docs.railway.com/guides/postgresql). Keep the host and database in the same region where possible. No connection strings belong in Git, commands pasted into chats, browser bundles or build logs.
 3. The image downloads checksum-verified models and the catalogue during the build. Keep PORT assigned by the host. Leave OPENAI_API_KEY unset for the tested FLAN-T5 and MiniLM path. An optional [structured OpenAI interpreter](https://developers.openai.com/api/docs/guides/structured-outputs) sends user messages to the provider. It was not exercised here. A daily request limit and a separate provider budget are advisable before enabling it.
 4. Generate a [public HTTPS domain](https://docs.railway.com/guides/public-networking). Use the same origin for the app, /api/eval/token and /mcp. Run the checks below against that origin in a fresh checkout. The test scripts create synthetic accounts and orders.
-5. The preview used [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/), which depend on a running local service and lack SSE support. The UI polls /api/me on the preview hostname. Direct service tests verified SSE reconnect. Claim the [Neon project](https://neon.com/docs/cli/claim) before expiry. Only submit a stable link after retesting independently, and keep it available through 31 January.
+5. The public app runs independently of the laptop. The old tunnel is off. The release used a verified archive of the GitHub main branch and the Railway CLI. GitHub pushes do not automatically update this service. Upload only reviewed tracked files to the same service and use APP_REVISION to identify the release. Verify the account and cart after a redeploy.
 
 ~~~powershell
 npm.cmd ci --ignore-scripts
@@ -61,7 +71,7 @@ npm.cmd run build
 npm.cmd run typecheck
 npm.cmd run policy
 npm.cmd run inspector:install
-$env:BASE = "https://your-deployed-origin"
+$env:BASE = "https://twiggy-genie-production-53b1cfae.up.railway.app"
 $env:REPORT_DIR = "data/recheck"
 npm.cmd run release:check
 npm.cmd run test:inspector
@@ -77,4 +87,4 @@ Run **npm run test:restart** separately with a disposable PostgreSQL DATABASE_UR
 
 ## Before the interview
 
-The GitHub connector published a source snapshot. The original local development commits remain in the workspace. Review the code yourself and keep genuine future commits. The portal asks for the entrant's own declaration and locks links. Do not claim a permanent deployment or complete the form while the URL depends on a temporary service.
+The GitHub connector published a source snapshot. The original local development commits remain in the workspace. Review the code yourself and keep genuine future commits. The portal asks for the entrant's own declaration and locks links. Use the verified Railway domain and keep it available through 31 January.
