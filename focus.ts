@@ -12,7 +12,11 @@ async function loadGenerator() {
   env.allowRemoteModels = false;
   return pipeline("text2text-generation", id, {
     dtype: "q8",
-    session_options: { intraOpNumThreads: 2 },
+    session_options: {
+      intraOpNumThreads: 1,
+      enableCpuMemArena: false,
+      enableMemPattern: false,
+    },
   });
 }
 let engine: ReturnType<typeof loadGenerator> | undefined;

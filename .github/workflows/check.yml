@@ -44,12 +44,17 @@ jobs:
           echo "::add-mask::$password"
           docker run -d --name db --network twiggy-test -e POSTGRES_PASSWORD="$password" postgres:17-bookworm
           for i in {1..40}; do docker exec db pg_isready -h 127.0.0.1 -U postgres && break || sleep 1; done
-          docker run -d --name app --network twiggy-test -p 127.0.0.1:4319:4317 -e DATABASE_URL="postgresql://postgres:$password@db:5432/postgres" twiggy-ci
+          docker run -d --name app --memory=470m --memory-swap=470m --cpus=1 --network twiggy-test -p 127.0.0.1:4319:4317 -e DATABASE_URL="postgresql://postgres:$password@db:5432/postgres" twiggy-ci
           curl -fsS --retry 15 --retry-all-errors --retry-delay 2 "$BASE/health"
       - run: npm test && npm run test:inspector && npm run release:check
-      - name: Verify restart persistence in the image
-        run: docker exec app npm run test:restart
       - name: Browser journeys
         run: |
           npx playwright install --with-deps chromium
           BROWSER=chromium npm run browser
+      - name: Check production memory and restart persistence
+        run: |
+          docker stats --no-stream app
+          docker exec app node -e "const peak=require('node:fs').readFileSync('/proc/1/status','utf8').match(/VmHWM:\\s+(\\d+)/); console.log('Peak server RSS (KiB)',peak[1])" | tee -a "$GITHUB_STEP_SUMMARY"
+          # The restart harness spawns a second server alongside the first one.
+          docker update --memory=1200m --memory-swap=1200m app
+          docker exec app npm run test:restart

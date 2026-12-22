@@ -2,9 +2,11 @@ FROM node:24-bookworm-slim
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --ignore-scripts
+COPY model.mjs dataset.ts ./
+RUN npm run model && node --import tsx dataset.ts && chown -R node:node /app/data
 COPY . .
-RUN npm run model && npm run build && node --import tsx dataset.ts && chown -R node:node /app/data
+RUN npm run build && npm run build:server
 USER node
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=4317
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=4317 MALLOC_ARENA_MAX=2
 EXPOSE 4317
-CMD ["node","--import","tsx","server.ts"]
+CMD ["node","--max-old-space-size=160","build/server.mjs"]

@@ -1,5 +1,4 @@
 import { read } from "./dataset.js";
-import { PGlite } from "@electric-sql/pglite";
 import postgres from "postgres";
 import { mkdirSync, readFileSync } from "node:fs";
 
@@ -43,7 +42,9 @@ const remote = process.env.DATABASE_URL
   : null;
 const local = remote
   ? null
-  : new PGlite(process.env.TEST_DB ? "memory://" : "data/pg");
+  : new (await import("@electric-sql/pglite")).PGlite(
+      process.env.TEST_DB ? "memory://" : "data/pg",
+    );
 type Query = (q: string, p?: any[]) => Promise<any[]>;
 const wrap =
   (db: any): Query =>

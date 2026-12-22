@@ -5,3 +5,4 @@ data/
 *.zip
 dist/
 *.log
+build/

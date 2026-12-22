@@ -8,7 +8,11 @@ async function loadEncoder() {
   env.allowRemoteModels = false;
   return pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", {
     dtype: "q8",
-    session_options: { intraOpNumThreads: 2 },
+    session_options: {
+      intraOpNumThreads: 1,
+      enableCpuMemArena: false,
+      enableMemPattern: false,
+    },
   });
 }
 let loading: ReturnType<typeof loadEncoder> | undefined;

@@ -8,8 +8,6 @@ import {
 } from "./recovery.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { generateText, Output } from "ai";
-import { openai } from "@ai-sdk/openai";
 import { z } from "zod";
 export const model = process.env.OPENAI_MODEL || "gpt-5.4-mini";
 export const port = process.env.PORT || "4317";
@@ -47,6 +45,8 @@ async function interpret(t: string, emit: any) {
     try {
       const { reserveInference } = await import("./db.js");
       if (!(await reserveInference())) throw Error("Quota");
+      const { generateText, Output } = await import("ai");
+      const { openai } = await import("@ai-sdk/openai");
       const result = await generateText({
         model: openai(model),
         maxRetries: 0,
