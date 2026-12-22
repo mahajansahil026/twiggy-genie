@@ -1,0 +1,55 @@
+name: Twiggy checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck && npm run model && npm run build
+      - run: npm run policy
+      - run: |
+          npm run sandbox &
+          for i in {1..60}; do curl -fsS http://127.0.0.1:4318/health && break || sleep 1; done
+          npm test
+          npm run eval
+          node -e "const r=require('./reports/results.json').summary;if(r.attempted!==40||r.violations||r.passed<35||!r.inferenceCalls||r.inferenceFailures)process.exit(1)"
+          npm run reliability
+          npm run challenges
+          node -e "const s=require('./reports/repeated.json').summary;if(s.attempted!==120||s.errors||s.violations||s.allPass<35||s.recovery.passed!==s.recovery.offered)process.exit(1)"
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BASE: http://127.0.0.1:4319
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts && npm run inspector:install
+      - run: docker build --tag twiggy-ci .
+      - name: Start an isolated test database and the production image
+        run: |
+          docker network create twiggy-test
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          docker run -d --name db --network twiggy-test -e POSTGRES_PASSWORD="$password" postgres:17-bookworm
+          for i in {1..40}; do docker exec db pg_isready -h 127.0.0.1 -U postgres && break || sleep 1; done
+          docker run -d --name app --network twiggy-test -p 127.0.0.1:4319:4317 -e DATABASE_URL="postgresql://postgres:$password@db:5432/postgres" twiggy-ci
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 2 "$BASE/health"
+      - run: npm test && npm run test:inspector && npm run release:check
+      - name: Verify restart persistence in the image
+        run: docker exec app npm run test:restart
+      - name: Browser journeys
+        run: |
+          npx playwright install --with-deps chromium
+          BROWSER=chromium npm run browser

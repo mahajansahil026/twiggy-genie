@@ -1,0 +1,53 @@
+{
+  "name": "twiggy-genie",
+  "version": "1.0.0",
+  "description": "Food ordering over authenticated MCP",
+  "scripts": {
+    "test": "tsx test.ts",
+    "start": "node --env-file-if-exists=.env --import tsx server.ts",
+    "build": "vite build && node widget-build.mjs",
+    "eval": "tsx eval.ts",
+    "model": "node model.mjs",
+    "typecheck": "tsc --noEmit",
+    "browser": "node browser.mjs",
+    "sandbox": "node --import tsx sandbox.ts",
+    "policy": "tsx policy.ts",
+    "reliability": "tsx eval.ts --repeat",
+    "challenges": "tsx challenges.ts",
+    "release:check": "node release-check.mjs",
+    "test:restart": "node release-check.mjs --restart",
+    "inspector:install": "npm install --prefix ./data/inspector --ignore-scripts --no-save --no-audit --no-fund @modelcontextprotocol/inspector@2.20.0",
+    "test:inspector": "node inspect.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@ai-sdk/openai": "^4.0.143",
+    "@electric-sql/pglite": "^0.6.4",
+    "@huggingface/transformers": "^4.3.2",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "ai": "^7.1.17",
+    "esbuild": "^0.28.2",
+    "express": "^5.3.0",
+    "fflate": "^0.8.4",
+    "lucide-react": "^1.95.0",
+    "playwright": "^1.66.1",
+    "postgres": "^4.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  },
+  "private": "true"
+}

@@ -1,0 +1,1 @@
+{"compilerOptions":{"noEmit":true,"target":"ES2023","module":"NodeNext","moduleResolution":"NodeNext","jsx":"react-jsx","skipLibCheck":true,"types":["node","vite/client"],"strict":true,"noImplicitAny":false},"include":["*.ts","*.tsx"]}

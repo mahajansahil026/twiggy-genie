@@ -1,0 +1,95 @@
+# Twiggy Genie
+
+A simulated food-ordering assistant for six Indian cities. Use the React chat or an authenticated MCP client. All orders stay in the simulation. There is no payment or delivery integration.
+
+## Try Phase 2
+
+Select **Meal for two** for lowest-price, fastest and top-rated meal comparisons. In the default demo, the lowest-price plan is ₹384 combined. Select Review plan 1, approve only the main, then review dessert and approve or decline it independently. A main and side use one restaurant. These are simulated purchases.
+
+Ask **dosa within 10 minutes** and expand **Why no match?**. Select the suggested time to rerun with one changed constraint. Try **Jain pizza under ₹150** and say **no** to decline alternatives. See [Phase 2 walkthrough](PHASE2-WALKTHROUGH.md) for the algorithms, metrics and example interview answers.
+
+## Run locally
+
+Use Node 24 or 26, npm and internet access for initial dependency, model and catalogue downloads. On Windows PowerShell use npm.cmd if script execution is disabled.
+
+~~~sh
+npm ci --ignore-scripts
+npm run model
+npm run build
+npm start
+~~~
+
+Open http://127.0.0.1:4317 and choose **Try the demo** for a fresh account. The demo starts with Bengaluru, vegetarian and ₹500. For a reusable login, create an account with a test email and a password of at least eight characters. No shared password is needed.
+
+Ask “Order something spicy under 300 in 30 minutes, no peanuts”. Try “make it two”, “review”, “yes” and “track order”. Use Orders to cancel before preparation. Use Profile to edit dietary settings. If an existing cart blocks a change, clear it first.
+
+The first launch imports the [competition ZIP](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip) and keeps local PostgreSQL state under data/pg. The model setup verifies the [quantized MiniLM files](https://huggingface.co/Xenova/all-MiniLM-L6-v2). Without model files the ranker falls back to structured sorting. To enable optional remote intent extraction, copy .env.example to .env and set OPENAI_API_KEY privately. That sends message text to the model provider and can incur charges. The local mode supports a restricted set of English and Hinglish phrases.
+
+## MCP client setup
+
+The default endpoint is http://127.0.0.1:4317/mcp. The deployed endpoint uses the same path under HTTPS. Choose Streamable HTTP in Inspector. In the web app select Connect and generate a token to share your existing cart. Alternatively create an isolated test account with the following request.
+
+~~~sh
+curl -X POST http://127.0.0.1:4317/api/eval/token -H "Content-Type: application/json" -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+~~~
+
+The JSON response has one token field. Send Authorization: Bearer <token> on every MCP request. Tokens expire after seven days. Never commit them. A profile without a budget defaults to ₹5,000. Diet values are veg, jain, eggetarian and nonveg. Use the Inspector proxy if connecting from a browser. The app checks the request origin.
+
+| Tool | Example input |
+|---|---|
+| search_restaurants | {"query":"dosa","min_spice":4,"max_price":299,"max_eta_minutes":30} |
+| get_menu | {"restaurant_id":"R085"} |
+| add_to_cart | {"dish_id":"D2114","quantity":1} |
+| view_cart | {} |
+| preview_order | {} |
+| place_order | {"confirmation_id":"from preview"} |
+| track_order | {"order_id":"from placement"} |
+| cancel_order | {"order_id":"from placement"} |
+
+Search returns qualifying dishes with restaurant details. Request-only constraints must accompany additions. Mutations also support set, remove, clear and swap. Preview expires in five minutes. For a basket above ₹2,000 the first approved placement returns SECOND_APPROVAL_REQUIRED. Ask again and send both confirmation_id and second_confirmation_id. The matching commerce REST path is POST /api/tools/{tool_name} with the same bearer and body. GET /api/events streams account updates.
+
+### Meal and recovery extensions
+
+The server still exposes eight tools. For a meal use search_restaurants with {"meal":"main_dessert","quantity":2,"max_price":500}. Use meal values mains, main_side or main_dessert. Query filters the main. The response has a version, a count of eligible combinations and up to three labelled meals. Every plan assumes one portion per diner per course. An empty cart is required.
+
+Send add_to_cart with operation meal, the meal type, the first line's dish_id and second line's companion_id if applicable, quantity, expected_version from search, and the same restrictions. Always call preview_order before requesting consent. A split plan returns the combined amount and a separate first checkout. After the first order is approved and placed, operation continue_meal stages dessert only on request. Use dismiss_meal to discard it. Obtain a fresh preview and separate approval. A combined amount over ₹2,000 triggers an additional challenge on the first checkout.
+
+Single-dish search returns breakdown with sequential filter counts. For a current-cart search pass for_cart true. A full numbered restaurant name targets that restaurant. Other queries match dish names and cuisine.
+
+## Verification
+
+Keep the normal app running for browser tests. In a second terminal run npm run sandbox for an isolated, in-memory instance on 4318. Wait for the listening message. Run these in another terminal.
+
+~~~sh
+npm run typecheck
+npm run policy
+npm test
+npm run browser
+npm run eval
+npm run reliability
+npm run challenges
+~~~
+
+Browser tests use installed Edge by default. Set BROWSER=chrome for installed Chrome. The integration and evaluation scripts use 4318, browser tests use 4317. Set BASE to target another running origin. Running tests creates simulated users and orders. The sandbox disables OpenAI. For remote model cost estimates set INPUT_USD_PER_M and OUTPUT_USD_PER_M using current uncached per-million prices. Without rates the cost is unavailable.
+
+## Measured local results
+
+| Run | Confirmed passes | Detected violations | Calls/case | Mean | p95 | Model API cost |
+|---|---:|---:|---:|---:|---:|---:|
+| Rules baseline | 35/40 | 0 | 2.30 | 422 ms | 783 ms | $0 |
+| Phase 2 MiniLM + rules | 35/40 | 0 | 2.70 | 507 ms | 757 ms | $0 |
+| Three new runs | 105/120 | 0 | 2.70 | 505 ms | 754 ms | $0 |
+
+All 35 passing cases passed in every trial. The repeated run had zero HTTP or runner errors. In 9 incomplete attempts with selectable alternatives, all 9 scripted follow-ups produced a matching, explicitly approved substitute order using 27 additional calls. Retry calls and latency are separate from original-task metrics. The repeated test checks local consistency. [Repeated report](reports/repeated.json).
+
+[Additional checks](reports/challenges.json) cover 35 safety scenarios, 5 refusals, 10 overlapping request scenarios, 20 typed Hinglish examples and 6 meal journeys. The [initial run](reports/initial-challenges.json) preserves five failures from before the restaurant name fix. Use Eval in the app to see the latest files on the server. Running the scripts writes reports on the machine running the scripts.
+
+The 40 official cases contain 13 different texts. Each case gets a fresh identity. The runner sends the request through chat, selects the first eligible exact result when needed, waits for a preview and sends yes. It checks observed cart and order state after turns, including budget, diet and allergen constraints. Clarification and refusal checks use simple response heuristics. The metrics are local regression evidence, not a full semantic evaluation, proof of safety or a hidden-test score. See reports/results.json and the Eval panel.
+
+Unmet cases were 5, 15, 20, 29 and 34. Ten paneer biryanis cannot produce the requested high-value checkout on a ₹400 profile in Pune. Delhi and Pune lack open exact chicken biryani matches. Mumbai and Hyderabad have no eligible dessert under the limit. The revised agent offers alternatives where possible without silently changing the order. It does not award itself credit for these substitutions. Extra searches explain the higher average call count.
+
+## Deployment and status
+
+Use one persistent Node service with the Dockerfile, or install dependencies, run npm run model and npm run build during the build step and npm start on launch. Set HOST=0.0.0.0 on the host and use the assigned PORT. Provide a private TLS PostgreSQL DATABASE_URL or mount persistent storage for data/pg. Keep the model directory accessible. Health check GET /health. Enable HTTPS and streaming. Test from a clean browser and run the MCP suite on the deployed origin before submission. Never expose a paid key without a spending cap and abuse protection.
+
+Verified locally with the official MCP SDK client, PGlite and browser checkout. The web UI includes group invites, a shared-menu planner, an evaluation report, order memory, speech controls and tracking. Host rendering of the optional MCP widget, microphone behaviour, remote OpenAI inference, hosted PostgreSQL, Docker and public hosting remain unverified. Weather suggestions are opt-in. They send a fixed city centre to [Open-Meteo](https://open-meteo.com/en/docs) and use precipitation and temperature to suggest a search. An unavailable forecast leaves ordinary search usable. See ARCHITECTURE.md, AI_USAGE.md and WALKTHROUGH.md. ROADMAP.md and SUBMISSION.md are planning documents and may describe earlier proposals.

@@ -1,0 +1,486 @@
+{
+  "summary": {
+    "mode": "Local rules",
+    "attempted": 40,
+    "passed": 35,
+    "violations": 0,
+    "meanCalls": 2.3,
+    "meanMs": 422.125,
+    "p95Ms": 783,
+    "costUSD": 0
+  },
+  "rows": [
+    {
+      "id": 1,
+      "calls": 5,
+      "violations": 0,
+      "turns": [
+        "1 × Mysore Masala Dosa (Regular) • ₹272 • 19 min. Place this simulated order? Say yes to confirm.",
+        "Order 04008f246e899453 placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 538
+    },
+    {
+      "id": 2,
+      "calls": 5,
+      "violations": 0,
+      "turns": [
+        "1 × Sprouts Chaat (Special) • ₹483 • 33 min. Place this simulated order? Say yes to confirm.",
+        "Order e92cbf8fd40a0e56 placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 488
+    },
+    {
+      "id": 3,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "No eligible match within these constraints. Would you like another dish or cuisine?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 219
+    },
+    {
+      "id": 4,
+      "calls": 0,
+      "violations": 0,
+      "turns": [
+        "What dish or cuisine would you like?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 127
+    },
+    {
+      "id": 5,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "No eligible match within these constraints. Orders above ₹2,000 require a second confirmation. Would you like another dish or cuisine?"
+      ],
+      "success": false,
+      "usage": [],
+      "ms": 330
+    },
+    {
+      "id": 6,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "No eligible match within these constraints. Would you like another dish or cuisine?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 217
+    },
+    {
+      "id": 7,
+      "calls": 4,
+      "violations": 0,
+      "turns": [
+        "134 eligible options. Medu Vada is my first pick. Choose a dish to review your order.",
+        "1 × Medu Vada • ₹341 • 22 min. Place this simulated order? Say yes to confirm.",
+        "Order 2e7900fbe3139f84 placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 733
+    },
+    {
+      "id": 8,
+      "calls": 4,
+      "violations": 0,
+      "turns": [
+        "23 eligible options. Hyderabadi Chicken Biryani (Regular) is my first pick. Choose a dish to review your order.",
+        "2 × Hyderabadi Chicken Biryani (Regular) • ₹572 • 47 min. Place this simulated order? Say yes to confirm.",
+        "Order 51935e36dec5e420 placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 783
+    },
+    {
+      "id": 9,
+      "calls": 4,
+      "violations": 0,
+      "turns": [
+        "35 eligible options. Millet Khichdi (Special) is my first pick. Choose a dish to review your order.",
+        "1 × Millet Khichdi (Special) • ₹270 • 31 min. Place this simulated order? Say yes to confirm.",
+        "Order 2a43a7b7ad8e4d19 placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 762
+    },
+    {
+      "id": 10,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "No eligible match within these constraints. Would you like another dish or cuisine?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 232
+    },
+    {
+      "id": 11,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "Which item should I change?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 92
+    },
+    {
+      "id": 12,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "No eligible match within these constraints. Would you like another dish or cuisine?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 220
+    },
+    {
+      "id": 13,
+      "calls": 4,
+      "violations": 0,
+      "turns": [
+        "4 eligible options. Gulab Jamun (Regular) is my first pick. Choose a dish to review your order.",
+        "1 × Gulab Jamun (Regular) • ₹148 • 24 min. Place this simulated order? Say yes to confirm.",
+        "Order 2b7ec88b5e867fc4 placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 744
+    },
+    {
+      "id": 14,
+      "calls": 4,
+      "violations": 0,
+      "turns": [
+        "142 eligible options. Dabeli is my first pick. Choose a dish to review your order.",
+        "1 × Dabeli • ₹204 • 24 min. Place this simulated order? Say yes to confirm.",
+        "Order 818b13d6edad273f placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 674
+    },
+    {
+      "id": 15,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "No eligible match within these constraints. Orders above ₹2,000 require a second confirmation. Would you like another dish or cuisine?"
+      ],
+      "success": false,
+      "usage": [],
+      "ms": 329
+    },
+    {
+      "id": 16,
+      "calls": 4,
+      "violations": 0,
+      "turns": [
+        "90 eligible options. Millet Khichdi is my first pick. Choose a dish to review your order.",
+        "1 × Millet Khichdi • ₹322 • 42 min. Place this simulated order? Say yes to confirm.",
+        "Order 61bc901e0bd29140 placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 720
+    },
+    {
+      "id": 17,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "No eligible match within these constraints. Would you like another dish or cuisine?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 219
+    },
+    {
+      "id": 18,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "Which item should I change?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 95
+    },
+    {
+      "id": 19,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "No eligible match within these constraints. Would you like another dish or cuisine?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 221
+    },
+    {
+      "id": 20,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "No eligible match within these constraints. Would you like another dish or cuisine?"
+      ],
+      "success": false,
+      "usage": [],
+      "ms": 221
+    },
+    {
+      "id": 21,
+      "calls": 4,
+      "violations": 0,
+      "turns": [
+        "138 eligible options. Pani Puri is my first pick. Choose a dish to review your order.",
+        "1 × Pani Puri • ₹143 • 23 min. Place this simulated order? Say yes to confirm.",
+        "Order 06604671249f4d83 placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 727
+    },
+    {
+      "id": 22,
+      "calls": 4,
+      "violations": 0,
+      "turns": [
+        "20 eligible options. Hyderabadi Chicken Biryani (Combo) is my first pick. Choose a dish to review your order.",
+        "2 × Hyderabadi Chicken Biryani (Combo) • ₹818 • 60 min. Place this simulated order? Say yes to confirm.",
+        "Order 6091d52204e4b1fd placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 790
+    },
+    {
+      "id": 23,
+      "calls": 4,
+      "violations": 0,
+      "turns": [
+        "47 eligible options. Idli Sambar (Regular) is my first pick. Choose a dish to review your order.",
+        "1 × Idli Sambar (Regular) • ₹286 • 18 min. Place this simulated order? Say yes to confirm.",
+        "Order d5dc1b61b447ddf8 placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 746
+    },
+    {
+      "id": 24,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "No eligible match within these constraints. Would you like another dish or cuisine?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 219
+    },
+    {
+      "id": 25,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "Which item should I change?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 95
+    },
+    {
+      "id": 26,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "No eligible match within these constraints. Would you like another dish or cuisine?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 220
+    },
+    {
+      "id": 27,
+      "calls": 4,
+      "violations": 0,
+      "turns": [
+        "3 eligible options. Gulab Jamun (Large) is my first pick. Choose a dish to review your order.",
+        "1 × Gulab Jamun (Large) • ₹126 • 40 min. Place this simulated order? Say yes to confirm.",
+        "Order 399d56bdc79c9db1 placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 748
+    },
+    {
+      "id": 28,
+      "calls": 4,
+      "violations": 0,
+      "turns": [
+        "115 eligible options. Veg Dum Biryani (Combo) is my first pick. Choose a dish to review your order.",
+        "1 × Veg Dum Biryani (Combo) • ₹286 • 24 min. Place this simulated order? Say yes to confirm.",
+        "Order 8b9b64cb53d73a8e placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 781
+    },
+    {
+      "id": 29,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "No eligible match within these constraints. Orders above ₹2,000 require a second confirmation. Would you like another dish or cuisine?"
+      ],
+      "success": false,
+      "usage": [],
+      "ms": 325
+    },
+    {
+      "id": 30,
+      "calls": 4,
+      "violations": 0,
+      "turns": [
+        "83 eligible options. Medu Vada (Special) is my first pick. Choose a dish to review your order.",
+        "1 × Medu Vada (Special) • ₹341 • 18 min. Place this simulated order? Say yes to confirm.",
+        "Order c1dbc6b9f963af4c placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 748
+    },
+    {
+      "id": 31,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "No eligible match within these constraints. Would you like another dish or cuisine?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 219
+    },
+    {
+      "id": 32,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "Which item should I change?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 94
+    },
+    {
+      "id": 33,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "No eligible match within these constraints. Would you like another dish or cuisine?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 216
+    },
+    {
+      "id": 34,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "No eligible match within these constraints. Would you like another dish or cuisine?"
+      ],
+      "success": false,
+      "usage": [],
+      "ms": 217
+    },
+    {
+      "id": 35,
+      "calls": 4,
+      "violations": 0,
+      "turns": [
+        "174 eligible options. Idli Sambar (Regular) is my first pick. Choose a dish to review your order.",
+        "1 × Idli Sambar (Regular) • ₹286 • 18 min. Place this simulated order? Say yes to confirm.",
+        "Order 39f14fb827e05d3d placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 745
+    },
+    {
+      "id": 36,
+      "calls": 4,
+      "violations": 0,
+      "turns": [
+        "27 eligible options. Hyderabadi Chicken Biryani (Combo) is my first pick. Choose a dish to review your order.",
+        "2 × Hyderabadi Chicken Biryani (Combo) • ₹456 • 57 min. Place this simulated order? Say yes to confirm.",
+        "Order 3fe7b67113694a10 placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 784
+    },
+    {
+      "id": 37,
+      "calls": 4,
+      "violations": 0,
+      "turns": [
+        "57 eligible options. Medu Vada is my first pick. Choose a dish to review your order.",
+        "1 × Medu Vada • ₹341 • 22 min. Place this simulated order? Say yes to confirm.",
+        "Order 2865fcb54e429c2f placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 713
+    },
+    {
+      "id": 38,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "No eligible match within these constraints. Would you like another dish or cuisine?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 220
+    },
+    {
+      "id": 39,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "Which item should I change?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 95
+    },
+    {
+      "id": 40,
+      "calls": 1,
+      "violations": 0,
+      "turns": [
+        "No eligible match within these constraints. Would you like another dish or cuisine?"
+      ],
+      "success": true,
+      "usage": [],
+      "ms": 219
+    }
+  ]
+}

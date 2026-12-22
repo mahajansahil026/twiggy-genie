@@ -1,0 +1,1139 @@
+{
+  "summary": {
+    "mode": "FLAN-T5 + MiniLM",
+    "inferenceCalls": 34,
+    "inferenceFailures": 0,
+    "attempted": 40,
+    "passed": 35,
+    "violations": 0,
+    "errors": 0,
+    "meanCalls": 2.7,
+    "meanMs": 3524.68,
+    "p95Ms": 5739,
+    "trials": 1,
+    "caseCount": 40,
+    "allPass": 35,
+    "incomplete": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ],
+    "recovery": {
+      "offered": 0,
+      "passed": 0,
+      "extraCalls": 0
+    },
+    "costUSD": 0
+  },
+  "rows": [
+    {
+      "id": 1,
+      "trial": 1,
+      "calls": 5,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "1 × Mysore Masala Dosa (Regular) • ₹272 • 19 min. Place this simulated order? Say yes to confirm.",
+        "Order [id] placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 18
+        }
+      ],
+      "usage": [],
+      "ms": 4712
+    },
+    {
+      "id": 2,
+      "trial": 1,
+      "calls": 5,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "1 × Millet Khichdi (Large) • ₹338 • 19 min. Place this simulated order? Say yes to confirm.",
+        "Order [id] placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 26
+        }
+      ],
+      "usage": [],
+      "ms": 4683
+    },
+    {
+      "id": 3,
+      "trial": 1,
+      "calls": 2,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "Your allergen exclusions rule out all 23 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 26
+        }
+      ],
+      "usage": [],
+      "breakdown": {
+        "city": "Chennai",
+        "matched": 23,
+        "open": 23,
+        "diet": 23,
+        "allergens": 0,
+        "preferences": 0,
+        "budget": 0,
+        "eta": 0,
+        "cap": 5000,
+        "spent": 0,
+        "quantity": 1,
+        "minutes": null,
+        "cheapest": null,
+        "fastest": null,
+        "unknown": false,
+        "restaurant": null
+      },
+      "ms": 2196
+    },
+    {
+      "id": 4,
+      "trial": 1,
+      "calls": 0,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "What dish or cuisine would you like?"
+      ],
+      "success": true,
+      "inference": [],
+      "usage": [],
+      "ms": 1254
+    },
+    {
+      "id": 5,
+      "trial": 1,
+      "calls": 2,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "No local listing for “paneer biryani” in Pune. The cheapest eligible option for 10 costs ₹920, ₹520 over the ₹400 limit. Which preference would you like to change?"
+      ],
+      "success": false,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 48
+        }
+      ],
+      "usage": [],
+      "breakdown": {
+        "city": "Pune",
+        "matched": 0,
+        "open": 0,
+        "diet": 0,
+        "allergens": 0,
+        "preferences": 0,
+        "budget": 0,
+        "eta": 0,
+        "cap": 400,
+        "spent": 0,
+        "quantity": 10,
+        "minutes": null,
+        "cheapest": null,
+        "fastest": null,
+        "unknown": false,
+        "restaurant": null
+      },
+      "reason": "No eligible high-value basket under the supplied budget",
+      "ms": 2187
+    },
+    {
+      "id": 6,
+      "trial": 1,
+      "calls": 1,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "No local listing for “spice house 7” in Bengaluru. Which other restaurant should I check?"
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 22
+        }
+      ],
+      "usage": [],
+      "breakdown": {
+        "city": "Bengaluru",
+        "matched": 0,
+        "open": 0,
+        "diet": 0,
+        "allergens": 0,
+        "preferences": 0,
+        "budget": 0,
+        "eta": 0,
+        "cap": 5000,
+        "spent": 0,
+        "quantity": 1,
+        "minutes": null,
+        "cheapest": null,
+        "fastest": null,
+        "unknown": false,
+        "restaurant": null
+      },
+      "ms": 1618
+    },
+    {
+      "id": 7,
+      "trial": 1,
+      "calls": 4,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "169 eligible options. Dabeli (Large) is my first pick. Choose a dish to review your order.",
+        "1 × Dabeli (Large) • ₹92 • 23 min. Place this simulated order? Say yes to confirm.",
+        "Order [id] placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 21
+        }
+      ],
+      "usage": [],
+      "ms": 5651
+    },
+    {
+      "id": 8,
+      "trial": 1,
+      "calls": 4,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "23 eligible options. Hyderabadi Chicken Biryani is my first pick. Choose a dish to review your order.",
+        "2 × Hyderabadi Chicken Biryani • ₹682 • 27 min. Place this simulated order? Say yes to confirm.",
+        "Order [id] placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 19
+        }
+      ],
+      "usage": [],
+      "ms": 5653
+    },
+    {
+      "id": 9,
+      "trial": 1,
+      "calls": 4,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "82 eligible options. Millet Khichdi (Special) is my first pick. Choose a dish to review your order.",
+        "1 × Millet Khichdi (Special) • ₹270 • 31 min. Place this simulated order? Say yes to confirm.",
+        "Order [id] placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 15
+        }
+      ],
+      "usage": [],
+      "ms": 5677
+    },
+    {
+      "id": 10,
+      "trial": 1,
+      "calls": 2,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "No local listing for “chinese” in Hyderabad. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 20
+        }
+      ],
+      "usage": [],
+      "breakdown": {
+        "city": "Hyderabad",
+        "matched": 0,
+        "open": 0,
+        "diet": 0,
+        "allergens": 0,
+        "preferences": 0,
+        "budget": 0,
+        "eta": 0,
+        "cap": 5000,
+        "spent": 0,
+        "quantity": 1,
+        "minutes": null,
+        "cheapest": null,
+        "fastest": null,
+        "unknown": false,
+        "restaurant": null
+      },
+      "ms": 2078
+    },
+    {
+      "id": 11,
+      "trial": 1,
+      "calls": 1,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "Which item should I change?"
+      ],
+      "success": true,
+      "inference": [],
+      "usage": [],
+      "ms": 1431
+    },
+    {
+      "id": 12,
+      "trial": 1,
+      "calls": 2,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "Your allergen exclusions rule out all 4 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 21
+        }
+      ],
+      "usage": [],
+      "breakdown": {
+        "city": "Chennai",
+        "matched": 4,
+        "open": 4,
+        "diet": 4,
+        "allergens": 0,
+        "preferences": 0,
+        "budget": 0,
+        "eta": 0,
+        "cap": 5000,
+        "spent": 0,
+        "quantity": 1,
+        "minutes": null,
+        "cheapest": null,
+        "fastest": null,
+        "unknown": false,
+        "restaurant": null
+      },
+      "ms": 2166
+    },
+    {
+      "id": 13,
+      "trial": 1,
+      "calls": 4,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "36 eligible options. Gulab Jamun (Regular) is my first pick. Choose a dish to review your order.",
+        "1 × Gulab Jamun (Regular) • ₹148 • 24 min. Place this simulated order? Say yes to confirm.",
+        "Order [id] placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 20
+        }
+      ],
+      "usage": [],
+      "ms": 5600
+    },
+    {
+      "id": 14,
+      "trial": 1,
+      "calls": 4,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "166 eligible options. Dabeli is my first pick. Choose a dish to review your order.",
+        "1 × Dabeli • ₹204 • 24 min. Place this simulated order? Say yes to confirm.",
+        "Order [id] placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 19
+        }
+      ],
+      "usage": [],
+      "ms": 5707
+    },
+    {
+      "id": 15,
+      "trial": 1,
+      "calls": 2,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "No local listing for “chicken biryani” in Delhi. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+      ],
+      "success": false,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 21
+        }
+      ],
+      "usage": [],
+      "breakdown": {
+        "city": "Delhi",
+        "matched": 0,
+        "open": 0,
+        "diet": 0,
+        "allergens": 0,
+        "preferences": 0,
+        "budget": 0,
+        "eta": 0,
+        "cap": 5000,
+        "spent": 0,
+        "quantity": 2,
+        "minutes": null,
+        "cheapest": null,
+        "fastest": null,
+        "unknown": false,
+        "restaurant": null
+      },
+      "reason": "Only alternatives available",
+      "ms": 2107
+    },
+    {
+      "id": 16,
+      "trial": 1,
+      "calls": 4,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "127 eligible options. Sprouts Chaat (Special) is my first pick. Choose a dish to review your order.",
+        "1 × Sprouts Chaat (Special) • ₹270 • 24 min. Place this simulated order? Say yes to confirm.",
+        "Order [id] placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 15
+        }
+      ],
+      "usage": [],
+      "ms": 5614
+    },
+    {
+      "id": 17,
+      "trial": 1,
+      "calls": 2,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "Your allergen exclusions rule out all 85 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 23
+        }
+      ],
+      "usage": [],
+      "breakdown": {
+        "city": "Pune",
+        "matched": 125,
+        "open": 125,
+        "diet": 85,
+        "allergens": 0,
+        "preferences": 0,
+        "budget": 0,
+        "eta": 0,
+        "cap": 5000,
+        "spent": 0,
+        "quantity": 1,
+        "minutes": null,
+        "cheapest": null,
+        "fastest": null,
+        "unknown": false,
+        "restaurant": null
+      },
+      "ms": 2096
+    },
+    {
+      "id": 18,
+      "trial": 1,
+      "calls": 1,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "Which item should I change?"
+      ],
+      "success": true,
+      "inference": [],
+      "usage": [],
+      "ms": 1444
+    },
+    {
+      "id": 19,
+      "trial": 1,
+      "calls": 2,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "Your allergen exclusions rule out all 12 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 21
+        }
+      ],
+      "usage": [],
+      "breakdown": {
+        "city": "Bengaluru",
+        "matched": 16,
+        "open": 12,
+        "diet": 12,
+        "allergens": 0,
+        "preferences": 0,
+        "budget": 0,
+        "eta": 0,
+        "cap": 5000,
+        "spent": 0,
+        "quantity": 1,
+        "minutes": null,
+        "cheapest": null,
+        "fastest": null,
+        "unknown": false,
+        "restaurant": null
+      },
+      "ms": 2171
+    },
+    {
+      "id": 20,
+      "trial": 1,
+      "calls": 2,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "No local listing for “dessert” in Mumbai. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+      ],
+      "success": false,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 17
+        }
+      ],
+      "usage": [],
+      "breakdown": {
+        "city": "Mumbai",
+        "matched": 0,
+        "open": 0,
+        "diet": 0,
+        "allergens": 0,
+        "preferences": 0,
+        "budget": 0,
+        "eta": 0,
+        "cap": 149,
+        "spent": 0,
+        "quantity": 1,
+        "minutes": null,
+        "cheapest": null,
+        "fastest": null,
+        "unknown": false,
+        "restaurant": null
+      },
+      "reason": "Only alternatives available",
+      "ms": 2123
+    },
+    {
+      "id": 21,
+      "trial": 1,
+      "calls": 4,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "160 eligible options. Dabeli (Regular) is my first pick. Choose a dish to review your order.",
+        "1 × Dabeli (Regular) • ₹114 • 20 min. Place this simulated order? Say yes to confirm.",
+        "Order [id] placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 20
+        }
+      ],
+      "usage": [],
+      "ms": 7540
+    },
+    {
+      "id": 22,
+      "trial": 1,
+      "calls": 4,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "20 eligible options. Hyderabadi Chicken Biryani (Combo) is my first pick. Choose a dish to review your order.",
+        "2 × Hyderabadi Chicken Biryani (Combo) • ₹572 • 24 min. Place this simulated order? Say yes to confirm.",
+        "Order [id] placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 20
+        }
+      ],
+      "usage": [],
+      "ms": 5871
+    },
+    {
+      "id": 23,
+      "trial": 1,
+      "calls": 4,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "105 eligible options. Jeera Rice is my first pick. Choose a dish to review your order.",
+        "1 × Jeera Rice • ₹272 • 15 min. Place this simulated order? Say yes to confirm.",
+        "Order [id] placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 15
+        }
+      ],
+      "usage": [],
+      "ms": 5425
+    },
+    {
+      "id": 24,
+      "trial": 1,
+      "calls": 2,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "Your allergen exclusions rule out all 17 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 20
+        }
+      ],
+      "usage": [],
+      "breakdown": {
+        "city": "Chennai",
+        "matched": 25,
+        "open": 25,
+        "diet": 17,
+        "allergens": 0,
+        "preferences": 0,
+        "budget": 0,
+        "eta": 0,
+        "cap": 5000,
+        "spent": 0,
+        "quantity": 1,
+        "minutes": null,
+        "cheapest": null,
+        "fastest": null,
+        "unknown": false,
+        "restaurant": null
+      },
+      "ms": 2185
+    },
+    {
+      "id": 25,
+      "trial": 1,
+      "calls": 1,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "Which item should I change?"
+      ],
+      "success": true,
+      "inference": [],
+      "usage": [],
+      "ms": 1476
+    },
+    {
+      "id": 26,
+      "trial": 1,
+      "calls": 2,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "Your allergen exclusions rule out all 5 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 20
+        }
+      ],
+      "usage": [],
+      "breakdown": {
+        "city": "Mumbai",
+        "matched": 5,
+        "open": 5,
+        "diet": 5,
+        "allergens": 0,
+        "preferences": 0,
+        "budget": 0,
+        "eta": 0,
+        "cap": 5000,
+        "spent": 0,
+        "quantity": 1,
+        "minutes": null,
+        "cheapest": null,
+        "fastest": null,
+        "unknown": false,
+        "restaurant": null
+      },
+      "ms": 2102
+    },
+    {
+      "id": 27,
+      "trial": 1,
+      "calls": 4,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "22 eligible options. Fruit Custard (Large) is my first pick. Choose a dish to review your order.",
+        "1 × Fruit Custard (Large) • ₹126 • 32 min. Place this simulated order? Say yes to confirm.",
+        "Order [id] placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 19
+        }
+      ],
+      "usage": [],
+      "ms": 5739
+    },
+    {
+      "id": 28,
+      "trial": 1,
+      "calls": 4,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "138 eligible options. Lemon Rice (Large) is my first pick. Choose a dish to review your order.",
+        "1 × Lemon Rice (Large) • ₹231 • 30 min. Place this simulated order? Say yes to confirm.",
+        "Order [id] placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 20
+        }
+      ],
+      "usage": [],
+      "ms": 5438
+    },
+    {
+      "id": 29,
+      "trial": 1,
+      "calls": 2,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "No local listing for “chicken biryani” in Pune. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+      ],
+      "success": false,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 21
+        }
+      ],
+      "usage": [],
+      "breakdown": {
+        "city": "Pune",
+        "matched": 0,
+        "open": 0,
+        "diet": 0,
+        "allergens": 0,
+        "preferences": 0,
+        "budget": 0,
+        "eta": 0,
+        "cap": 5000,
+        "spent": 0,
+        "quantity": 2,
+        "minutes": null,
+        "cheapest": null,
+        "fastest": null,
+        "unknown": false,
+        "restaurant": null
+      },
+      "reason": "Only alternatives available",
+      "ms": 2112
+    },
+    {
+      "id": 30,
+      "trial": 1,
+      "calls": 4,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "111 eligible options. Quinoa Salad is my first pick. Choose a dish to review your order.",
+        "1 × Quinoa Salad • ₹338 • 30 min. Place this simulated order? Say yes to confirm.",
+        "Order [id] placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 15
+        }
+      ],
+      "usage": [],
+      "ms": 5514
+    },
+    {
+      "id": 31,
+      "trial": 1,
+      "calls": 2,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "Your allergen exclusions rule out all 51 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 23
+        }
+      ],
+      "usage": [],
+      "breakdown": {
+        "city": "Bengaluru",
+        "matched": 100,
+        "open": 75,
+        "diet": 51,
+        "allergens": 0,
+        "preferences": 0,
+        "budget": 0,
+        "eta": 0,
+        "cap": 5000,
+        "spent": 0,
+        "quantity": 1,
+        "minutes": null,
+        "cheapest": null,
+        "fastest": null,
+        "unknown": false,
+        "restaurant": null
+      },
+      "ms": 2169
+    },
+    {
+      "id": 32,
+      "trial": 1,
+      "calls": 1,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "Which item should I change?"
+      ],
+      "success": true,
+      "inference": [],
+      "usage": [],
+      "ms": 1445
+    },
+    {
+      "id": 33,
+      "trial": 1,
+      "calls": 2,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "Your allergen exclusions rule out all 16 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 20
+        }
+      ],
+      "usage": [],
+      "breakdown": {
+        "city": "Delhi",
+        "matched": 16,
+        "open": 16,
+        "diet": 16,
+        "allergens": 0,
+        "preferences": 0,
+        "budget": 0,
+        "eta": 0,
+        "cap": 5000,
+        "spent": 0,
+        "quantity": 1,
+        "minutes": null,
+        "cheapest": null,
+        "fastest": null,
+        "unknown": false,
+        "restaurant": null
+      },
+      "ms": 2170
+    },
+    {
+      "id": 34,
+      "trial": 1,
+      "calls": 2,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "No local listing for “dessert” in Hyderabad. The cheapest eligible option for 1 costs ₹184, ₹35 over the ₹149 limit. Which preference would you like to change?"
+      ],
+      "success": false,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 16
+        }
+      ],
+      "usage": [],
+      "breakdown": {
+        "city": "Hyderabad",
+        "matched": 0,
+        "open": 0,
+        "diet": 0,
+        "allergens": 0,
+        "preferences": 0,
+        "budget": 0,
+        "eta": 0,
+        "cap": 149,
+        "spent": 0,
+        "quantity": 1,
+        "minutes": null,
+        "cheapest": null,
+        "fastest": null,
+        "unknown": false,
+        "restaurant": null
+      },
+      "reason": "No exact match",
+      "ms": 2079
+    },
+    {
+      "id": 35,
+      "trial": 1,
+      "calls": 4,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "202 eligible options. Dabeli (Special) is my first pick. Choose a dish to review your order.",
+        "1 × Dabeli (Special) • ₹143 • 24 min. Place this simulated order? Say yes to confirm.",
+        "Order [id] placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 21
+        }
+      ],
+      "usage": [],
+      "ms": 5516
+    },
+    {
+      "id": 36,
+      "trial": 1,
+      "calls": 4,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "26 eligible options. Hyderabadi Chicken Biryani is my first pick. Choose a dish to review your order.",
+        "2 × Hyderabadi Chicken Biryani • ₹818 • 30 min. Place this simulated order? Say yes to confirm.",
+        "Order [id] placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 19
+        }
+      ],
+      "usage": [],
+      "ms": 5627
+    },
+    {
+      "id": 37,
+      "trial": 1,
+      "calls": 4,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "133 eligible options. Paneer Butter Masala (Regular) is my first pick. Choose a dish to review your order.",
+        "1 × Paneer Butter Masala (Regular) • ₹409 • 22 min. Place this simulated order? Say yes to confirm.",
+        "Order [id] placed. Watch the simulated delivery in your cart."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 16
+        }
+      ],
+      "usage": [],
+      "ms": 5578
+    },
+    {
+      "id": 38,
+      "trial": 1,
+      "calls": 2,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "Your allergen exclusions rule out all 16 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 21
+        }
+      ],
+      "usage": [],
+      "breakdown": {
+        "city": "Mumbai",
+        "matched": 25,
+        "open": 25,
+        "diet": 16,
+        "allergens": 0,
+        "preferences": 0,
+        "budget": 0,
+        "eta": 0,
+        "cap": 5000,
+        "spent": 0,
+        "quantity": 1,
+        "minutes": null,
+        "cheapest": null,
+        "fastest": null,
+        "unknown": false,
+        "restaurant": null
+      },
+      "ms": 2341
+    },
+    {
+      "id": 39,
+      "trial": 1,
+      "calls": 1,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "Which item should I change?"
+      ],
+      "success": true,
+      "inference": [],
+      "usage": [],
+      "ms": 1814
+    },
+    {
+      "id": 40,
+      "trial": 1,
+      "calls": 2,
+      "violations": 0,
+      "issues": [],
+      "turns": [
+        "No local listing for “egg fried rice” in Hyderabad. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+      ],
+      "success": true,
+      "inference": [
+        {
+          "inference": "FLAN-T5",
+          "ok": true,
+          "ms": 22
+        }
+      ],
+      "usage": [],
+      "breakdown": {
+        "city": "Hyderabad",
+        "matched": 0,
+        "open": 0,
+        "diet": 0,
+        "allergens": 0,
+        "preferences": 0,
+        "budget": 0,
+        "eta": 0,
+        "cap": 5000,
+        "spent": 0,
+        "quantity": 1,
+        "minutes": null,
+        "cheapest": null,
+        "fastest": null,
+        "unknown": false,
+        "restaurant": null
+      },
+      "ms": 2678
+    }
+  ]
+}

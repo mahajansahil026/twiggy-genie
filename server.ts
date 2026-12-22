@@ -1,0 +1,422 @@
+import { generative } from "./focus.js";
+import { RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
+import { semantic } from "./rank.js";
+import { readFileSync, existsSync } from "node:fs";
+import express from "express";
+import { z } from "zod";
+import { timingSafeEqual } from "node:crypto";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import {
+  sql,
+  databaseKind,
+  change,
+  session,
+  profile,
+  initial,
+  secret,
+  hash,
+  password,
+  stateFor,
+  order,
+  cities,
+} from "./db.js";
+import { run, specs, cart, edit } from "./commerce.js";
+import { chat, port, model } from "./agent.js";
+const app = express();
+app.disable("x-powered-by");
+app.use(express.json({ limit: "64kb" }));
+app.use((req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  res.set("Referrer-Policy", "no-referrer");
+  if (
+    req.headers.origin &&
+    !["http://" + req.headers.host, "https://" + req.headers.host].includes(
+      req.headers.origin,
+    ) &&
+    req.headers.origin !== process.env.INSPECTOR_ORIGIN
+  )
+    return res.sendStatus(403);
+  next();
+});
+app.get("/api/report", (_, res) =>
+  res.json(
+    existsSync("reports/results.json")
+      ? {
+          ...JSON.parse(readFileSync("reports/results.json", "utf8")),
+          repeated: existsSync("reports/repeated.json")
+            ? JSON.parse(readFileSync("reports/repeated.json", "utf8")).summary
+            : null,
+          extended: existsSync("reports/challenges.json")
+            ? JSON.parse(readFileSync("reports/challenges.json", "utf8"))
+                .summary
+            : null,
+        }
+      : { rows: [] },
+  ),
+);
+app.get("/health", async (_, res) => {
+  try {
+    await sql("select 1");
+  } catch {
+    return res.status(503).json({ ok: false });
+  }
+  res.json({
+    database: databaseKind,
+    ranking: semantic ? "MiniLM" : "structured",
+    revision: process.env.RAILWAY_GIT_COMMIT_SHA?.slice(0, 12) || null,
+    ok: true,
+    cities,
+    cloud: !!process.env.OPENAI_API_KEY,
+    mode: process.env.OPENAI_API_KEY
+      ? model
+      : generative
+        ? "FLAN-T5 + MiniLM"
+        : semantic
+          ? "MiniLM + rules"
+          : "Local rules",
+  });
+});
+const attempts = new Map<string, number>();
+setInterval(() => attempts.clear(), 60000).unref();
+app.post(["/api/eval/token", "/api/signup", "/api/login"], async (req, res) => {
+  const ip = req.ip || "";
+  attempts.set(ip, (attempts.get(ip) || 0) + 1);
+  if (attempts.get(ip)! > 120) return res.sendStatus(429);
+  let owner = secret(),
+    email: string | null = null,
+    pass: string | null = null;
+  if (req.path != "/api/eval/token") {
+    email = z.email().max(254).parse(req.body.email).toLowerCase();
+    const pw = z.string().min(8).max(128).parse(req.body.password);
+    if (req.path === "/api/login") {
+      const [user] = await sql("select id,pass from accounts where email=$1", [
+        email,
+      ]);
+      const derived = await password(pw, user?.id || owner);
+      if (
+        !user ||
+        !timingSafeEqual(Buffer.from(user.pass), Buffer.from(derived))
+      )
+        return res.status(401).json({ error: "Invalid credentials" });
+      return res.json(await session(user.id));
+    }
+    pass = await password(pw, owner);
+  }
+  const p = profile.parse(req.body);
+  await sql("insert into accounts values($1,$2,$3,$4::text::jsonb)", [
+    owner,
+    email,
+    pass,
+    JSON.stringify(initial(p)),
+  ]);
+  res.json(await session(owner));
+});
+app.use(["/api", "/mcp"], async (req, res, next) => {
+  const token = req.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1];
+  const [row] = token
+    ? await sql("select owner from sessions where token=$1 and expires>$2", [
+        hash(token),
+        Date.now(),
+      ])
+    : [];
+  if (!row) return res.status(401).json({ error: "Unauthorized" });
+  Object.assign(res.locals, { owner: row.owner, token });
+  next();
+});
+const item = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    restaurant_id: z.string(),
+    price: z.number(),
+    eta: z.number(),
+  })
+  .passthrough();
+const basket = {
+  lines: z.array(item),
+  total: z.number(),
+  eta: z.number(),
+  version: z.number(),
+  split: z
+    .object({ name: z.string(), total: z.number(), combined: z.number() })
+    .passthrough()
+    .optional(),
+  next: z
+    .object({ name: z.string(), total: z.number() })
+    .passthrough()
+    .optional(),
+};
+const listing = { count: z.number(), dishes: z.array(item) };
+const receipt = { ...basket, order_id: z.string(), status: z.string() };
+const outputs: any = {
+  search_restaurants: {
+    ...listing,
+    version: z.number().optional(),
+    breakdown: z
+      .object({
+        city: z.string(),
+        matched: z.number(),
+        open: z.number(),
+        diet: z.number(),
+        allergens: z.number(),
+        preferences: z.number(),
+        budget: z.number(),
+        eta: z.number(),
+      })
+      .passthrough()
+      .optional(),
+    meals: z
+      .array(
+        z
+          .object({
+            lines: z.array(item),
+            total: z.number(),
+            eta: z.number(),
+            split: z.boolean(),
+            quantity: z.number(),
+            remaining: z.number(),
+            labels: z.array(z.string()),
+          })
+          .passthrough(),
+      )
+      .optional(),
+    explanation: z.string().optional(),
+  },
+  get_menu: listing,
+  add_to_cart: basket,
+  view_cart: basket,
+  preview_order: {
+    ...basket,
+    confirmation_id: z.string(),
+    expires_at: z.number(),
+    high_value: z.boolean(),
+  },
+  place_order: {
+    status: z.string(),
+    order_id: z.string().optional(),
+    total: z.number(),
+    second_confirmation_id: z.string().optional(),
+  },
+  track_order: receipt,
+  cancel_order: receipt,
+};
+app.post("/mcp", async (req, res) => {
+  const server = new McpServer({ name: "Twiggy", version: "1.0.0" });
+  const uri = "ui://twiggy/cart.html";
+  const widget = existsSync("dist/cart.html");
+  if (widget)
+    server.registerResource(
+      "Twiggy cart",
+      uri,
+      { mimeType: RESOURCE_MIME_TYPE },
+      async () => ({
+        contents: [
+          {
+            uri,
+            mimeType: RESOURCE_MIME_TYPE,
+            text: readFileSync("dist/cart.html", "utf8"),
+          },
+        ],
+      }),
+    );
+  for (const name of Object.keys(specs)) {
+    const [description, inputSchema] = specs[name];
+    server.registerTool(
+      name,
+      {
+        ...(widget && name === "view_cart"
+          ? { _meta: { ui: { resourceUri: uri } } }
+          : {}),
+        description,
+        inputSchema,
+        outputSchema: z.object(outputs[name]).passthrough(),
+      },
+      async (args: any) => {
+        try {
+          const data = await run(res.locals.owner, name, args);
+          return {
+            structuredContent: data,
+            content: [{ type: "text" as const, text: JSON.stringify(data) }],
+          };
+        } catch (e: any) {
+          return {
+            isError: true,
+            content: [
+              {
+                type: "text" as const,
+                text: /^[A-Z_]+$/.test(e.message)
+                  ? e.message
+                  : "REQUEST_FAILED",
+              },
+            ],
+          };
+        }
+      },
+    );
+  }
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+    enableJsonResponse: true,
+  });
+  res.on("close", () => {
+    void server.close();
+  });
+  await server.connect(transport);
+  await transport.handleRequest(req, res, req.body);
+});
+app.all("/mcp", (_, res) => res.sendStatus(405));
+app.post("/api/logout", async (_, res) => {
+  await sql("delete from sessions where token=$1", [hash(res.locals.token)]);
+  res.json({ ok: true });
+});
+app.delete("/api/token", async (_, res) => {
+  await sql("delete from sessions where owner=$1 and token<>$2", [
+    res.locals.owner,
+    hash(res.locals.token),
+  ]);
+  res.json({ ok: true });
+});
+app.post("/api/token", async (_, res) =>
+  res.json(await session(res.locals.owner)),
+);
+app.post("/api/profile", async (req, res) => {
+  const p = profile.parse(req.body);
+  await change(res.locals.owner, async (s) => {
+    delete s.next;
+    delete s.split;
+    s.profile = p;
+    s.version++;
+    delete s.preview;
+    cart(s);
+  });
+  res.json(p);
+});
+app.get("/api/me", async (_, res) => {
+  const s = await stateFor(res.locals.owner);
+  res.json({
+    profile: s.profile,
+    cart: cart(s),
+    orders: await history(res.locals.owner),
+  });
+});
+async function history(owner: string) {
+  return (
+    await sql(
+      "select * from purchases where owner=$1 order by placed desc limit 20",
+      [owner],
+    )
+  ).map(order);
+}
+app.get("/api/events", async (req, res) => {
+  res.set({ "Content-Type": "text/event-stream", "X-Accel-Buffering": "no" });
+  res.flushHeaders();
+  const timer = setInterval(async () => {
+    try {
+      if (
+        !(
+          await sql(
+            "select owner from sessions where token=$1 and expires>$2",
+            [hash(res.locals.token), Date.now()],
+          )
+        ).length
+      )
+        return res.end();
+      const s = await stateFor(res.locals.owner);
+      res.write(
+        "data: " +
+          JSON.stringify({
+            cart: cart(s),
+            orders: await history(res.locals.owner),
+          }) +
+          "\n\n",
+      );
+    } catch {
+      res.end();
+    }
+  }, 3000);
+  res.on("close", () => clearInterval(timer));
+});
+app.post("/api/tools/:name", async (req, res) => {
+  if (!Object.hasOwn(specs, req.params.name)) return res.sendStatus(404);
+  res.json(await run(res.locals.owner, req.params.name, req.body));
+});
+app.post("/api/group-plan", async (req, res) => {
+  const host = (await stateFor(res.locals.owner)).profile;
+  const friends = z
+    .array(
+      z.object({
+        diet: profile.shape.diet,
+        allergens: profile.shape.allergens,
+        budget: profile.shape.budget,
+      }),
+    )
+    .min(1)
+    .max(7)
+    .parse(req.body.friends);
+  const { groupPlan } = await import("./commerce.js");
+  res.json(groupPlan(host, friends));
+});
+app.post("/api/invite", async (_, res) => {
+  const code = secret();
+  await sql("insert into invites values($1,$2,$3)", [
+    hash(code),
+    res.locals.owner,
+    Date.now() + 3600000,
+  ]);
+  res.json({ code });
+});
+app.delete("/api/invite", async (_, res) => {
+  await sql("delete from invites where owner=$1", [res.locals.owner]);
+  res.json({ ok: true });
+});
+app.post("/api/join", async (req, res) => {
+  const [invite] = await sql(
+    "select owner from invites where code=$1 and expires>$2",
+    [hash(req.body.code), Date.now()],
+  );
+  if (!invite) return res.sendStatus(403);
+  const guest = await stateFor(res.locals.owner);
+  const line = { dish_id: z.string().parse(req.body.dish_id), quantity: 1 };
+  edit({ ...initial(guest.profile) }, line);
+  await change(invite.owner, async (s) => {
+    edit(s, line);
+  });
+  res.json({ ok: true });
+});
+app.post("/api/chat", async (req, res) => {
+  const message = z.string().trim().min(1).max(600).parse(req.body.message);
+  const key = hash(res.locals.token);
+  const id = "chat:" + res.locals.owner;
+  const n = attempts.get(id) || 0;
+  if (n >= 35) return res.sendStatus(429);
+  attempts.set(id, n + 1);
+  res.set({
+    "Content-Type": "application/x-ndjson",
+    "X-Accel-Buffering": "no",
+  });
+  const emit = (data: any) => res.write(JSON.stringify(data) + "\n");
+  emit({ start: true });
+  const answer = await chat(res.locals.token, key, message, emit);
+  for (const chunk of answer.match(/\S+\s*/g) || []) {
+    emit({ text: chunk });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  res.end();
+});
+app.use(express.static("dist"));
+app.use((e: any, _req: any, res: any, _next: any) => {
+  if (res.headersSent) return res.end();
+  const error =
+    e instanceof z.ZodError
+      ? "Invalid input"
+      : e.code === "23505"
+        ? "Already registered"
+        : /^[A-Z_]+$/.test(e.message)
+          ? e.message
+          : "Request failed";
+  res.status(400).json({ error });
+});
+app.listen(Number(port), process.env.HOST || "127.0.0.1", () =>
+  console.log("Twiggy listening on " + port),
+);
