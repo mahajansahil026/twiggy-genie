@@ -43,8 +43,14 @@ const allergens = [
   "tree_nut",
 ];
 const invite = location.hash.slice(1);
-async function api(path: string, data?: any, method?: string) {
+async function api(
+  path: string,
+  data?: any,
+  method?: string,
+  signal?: AbortSignal,
+) {
   const r = await fetch(path, {
+    signal,
     method: method || (data ? "POST" : "GET"),
     headers: {
       Authorization: "Bearer " + localStorage.token,
@@ -317,25 +323,44 @@ function App() {
   }, []);
   useEffect(() => {
     if (!me) return;
-    let alive = true;
-    async function watch() {
-      if (!alive) return;
+    let stream: AbortController | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stop = () => {
+      stream?.abort();
+      clearTimeout(timer);
+    };
+    const resume = () => {
+      stop();
+      if (document.hidden) return;
+      stream = new AbortController();
+      void watch(stream.signal);
+    };
+    async function watch(signal: AbortSignal) {
+      if (signal.aborted) return;
       const poll = location.hostname.endsWith(".trycloudflare.com");
+      const merge = (x: any) => {
+        if (signal.aborted) return;
+        setMe((m: any) =>
+          !m || x.cart.version < m.cart.version ? m : { ...m, ...x },
+        );
+      };
       try {
-        if (poll) {
-          const data = await json("/api/me");
-          if (alive) setMe(data);
-        } else {
-          await lines(await api("/api/events"), (x) => {
-            if (alive) setMe((m: any) => ({ ...m, ...x }));
-          });
-        }
+        const snapshot = await api("/api/me", undefined, undefined, signal);
+        merge(await snapshot.json());
+        if (!poll)
+          await lines(
+            await api("/api/events", undefined, undefined, signal),
+            merge,
+          );
       } catch {}
-      if (alive) setTimeout(watch, poll ? 4000 : 2500);
+      if (!signal.aborted)
+        timer = setTimeout(() => watch(signal), poll ? 4000 : 2500);
     }
-    watch();
+    document.addEventListener("visibilitychange", resume);
+    resume();
     return () => {
-      alive = false;
+      document.removeEventListener("visibilitychange", resume);
+      stop();
     };
   }, [!!me]);
   useEffect(() => {
@@ -362,8 +387,10 @@ function App() {
       const update = () =>
         setMessages((old) => [...old.slice(0, -1), { ...msg }]);
       setMessages((old) => [...old, msg]);
+      let complete = false;
       try {
         await lines(await api("/api/chat", { message: text }), (x) => {
+          if (x.done) complete = true;
           if (x.tool) msg.tools.push(x);
           if (x.inference) (msg.models ??= []).push(x);
           if (x.text) msg.answer += x.text;
@@ -375,12 +402,24 @@ function App() {
             msg.swap = x.swap;
             msg.alternatives = x.alternatives;
           }
-          if (x.preview) msg.preview = true;
+          if (x.preview) {
+            msg.preview = true;
+            msg.freshness = x.freshness;
+          }
           update();
         });
+        if (!complete || !msg.answer) throw Error("Reply interrupted.");
         if (voice && window.speechSynthesis)
           speechSynthesis.speak(new SpeechSynthesisUtterance(msg.answer));
         await refresh();
+      } catch (e) {
+        msg.preview = false;
+        msg.dishes = msg.actions = msg.meals = undefined;
+        msg.answer =
+          "I couldn’t verify the result. Check your cart and Orders before retrying.";
+        update();
+        await refresh().catch(() => {});
+        throw e;
       } finally {
         setBusy(false);
       }
@@ -754,19 +793,29 @@ function App() {
                         ))}
                       </div>
                     )}
-                    {m.preview && i === messages.length - 1 && (
-                      <div className="actions">
-                        <button
-                          className="primary"
-                          disabled={busy}
-                          onClick={() => send("yes")}
-                        >
-                          <Check />
-                          Yes, confirm
-                        </button>
-                        <button onClick={() => send("no")}>No</button>
-                      </div>
-                    )}
+                    {m.preview &&
+                      i === messages.length - 1 &&
+                      !busy &&
+                      (m.freshness && m.freshness === me.freshness ? (
+                        <div className="actions">
+                          <button
+                            className="primary"
+                            disabled={busy}
+                            onClick={() => send("yes")}
+                          >
+                            <Check />
+                            Yes, confirm
+                          </button>
+                          <button disabled={busy} onClick={() => send("no")}>
+                            No
+                          </button>
+                        </div>
+                      ) : (
+                        <p role="status">
+                          This preview is no longer current. Review your cart
+                          again before confirming.
+                        </p>
+                      ))}
                   </article>
                 ))
               )}
@@ -845,6 +894,11 @@ function App() {
                     <div className="row">
                       <button
                         disabled={busy}
+                        aria-label={
+                          (d.quantity === 1
+                            ? "Remove "
+                            : "Decrease quantity for ") + d.name
+                        }
                         onClick={() =>
                           send("quantity " + d.id + " " + (d.quantity - 1))
                         }
@@ -854,6 +908,7 @@ function App() {
                       {d.quantity}
                       <button
                         disabled={busy}
+                        aria-label={"Increase quantity for " + d.name}
                         onClick={() =>
                           send("quantity " + d.id + " " + (d.quantity + 1))
                         }

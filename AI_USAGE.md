@@ -25,3 +25,7 @@ The official SDK, Inspector CLI, browser automation, PostgreSQL restart checks a
 ## Hosted validation
 
 Codex used the Neon and Railway CLIs after the account owner completed sign-in. It configured one Railway replica in Singapore, reduced model memory demand and ran the [hosted benchmarks](reports/railway) with the development tunnel off. The real models run on the Railway CPU.
+
+## Regression review
+
+Codex reproduced quantity, price limit, clarification and allergen handling failures using fresh simulated profiles. It edited the parser and checkout UI, added persisted-state assertions, and ran browser journeys with two tabs and an interrupted response. Exact-match scoring still counts all five unfulfilled requests as incomplete. The new checks are separate from the official sample scores.

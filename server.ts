@@ -22,7 +22,7 @@ import {
   cities,
 } from "./db.js";
 import { run, specs, cart, edit } from "./commerce.js";
-import { chat, port, model } from "./agent.js";
+import { chat, port, model, currentPreview, forgetSession } from "./agent.js";
 const app = express();
 app.disable("x-powered-by");
 app.use(express.json({ limit: "64kb" }));
@@ -272,6 +272,7 @@ app.post("/mcp", async (req, res) => {
 app.all("/mcp", (_, res) => res.sendStatus(405));
 app.post("/api/logout", async (_, res) => {
   await sql("delete from sessions where token=$1", [hash(res.locals.token)]);
+  forgetSession(hash(res.locals.token));
   res.json({ ok: true });
 });
 app.delete("/api/token", async (_, res) => {
@@ -300,6 +301,7 @@ app.get("/api/me", async (_, res) => {
   const s = await stateFor(res.locals.owner);
   res.json({
     profile: s.profile,
+    freshness: currentPreview(hash(res.locals.token), s.preview, hash),
     cart: cart(s),
     orders: await history(res.locals.owner),
   });
@@ -330,6 +332,7 @@ app.get("/api/events", async (req, res) => {
       res.write(
         "data: " +
           JSON.stringify({
+            freshness: currentPreview(hash(res.locals.token), s.preview, hash),
             cart: cart(s),
             orders: await history(res.locals.owner),
           }) +
@@ -388,9 +391,16 @@ app.post("/api/join", async (req, res) => {
   });
   res.json({ ok: true });
 });
+// A session has a single active preview and selection. Two tabs must not
+// interleave changes to them while an earlier turn is still running.
+const activeTurns = new Set<string>();
 app.post("/api/chat", async (req, res) => {
   const message = z.string().trim().min(1).max(600).parse(req.body.message);
   const key = hash(res.locals.token);
+  if (activeTurns.has(key))
+    return res.status(409).json({
+      error: "Another message is still being processed. Wait for it to finish.",
+    });
   const id = "chat:" + res.locals.owner;
   const n = attempts.get(id) || 0;
   if (n >= 35) return res.sendStatus(429);
@@ -401,12 +411,18 @@ app.post("/api/chat", async (req, res) => {
   });
   const emit = (data: any) => res.write(JSON.stringify(data) + "\n");
   emit({ start: true });
-  const answer = await chat(res.locals.token, key, message, emit);
-  for (const chunk of answer.match(/\S+\s*/g) || []) {
-    emit({ text: chunk });
-    await new Promise((resolve) => setTimeout(resolve, 10));
+  activeTurns.add(key);
+  try {
+    const answer = await chat(res.locals.token, key, message, emit);
+    for (const chunk of answer.match(/\S+\s*/g) || []) {
+      emit({ text: chunk });
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    emit({ done: true });
+    res.end();
+  } finally {
+    activeTurns.delete(key);
   }
-  res.end();
 });
 app.use(express.static("dist"));
 app.use((e: any, _req: any, res: any, _next: any) => {

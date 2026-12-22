@@ -8,7 +8,8 @@ const b = await chromium.launch({
 });
 try {
   for (const width of [1280, 390]) {
-    const p = await b.newPage({ viewport: { width, height: 830 } });
+    const context = await b.newContext({ viewport: { width, height: 830 } });
+    const p = await context.newPage();
     p.setDefaultTimeout(process.env.BASE?.startsWith("https:") ? 35000 : 12000);
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
@@ -89,14 +90,84 @@ try {
     await p.getByText(/No local listing/).waitFor();
     await tap("No");
     await p.getByText(/Selection dismissed/).waitFor();
+    await type("order dosa or pizza under ₹500");
+    await p.getByText(/Which would you prefer/).waitFor();
+    await tap("dosa");
+    await p.locator("article").last().locator(".dish button").first().click();
+    await p.getByText("Yes, confirm").waitFor();
+    await ready();
+    if (width < 800) await p.locator(".mobile").click();
+    await p.getByRole("button", { name: /^Remove .*Dosa/i }).click();
+    await p.getByText("Item removed.").waitFor();
+    await ready();
+    assert.equal(await p.getByText("Yes, confirm").count(), 0);
+    if (width < 800) await p.locator(".mobile").click();
+    await p.getByText("Your cart is empty", { exact: true }).waitFor();
+    if (width === 1280) {
+      // Simulate a dropped response immediately after a preview event.
+      await p.route(
+        "**/api/chat",
+        (r) =>
+          r.fulfill({
+            contentType: "application/x-ndjson",
+            body: JSON.stringify({ preview: true }) + "\n",
+          }),
+        { times: 1 },
+      );
+      await type("review");
+      await p.getByText(/couldn’t verify the result/).waitFor();
+      assert.equal(await p.getByText("Yes, confirm").count(), 0);
+      await type("view cart");
+      await p
+        .locator("article")
+        .last()
+        .getByText(/Your cart is empty/)
+        .waitFor();
+      await type("order dosa under 500");
+      await p.getByText("Yes, confirm").waitFor();
+      const second = await context.newPage();
+      await second.goto(p.url());
+      await second.getByRole("button", { name: "Clear cart" }).click();
+      await second.getByText("Cart cleared.").waitFor();
+      await second.close();
+      await p.bringToFront();
+      await p.getByText(/This preview is no longer current/).waitFor();
+      assert.equal(await p.getByText("Yes, confirm").count(), 0);
+      await p.getByText("Your cart is empty", { exact: true }).last().waitFor();
+      console.log("PASS interrupted chat and stale preview in a second tab");
+    }
+    console.log(width, "clarification and removal passed");
     assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
     console.log(
       width,
       "meal comparison, two checkouts, filter trace, ETA change and decline passed",
     );
-    await p.close();
+    await context.close();
   }
+  const p = await b.newPage();
+  const email = crypto.randomUUID() + "@example.invalid";
+  const password = crypto.randomUUID();
+  await p.goto(process.env.BASE || "http://127.0.0.1:4317");
+  for (const label of ["Create account", "Sign in"]) {
+    await p.getByRole("button", { name: label, exact: true }).click();
+    const form = p.locator("form.form");
+    await form.getByLabel("Email").fill(email);
+    await form.getByLabel("Password").fill(password);
+    if (label === "Create account") {
+      await form.getByLabel("City").selectOption("Mumbai");
+      await form.getByLabel("peanut").check();
+      await form.getByLabel("Budget").fill("420");
+    }
+    await form.getByRole("button", { name: label, exact: true }).click();
+    await p.getByRole("button", { name: "Mumbai" }).click();
+    assert.equal(await form.getByLabel("Budget").inputValue(), "420");
+    assert(await form.getByLabel("peanut").isChecked());
+    await form.getByRole("button", { name: "Log out" }).click();
+    await p.getByText("Try the demo").waitFor();
+  }
+  await p.close();
+  console.log("Registration, saved profile, logout and new login passed");
 } finally {
   await b.close();
 }

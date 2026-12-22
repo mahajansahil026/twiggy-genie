@@ -80,6 +80,8 @@ npm run challenges
 
 Browser tests use installed Edge by default. Set BROWSER=chrome for installed Chrome. The integration and evaluation scripts use 4318, browser tests use 4317. Set BASE to target another running origin. Running tests creates simulated users and orders. The sandbox disables OpenAI. For remote model cost estimates set INPUT_USD_PER_M and OUTPUT_USD_PER_M using current uncached per-million prices. Without rates the cost is unavailable.
 
+The `npm test` command also runs [chat regressions](refinement.ts). Run just those checks with `npm run test:refinement`. They inspect the persisted cart after quantity edits, ambiguous choices, conflicting price limits and stale approvals. Browser checks cover a fresh account, a simulated interrupted reply and edits across tabs.
+
 ## Measured results
 
 | Run | Confirmed passes | Detected violations | Calls/case | Mean | p95 | Model API cost |

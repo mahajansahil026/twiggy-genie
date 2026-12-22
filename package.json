@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "Food ordering over authenticated MCP",
   "scripts": {
-    "test": "tsx test.ts",
+    "test": "tsx test.ts && tsx refinement.ts",
+    "test:refinement": "tsx refinement.ts",
     "start": "node --env-file-if-exists=.env --import tsx server.ts",
     "build:server": "esbuild server.ts --bundle --packages=external --platform=node --format=esm --target=node24 --outfile=build/server.mjs",
     "build": "vite build && node widget-build.mjs",

@@ -54,6 +54,8 @@ The chat saves options for one follow-up in the current session. The recovery pa
 
 ## Phase 3 • Inference and failure handling
 
+Only one chat turn per session runs at a time in the single Railway process. The browser checks for a final completion event and hides approval actions on interrupted streams. The account snapshot and event stream include a freshness marker while the chat approval matches the active quote. It contains the expiry and approval stage. The commerce transaction still verifies the actual secret, receipt and expiry. Hidden tabs suspend their live stream and fetch the current account before reconnecting. Inactive chat state is discarded after about an hour or on logout.
+
 With no OpenAI key, the chat parser extracts explicit filters. For ordinary searches, focus.ts generates up to twelve tokens using FLAN-T5 Small, then accepts an exact, bounded phrase from the request as a ranking hint. It rejects hints on negated requests. Unusable output keeps the original search text. The server filters first. MiniLM encodes the remaining candidate labels and ranks them against the hint. Commands like “yes” bypass generation and check application state.
 
 With a key, the OpenAI provider can fill a structured search schema. Each attempt reserves a slot using an atomic PostgreSQL upsert. The default daily maximum is 150 attempts. A timeout, provider error or exhausted allocation falls back to local interpretation and produces a visible failure event. This is a request limit. Apply a separate provider spending limit before enabling any paid integration.

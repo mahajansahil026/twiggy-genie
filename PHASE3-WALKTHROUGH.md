@@ -29,6 +29,13 @@ Use a fresh demo account. It starts in Bengaluru with a ₹500 vegetarian profil
 
 **Live tracking exercise.** The [lifecycle test](lifecycle.mjs) creates a host and guest, checks an invited ₹272 dosa appears only in the host cart, confirms the simulated order and observes all five stages over about a minute. On the public run delivery was visible at 61 seconds. The script checks the guest has no access to the host order history. This is a separate scenario from the 40-case scorer.
 
+## Demonstrate a fix in two minutes
+
+1. With an empty Bengaluru demo cart, ask “Order dosa or pizza under ₹500, no peanuts”. Genie asks one question. Choose dosa and see that the eligible dishes still satisfy the restrictions. Selecting one creates a preview.
+2. Open the same app in another tab of this browser and clear the cart. Return to the original tab. The preview becomes stale and its confirmation button disappears. A typed “yes” cannot place the old order. The account transaction also validates the receipt and approval independently of the browser.
+3. Explain a real bug. Setting the last item's quantity to zero used a truthiness check that confused zero with a missing number. The updated parser distinguishes zero and sends an explicit remove operation. The test in [refinement.ts](refinement.ts) reads the cart and orders after removal and after an attempted approval.
+4. Explain one limitation. Dish labels and explicit dietary tags come from the supplied fixture. A request for vegan food or avoiding sesame cannot be verified from those tags. The app asks for a change instead of staging a dish. Natural-language recognition is limited and kitchen cross-contact is outside the simulation.
+
 ## What the measurements support
 
 | Execution path | Passed | Detected violations | Mean time per case | p95 |
