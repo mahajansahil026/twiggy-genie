@@ -135,6 +135,28 @@ try {
       assert.equal(await p.getByText("Yes, confirm").count(), 0);
       await p.getByText("Your cart is empty", { exact: true }).last().waitFor();
       console.log("PASS interrupted chat and stale preview in a second tab");
+      // Simulate browser speech events without opening a real microphone.
+      await p.evaluate(() => {
+        window.SpeechRecognition = class {
+          start() {
+            this.onresult({ results: [[{ transcript: "view cart" }]] });
+          }
+        };
+        window.speechSynthesis.speak = (utterance) => {
+          window.spokenText = utterance.text;
+        };
+      });
+      await p.getByTitle("Voice input").click();
+      assert.equal(
+        await p.getByLabel("Message Genie").inputValue(),
+        "view cart",
+      );
+      await p.getByTitle("Read replies").click();
+      await tap("Send");
+      await p.waitForFunction(() =>
+        window.spokenText?.includes("Your cart is empty"),
+      );
+      console.log("PASS simulated speech input and readback");
     }
     console.log(width, "clarification and removal passed");
     assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));

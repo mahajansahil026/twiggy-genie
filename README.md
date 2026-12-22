@@ -93,10 +93,10 @@ The `npm test` command also runs [chat regressions](refinement.ts). Run just tho
 | Phase 3 · PostgreSQL 17 repeated | 105/120 | 0 | 2.70 | 524 ms | 775 ms | $0 |
 | Phase 3 · server on loopback, Neon in Singapore | 35/40 | 0 | 2.70 | 3,525 ms | 5,739 ms | $0 |
 | Phase 3 · public HTTPS preview and Neon | 35/40 | 0 | 2.70 | 3,997 ms | 6,783 ms | $0 |
-| Railway + Neon · HTTPS | 35/40 | 0 | 2.70 | 1,160 ms | 1,946 ms | $0 |
-| Railway + Neon · three trials | 105/120 | 0 | 2.70 | 1,102 ms | 1,751 ms | $0 |
+| Railway + Neon · HTTPS | 35/40 | 0 | 2.70 | 1,323 ms | 2,091 ms | $0 |
+| Railway + Neon · three trials | 105/120 | 0 | 2.70 | 1,101 ms | 1,761 ms | $0 |
 
-[Railway single run](reports/railway/results.json) · [Three trials](reports/railway/repeated.json) · [Additional scenarios](reports/railway/challenges.json). All 76 additional checks passed. The Eval panel displays a recorded benchmark with its source.
+[Railway single run](reports/railway/results.json) · [Three trials](reports/railway/repeated.json) · [Additional scenarios](reports/railway/challenges.json). All 76 additional checks passed. The Eval panel shows the Railway run on [revision edfff72](https://github.com/mahajansahil026/twiggy-genie/commit/edfff72b8f00816d108690394b16fcc217124026). Other test suites ran concurrently, so the timings include shared load.
 
 [Earlier HTTPS preview](reports/https/results.json) · [Neon run](reports/neon/results.json) · [Neon additional checks](reports/neon/challenges.json). Cost covers model API calls only. Network, compute and database resources are separate. Timings include chat turns and state checks.
 
@@ -112,6 +112,6 @@ Unmet cases were 5, 15, 20, 29 and 34. Ten paneer biryanis cannot produce the re
 
 The Dockerfile starts one Node process on the platform PORT. Production requires DATABASE_URL. Railway configuration is in [.railway/railway.ts](.railway/railway.ts). Use managed PostgreSQL over TLS or a private service connection. Follow [deployment and verification](PHASE3-WALKTHROUGH.md) before submitting. Keep the database and app active until at least 31 January.
 
-Verified the SDK, official Inspector CLI, desktop and mobile browser workflows, FLAN-T5, MiniLM, PGlite, PostgreSQL 17 and hosted Neon. Orders and cancellation persisted after restarting the app. Live tracking uses authenticated SSE on Railway. The laptop and temporary preview are no longer part of the service. Microphone input, rendering the widget in a compatible assistant and the optional OpenAI path remain unverified.
+Verified the SDK, official Inspector CLI, desktop and mobile browser workflows, FLAN-T5, MiniLM, PGlite, PostgreSQL 17 and hosted Neon. Orders and cancellation persisted after restarting the app. Live tracking uses authenticated SSE on Railway. The laptop and temporary preview are no longer part of the service. The browser suite uses simulated speech events and renders the live cart in an isolated iframe using the official [MCP Apps bridge](widget-test.mjs). Physical microphone input, speaker output, integration with individual commercial assistants and the optional OpenAI path remain unverified.
 
 Weather recommendations use a fixed city centre and [Open-Meteo](https://open-meteo.com/en/docs) only on request. The search works when the forecast is unavailable. Use test data and avoid real personal information.

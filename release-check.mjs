@@ -79,8 +79,8 @@ const chat = async (message) =>
 const polling = origin.hostname.endsWith(".trycloudflare.com");
 async function event() {
   if (polling) {
-    const { cart, orders } = await json("me");
-    return { cart, orders };
+    const { cart, orders, freshness } = await json("me");
+    return { cart, orders, freshness };
   }
   const response = await api("events");
   assert.match(response.headers.get("content-type"), /^text\/event-stream/);
@@ -137,6 +137,7 @@ try {
   const before = await event();
   assert.equal(before.cart.lines[0].id, dish.id);
   assert.equal(before.orders[0].status, "CANCELLED");
+  assert.match(before.freshness, /^\d+-first$/, "Missing active chat preview");
   if (restart) {
     await stop();
     await ready();
@@ -144,8 +145,10 @@ try {
     assert.match(reply, /review/i);
   }
   const after = await event();
-  assert.deepEqual(after, before);
+  // Only a reconnect can retain chat consent. Restarting must retire it.
+  assert.deepEqual(after, restart ? { ...before, freshness: null } : before);
   const me = await json("me");
+  assert.equal(me.freshness, after.freshness);
   assert.equal(me.orders.length, 1);
   assert.equal(me.orders[0].order_id, receipt.order_id);
   assert.equal(me.profile.diet, "veg");

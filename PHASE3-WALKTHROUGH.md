@@ -44,8 +44,8 @@ Use a fresh demo account. It starts in Bengaluru with a ₹500 vegetarian profil
 | [Three fresh trials on loopback](reports/repeated.json) | 105/120 | 0 | 524 ms | 775 ms |
 | [Neon with local HTTP](reports/neon/results.json) | 35/40 | 0 | 3,525 ms | 5,739 ms |
 | [Neon with public HTTPS](reports/https/results.json) | 35/40 | 0 | 3,997 ms | 6,783 ms |
-| [Railway and Neon in Singapore](reports/railway/results.json) | 35/40 | 0 | 1,160 ms | 1,946 ms |
-| [Three Railway trials](reports/railway/repeated.json) | 105/120 | 0 | 1,102 ms | 1,751 ms |
+| [Railway and Neon in Singapore](reports/railway/results.json) | 35/40 | 0 | 1,323 ms | 2,091 ms |
+| [Three Railway trials](reports/railway/repeated.json) | 105/120 | 0 | 1,101 ms | 1,761 ms |
 
 The single runs averaged 2.70 tool calls per case. Each recorded 34 successful FLAN-T5 calls and no failed model calls. Commands and clarifying turns can use deterministic logic. The scoring script includes network and state checks. These measurements do not isolate inference time. No external model API charges were incurred. Hosting resources are separate.
 
