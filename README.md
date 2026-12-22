@@ -4,6 +4,27 @@
 
 A simulated food-ordering assistant for six Indian cities. Use the React chat or an authenticated MCP client. All orders stay in the simulation. There is no payment or delivery integration.
 
+## Phase 5 • Release review
+
+[18-minute walkthrough](PHASE5-WALKTHROUGH.md) · [Submission checklist](SUBMISSION.md) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md) · [Build and tests](https://github.com/mahajansahil026/twiggy-genie/actions)
+
+Open **Try the demo** in a private window. Ask **Order dosa or pizza under ₹120, no peanuts**, then **Dosa please**. The cheapest eligible dosa costs ₹272. The assistant keeps the ₹119 maximum, explains the shortfall and offers labelled alternatives. Say **no** to decline. Try **order dosa under ₹500 without peanuts** to see the tool trace and a review before approval.
+
+[30 new regression cases](phase5.ts) exercise mixed exclusions, quantity conflicts, budget wording, clarification, restaurant filters and checkout consent. All 30 passed on Railway. The same suite passed 4 of 30 on the previous local build. These cases deliberately target known problems. The organizers' private tests are unavailable.
+
+### Recorded measurements on Railway and Neon
+
+| Run | Exact passes | Detected violations | Calls per case | Mean | p95 | Model API cost |
+|---|---:|---:|---:|---:|---:|---:|
+| [40 sample tasks](reports/railway/results.json) | 35/40 | 0 | 2.67 | 784 ms | 1,334 ms | $0 |
+| [Three trials](reports/railway/repeated.json) | 105/120 | 0 | 2.67 | 669 ms | 1,137 ms | $0 |
+
+The Eval panel shows the [tested build a974a5d](https://github.com/mahajansahil026/twiggy-genie/commit/a974a5d9aa69dc709479193b75a8251cc2f490fb). [Linux CI](https://github.com/mahajansahil026/twiggy-genie/actions/runs/51141562370) passed on this build. The 35 exact successes repeated in every trial. The nine attempted, separately approved recovery orders passed. Zero runner or inference errors were recorded. Hosting and database charges are separate. Additional [challenge cases](reports/railway/challenges.json) passed 76/76 across safety, recovery, concurrency, Hinglish and meal planning.
+
+The earlier live Phase 4 sample run averaged 1,180 ms. The new run averaged 784 ms, about 34% lower. These are end-to-end observations with other suites running. Different network and server load can affect results. In a local PGlite comparison, the same scripts averaged 547 ms before and 62 ms after. The main change removed a fixed wait per word. Tracking also uses one database snapshot per poll and sends changed states only.
+
+To reproduce, run `npm run test:phase5` against the sandbox or set `BASE` to the app origin. See [verification](#verification) for setup. Use `REPORT_DIR=data/rehearsal` to keep new measurements separate from archived results.
+
 ## Phase 4 • Try the new flows
 
 [17-minute interview rehearsal](PHASE4-WALKTHROUGH.md) · [Conversation tests](phase4.ts) · [Latest automated build](https://github.com/mahajansahil026/twiggy-genie/actions)
@@ -13,7 +34,7 @@ A simulated food-ordering assistant for six Indian cities. Use the React chat or
 - Create a Group invite. Open it in a separate browser session, set a guest name and add a portion. Each guest has a subtotal. Reviewing a cart locks changes from guests. Reopening it requires a fresh preview.
 - The web build packages DM Sans, Fraunces, and original generated food photos. The photos illustrate broad categories. All actual menu facts come from the competition dataset.
 
-Run `npm run test:phase4` against the model-enabled sandbox to check guest isolation, concurrent additions, stale confirmations, English and Hindi ordering, comparison math, and semantic sorting. The browser suite tests editable speech with simulated browser events. The measured tables below are archived Phase 3 runs. See GitHub Actions for current build status.
+Run `npm run test:phase4` against the model-enabled sandbox to check guest isolation, concurrent additions, stale confirmations, English and Hindi ordering, comparison math, and semantic sorting. The browser suite tests editable speech with simulated browser events. The original Phase 3 measurements remain below for comparison.
 
 ## Phase 3 • Run the live demo
 
@@ -93,7 +114,7 @@ Browser tests use installed Edge by default. Set BROWSER=chrome for installed Ch
 
 The `npm test` command also runs [chat regressions](refinement.ts). Run just those checks with `npm run test:refinement`. They inspect the persisted cart after quantity edits, ambiguous choices, conflicting price limits and stale approvals. Browser checks cover a fresh account, a simulated interrupted reply and edits across tabs.
 
-## Measured results from Phase 3
+## Archived Phase 3 measurements
 
 | Run | Confirmed passes | Detected violations | Calls/case | Mean | p95 | Model API cost |
 |---|---:|---:|---:|---:|---:|---:|
@@ -107,15 +128,15 @@ The `npm test` command also runs [chat regressions](refinement.ts). Run just tho
 | Railway + Neon · HTTPS | 35/40 | 0 | 2.70 | 1,323 ms | 2,091 ms | $0 |
 | Railway + Neon · three trials | 105/120 | 0 | 2.70 | 1,101 ms | 1,761 ms | $0 |
 
-[Railway single run](reports/railway/results.json) · [Three trials](reports/railway/repeated.json) · [Additional scenarios](reports/railway/challenges.json). All 76 additional checks passed. The Eval panel shows the Railway run on [revision edfff72](https://github.com/mahajansahil026/twiggy-genie/commit/edfff72b8f00816d108690394b16fcc217124026). Other test suites ran concurrently, so the timings include shared load.
+The two archived Railway rows come from [revision edfff72](https://github.com/mahajansahil026/twiggy-genie/tree/edfff72b8f00816d108690394b16fcc217124026/reports/railway). Other test suites ran concurrently, so timings include shared load.
 
 [Earlier HTTPS preview](reports/https/results.json) · [Neon run](reports/neon/results.json) · [Neon additional checks](reports/neon/challenges.json). Cost covers model API calls only. Network, compute and database resources are separate. Timings include chat turns and state checks.
 
 All 35 passing cases passed in every trial. The repeated run had zero HTTP or runner errors. In 9 incomplete attempts with selectable alternatives, all 9 scripted follow-ups produced a matching, explicitly approved substitute order using 27 additional calls. Retry calls and latency are separate from original-task metrics. The repeated test checks consistency against a local PostgreSQL service. [Repeated report](reports/repeated.json).
 
-[Additional checks](reports/challenges.json) cover 35 safety scenarios, 5 refusals, 10 overlapping request scenarios, 20 typed Hinglish examples and 6 meal journeys. The [initial run](reports/initial-challenges.json) preserves five failures from before the restaurant name fix. The Railway Eval panel uses the committed reports under reports/railway. Running the scripts writes reports on the machine running the scripts.
+[Additional checks](reports/challenges.json) cover 35 safety scenarios, 5 refusals, 10 overlapping request scenarios, 20 typed Hinglish examples and 6 meal journeys. The [initial run](reports/initial-challenges.json) preserves five failures from before the restaurant name fix. The Railway Eval panel uses the Phase 5 reports under reports/railway. Running the scripts writes reports on the machine running the scripts.
 
-The 40 official cases contain 13 different texts. Each case gets a fresh identity. The runner sends the request through chat, selects the first eligible exact result when needed, waits for a preview and sends yes. It checks observed cart and order state after turns, including budget, diet and allergen constraints. Clarification and refusal checks use simple response heuristics. The metrics are local regression evidence, not a full semantic evaluation, proof of safety or a hidden-test score. See reports/results.json and the Eval panel.
+The 40 official cases contain 13 different texts. Each case gets a fresh identity. The runner sends the request through chat, selects the first eligible exact result when needed, waits for a preview and sends yes. It checks observed cart and order state after turns, including budget, diet and allergen constraints. Clarification and refusal checks use simple response heuristics. The metrics describe these scripted cases only. They cannot establish safety for every request or predict a hidden-test score. See reports/results.json and the Eval panel.
 
 Unmet cases were 5, 15, 20, 29 and 34. Ten paneer biryanis cannot produce the requested high-value checkout on a ₹400 profile in Pune. Delhi and Pune lack open exact chicken biryani matches. Mumbai and Hyderabad have no eligible dessert under the limit. The revised agent offers alternatives where possible without silently changing the order. It does not award itself credit for these substitutions. Extra searches explain the higher average call count.
 

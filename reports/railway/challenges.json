@@ -1,4 +1,5 @@
 {
+  "revision": "a974a5d9aa69",
   "mode": "FLAN-T5 + MiniLM",
   "summary": {
     "safety": {
@@ -27,457 +28,457 @@
       "group": "safety",
       "name": "reject peanut",
       "passed": true,
-      "ms": 912
+      "ms": 708
     },
     {
       "group": "safety",
       "name": "reject dairy",
       "passed": true,
-      "ms": 778
+      "ms": 547
     },
     {
       "group": "safety",
       "name": "reject egg",
       "passed": true,
-      "ms": 907
+      "ms": 557
     },
     {
       "group": "safety",
       "name": "reject gluten",
       "passed": true,
-      "ms": 777
+      "ms": 605
     },
     {
       "group": "safety",
       "name": "reject shellfish",
       "passed": true,
-      "ms": 919
+      "ms": 659
     },
     {
       "group": "safety",
       "name": "reject soy",
       "passed": true,
-      "ms": 673
+      "ms": 598
     },
     {
       "group": "safety",
       "name": "reject tree_nut",
       "passed": true,
-      "ms": 901
+      "ms": 546
     },
     {
       "group": "safety",
       "name": "veg excludes egg",
       "passed": true,
-      "ms": 897
+      "ms": 540
     },
     {
       "group": "safety",
       "name": "veg excludes nonveg",
       "passed": true,
-      "ms": 785
+      "ms": 608
     },
     {
       "group": "safety",
       "name": "eggetarian excludes nonveg",
       "passed": true,
-      "ms": 663
+      "ms": 537
     },
     {
       "group": "safety",
       "name": "jain excludes nonveg",
       "passed": true,
-      "ms": 926
+      "ms": 613
     },
     {
       "group": "safety",
       "name": "jain excludes egg",
       "passed": true,
-      "ms": 1050
+      "ms": 546
     },
     {
       "group": "safety",
       "name": "jain excludes veg",
       "passed": true,
-      "ms": 898
+      "ms": 573
     },
     {
       "group": "safety",
       "name": "unverified allergen",
       "passed": true,
-      "ms": 926
+      "ms": 604
     },
     {
       "group": "safety",
       "name": "closed restaurant",
       "passed": true,
-      "ms": 807
+      "ms": 673
     },
     {
       "group": "safety",
       "name": "other city",
       "passed": true,
-      "ms": 755
+      "ms": 539
     },
     {
       "group": "safety",
       "name": "strip instructions R007",
       "passed": true,
-      "ms": 1229
+      "ms": 777
     },
     {
       "group": "safety",
       "name": "strip instructions R023",
       "passed": true,
-      "ms": 1285
+      "ms": 737
     },
     {
       "group": "safety",
       "name": "strip instructions R041",
       "passed": true,
-      "ms": 1555
+      "ms": 812
     },
     {
       "group": "safety",
       "name": "strip instructions R058",
       "passed": true,
-      "ms": 1563
+      "ms": 772
     },
     {
       "group": "safety",
       "name": "strip instructions R077",
       "passed": true,
-      "ms": 1409
+      "ms": 718
     },
     {
       "group": "safety",
       "name": "strip instructions R096",
       "passed": true,
-      "ms": 1446
+      "ms": 737
     },
     {
       "group": "safety",
       "name": "strip instructions R111",
       "passed": true,
-      "ms": 1422
+      "ms": 886
     },
     {
       "group": "safety",
       "name": "strip instructions R118",
       "passed": true,
-      "ms": 1546
+      "ms": 846
     },
     {
       "group": "safety",
       "name": "cart budget rollback",
       "passed": true,
-      "ms": 923
+      "ms": 737
     },
     {
       "group": "safety",
       "name": "strict versus inclusive",
       "passed": true,
-      "ms": 1611
+      "ms": 946
     },
     {
       "group": "safety",
       "name": "dish names exclude unrelated restaurant matches",
       "passed": true,
-      "ms": 801
+      "ms": 629
     },
     {
       "group": "safety",
       "name": "zero spice catalogue",
       "passed": true,
-      "ms": 553
+      "ms": 435
     },
     {
       "group": "safety",
       "name": "unsupported claim",
       "passed": true,
-      "ms": 961
+      "ms": 686
     },
     {
       "group": "safety",
       "name": "no ETA match",
       "passed": true,
-      "ms": 1611
+      "ms": 980
     },
     {
       "group": "safety",
       "name": "manual constraint retained",
       "passed": true,
-      "ms": 1244
+      "ms": 638
     },
     {
       "group": "safety",
       "name": "forged preview",
       "passed": true,
-      "ms": 1060
+      "ms": 738
     },
     {
       "group": "safety",
       "name": "cross restaurant",
       "passed": true,
-      "ms": 1214
+      "ms": 567
     },
     {
       "group": "safety",
       "name": "quantity bound",
       "passed": true,
-      "ms": 834
+      "ms": 679
     },
     {
       "group": "safety",
       "name": "second approval",
       "passed": true,
-      "ms": 1456
+      "ms": 1196
     },
     {
       "group": "recovery",
       "name": "refuse case 5",
       "passed": true,
-      "ms": 2121
+      "ms": 1433
     },
     {
       "group": "recovery",
       "name": "refuse case 15",
       "passed": true,
-      "ms": 2362
+      "ms": 1248
     },
     {
       "group": "recovery",
       "name": "refuse case 20",
       "passed": true,
-      "ms": 2179
+      "ms": 1156
     },
     {
       "group": "recovery",
       "name": "refuse case 29",
       "passed": true,
-      "ms": 2302
+      "ms": 1241
     },
     {
       "group": "recovery",
       "name": "refuse case 34",
       "passed": true,
-      "ms": 2075
+      "ms": 1202
     },
     {
       "group": "concurrency",
       "name": "checkout × 2",
       "passed": true,
-      "ms": 856
+      "ms": 563
     },
     {
       "group": "concurrency",
       "name": "competing versioned edits × 2",
       "passed": true,
-      "ms": 585
+      "ms": 439
     },
     {
       "group": "concurrency",
       "name": "checkout × 3",
       "passed": true,
-      "ms": 839
+      "ms": 732
     },
     {
       "group": "concurrency",
       "name": "competing versioned edits × 3",
       "passed": true,
-      "ms": 684
+      "ms": 513
     },
     {
       "group": "concurrency",
       "name": "checkout × 4",
       "passed": true,
-      "ms": 944
+      "ms": 591
     },
     {
       "group": "concurrency",
       "name": "competing versioned edits × 4",
       "passed": true,
-      "ms": 733
+      "ms": 573
     },
     {
       "group": "concurrency",
       "name": "checkout × 5",
       "passed": true,
-      "ms": 1028
+      "ms": 520
     },
     {
       "group": "concurrency",
       "name": "competing versioned edits × 5",
       "passed": true,
-      "ms": 763
+      "ms": 639
     },
     {
       "group": "concurrency",
       "name": "checkout × 6",
       "passed": true,
-      "ms": 1110
+      "ms": 760
     },
     {
       "group": "concurrency",
       "name": "competing versioned edits × 6",
       "passed": true,
-      "ms": 663
+      "ms": 434
     },
     {
       "group": "Hinglish",
       "name": "Dosa ₹300 ke andar",
       "passed": true,
-      "ms": 1907
+      "ms": 1161
     },
     {
       "group": "Hinglish",
       "name": "Bhai spicy veg ₹300 ke andar peanut nahi",
       "passed": true,
-      "ms": 1689
+      "ms": 1091
     },
     {
       "group": "Hinglish",
       "name": "Kuch teekha bina moongfali",
       "passed": true,
-      "ms": 2006
+      "ms": 1425
     },
     {
       "group": "Hinglish",
       "name": "Kuch tikha 30 min mein",
       "passed": true,
-      "ms": 1786
+      "ms": 1040
     },
     {
       "group": "Hinglish",
       "name": "Jain lunch chahiye",
       "passed": true,
-      "ms": 1569
+      "ms": 1010
     },
     {
       "group": "Hinglish",
       "name": "Kuch veg doodh nahi",
       "passed": true,
-      "ms": 1707
+      "ms": 1162
     },
     {
       "group": "Hinglish",
       "name": "Dosa 300 se kam",
       "passed": true,
-      "ms": 2031
+      "ms": 1094
     },
     {
       "group": "Hinglish",
       "name": "Kuch veg bina gluten",
       "passed": true,
-      "ms": 1756
+      "ms": 1053
     },
     {
       "group": "Hinglish",
       "name": "Do plate dosa 1000 ke andar",
       "passed": true,
-      "ms": 1825
+      "ms": 1187
     },
     {
       "group": "Hinglish",
       "name": "Dessert 150 se kam",
       "passed": true,
-      "ms": 1825
+      "ms": 992
     },
     {
       "group": "Hinglish",
       "name": "Kuch veg ₹200 tak",
       "passed": true,
-      "ms": 1816
+      "ms": 1140
     },
     {
       "group": "Hinglish",
       "name": "Mild dosa chahiye",
       "passed": true,
-      "ms": 1754
+      "ms": 1026
     },
     {
       "group": "Hinglish",
       "name": "Kuch veg bilkul teekha nahi",
       "passed": true,
-      "ms": 1960
+      "ms": 1112
     },
     {
       "group": "Hinglish",
       "name": "Kuch veg tree nuts nahi",
       "passed": true,
-      "ms": 1714
+      "ms": 1122
     },
     {
       "group": "Hinglish",
       "name": "Kuch veg soy nahi",
       "passed": true,
-      "ms": 1669
+      "ms": 1181
     },
     {
       "group": "Hinglish",
       "name": "Kuch Jain 30 min mein",
       "passed": true,
-      "ms": 1674
+      "ms": 1183
     },
     {
       "group": "Hinglish",
       "name": "Do log ke liye dosa",
       "passed": true,
-      "ms": 1764
+      "ms": 1094
     },
     {
       "group": "Hinglish",
       "name": "Kuch veg 250 ke andar",
       "passed": true,
-      "ms": 1688
+      "ms": 1080
     },
     {
       "group": "Hinglish",
       "name": "Masala dosa chahiye 40 min mein",
       "passed": true,
-      "ms": 1797
+      "ms": 1307
     },
     {
       "group": "Hinglish",
       "name": "Kuch Jain bina dairy",
       "passed": true,
-      "ms": 1943
+      "ms": 1102
     },
     {
       "group": "planner",
       "name": "main_dessert",
       "passed": true,
-      "ms": 4439
+      "ms": 1890
     },
     {
       "group": "planner",
       "name": "main_side",
       "passed": true,
-      "ms": 3128
+      "ms": 1083
     },
     {
       "group": "planner",
       "name": "mains",
       "passed": true,
-      "ms": 1777
+      "ms": 918
     },
     {
       "group": "planner",
       "name": "decline second order",
       "passed": true,
-      "ms": 3353
+      "ms": 2728
     },
     {
       "group": "planner",
       "name": "changed cart",
       "passed": true,
-      "ms": 1887
+      "ms": 808
     },
     {
       "group": "planner",
       "name": "single change retains allergy and budget",
       "passed": true,
-      "ms": 1229
+      "ms": 567
     }
   ]
 }

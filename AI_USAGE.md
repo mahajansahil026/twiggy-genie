@@ -35,3 +35,9 @@ Codex reproduced quantity, price limit, clarification and allergen handling fail
 Codex implemented the responsive interface, browser speech controls, bilingual ordering vocabulary, MiniLM preference routing, group allocations and checkout locking. OpenAI image generation produced a paneer hero and a four-photo food sheet. The build decodes compressed WebP assets stored as text in the repository. Photographs are illustrative. No catalogue entries were changed. DM Sans and Fraunces are bundled with the font licenses.
 
 Tests exercise actual FLAN-T5 and MiniLM inference, independent guest sessions, Hindi consent, refusal, and simultaneous cart updates. Browser speech events are simulated. Physical speech recognition and optional paid OpenAI interpretation need separate verification. The evaluator in the app remains a recorded baseline. No hidden competition tests were available.
+
+## Phase 5
+
+Codex designed new regression cases using synthetic accounts, reproduced dropped budgets and unverified exclusions, and edited the parser, MCP search filters, response streaming, live updates, tests and documentation. The 30 targeted scenarios were chosen to reproduce likely errors. They are intentionally difficult and cannot estimate error rates for ordinary traffic. Four passed on the Phase 4 baseline. All 30 passed after the changes on the local instance and on Railway.
+
+Verification uses the official MCP Inspector, the TypeScript MCP SDK, Playwright, PGlite, GitHub Actions and the hosted Railway app with Neon. The archived 40 cases and expected outcomes remain unchanged. AI assistance also helped draft the rehearsal guide and submission wording. The entrant must personally verify their understanding and explain how they used these tools.
