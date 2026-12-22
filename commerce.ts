@@ -24,6 +24,7 @@ const rules = z.object({
 });
 const filters = rules.extend({
   meal: mealType.optional(),
+  restaurant_id: id.optional(),
   for_cart: z.boolean().optional(),
   sort: z.enum(["fastest", "cheapest", "rating"]).optional(),
   offset: z.number().int().min(0).max(3000).optional(),

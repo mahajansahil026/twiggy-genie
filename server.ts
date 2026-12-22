@@ -49,13 +49,19 @@ function report(name: "results" | "repeated" | "challenges") {
   const path = reportDir + name + ".json";
   return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
 }
+// Only the bundled production reports are immutable for a release.
+let snapshot: string | undefined;
 app.get("/api/report", (_, res) => {
-  res.json({
-    ...(report("results") ?? { rows: [] }),
-    source: hostedReport ? "Railway · Singapore" : "Local benchmark",
-    repeated: report("repeated")?.summary ?? null,
-    extended: report("challenges")?.summary ?? null,
-  });
+  const json =
+    snapshot ??
+    JSON.stringify({
+      ...(report("results") ?? { rows: [] }),
+      source: hostedReport ? "Railway · Singapore" : "Local benchmark",
+      repeated: report("repeated")?.summary ?? null,
+      extended: report("challenges")?.summary ?? null,
+    });
+  if (hostedReport) snapshot = json;
+  res.type("json").send(json);
 });
 app.get("/health", async (_, res) => {
   try {
@@ -303,52 +309,63 @@ app.post("/api/profile", async (req, res) => {
   });
   res.json(p);
 });
-app.get("/api/me", async (_, res) => {
-  const s = await stateFor(res.locals.owner);
-  res.json({
-    profile: s.profile,
-    freshness: currentPreview(hash(res.locals.token), s.preview, hash),
-    cart: cart(s),
-    orders: await history(res.locals.owner),
-  });
-});
-async function history(owner: string) {
-  return (
-    await sql(
-      "select * from purchases where owner=$1 order by placed desc limit 20",
-      [owner],
-    )
-  ).map(order);
+// Read the cart and receipts from the same database snapshot. Recheck this
+// connection's session on every event, including after logout in another tab.
+async function accountSnapshot(owner: string, key: string) {
+  const [row] = await sql(
+    `select a.state, (
+       select json_agg(p order by p.placed desc, p.id)
+       from (select id, placed, cancelled, receipt from purchases
+             where owner=$1 order by placed desc, id limit 20) p
+     ) as receipts
+     from accounts a join sessions s on a.id=s.owner
+     where a.id=$1 and s.token=$2 and s.expires>$3`,
+    [owner, key, Date.now()],
+  );
+  if (!row) return;
+  return {
+    profile: row.state.profile,
+    freshness: currentPreview(key, row.state.preview, hash),
+    cart: cart(row.state),
+    orders: (row.receipts ?? []).map(order),
+  };
 }
-app.get("/api/events", async (req, res) => {
+app.get("/api/me", async (_, res) => {
+  const account = await accountSnapshot(
+    res.locals.owner,
+    hash(res.locals.token),
+  );
+  if (!account) return res.sendStatus(401);
+  res.json(account);
+});
+app.get("/api/events", (_, res) => {
   res.set({ "Content-Type": "text/event-stream", "X-Accel-Buffering": "no" });
   res.flushHeaders();
-  const timer = setInterval(async () => {
+  const key = hash(res.locals.token);
+  let last = "",
+    silent = 0;
+  let timer: ReturnType<typeof setTimeout>;
+  async function update() {
     try {
-      if (
-        !(
-          await sql(
-            "select owner from sessions where token=$1 and expires>$2",
-            [hash(res.locals.token), Date.now()],
-          )
-        ).length
-      )
-        return res.end();
-      const s = await stateFor(res.locals.owner);
-      res.write(
-        "data: " +
-          JSON.stringify({
-            freshness: currentPreview(hash(res.locals.token), s.preview, hash),
-            cart: cart(s),
-            orders: await history(res.locals.owner),
-          }) +
-          "\n\n",
-      );
+      const current = await accountSnapshot(res.locals.owner, key);
+      if (res.destroyed || res.writableEnded) return;
+      if (!current) return res.end();
+      const next = JSON.stringify(current);
+      if (next !== last) {
+        res.write("data: " + next + "\n\n");
+        last = next;
+        silent = 0;
+      } else if (++silent >= 5) {
+        res.write(": keep-alive\n\n");
+        silent = 0;
+      }
+      timer = setTimeout(update, 3000);
     } catch {
       res.end();
     }
-  }, 3000);
-  res.on("close", () => clearInterval(timer));
+  }
+  res.on("close", () => clearTimeout(timer));
+  void update();
 });
 app.post("/api/tools/:name", async (req, res) => {
   if (!Object.hasOwn(specs, req.params.name)) return res.sendStatus(404);
@@ -408,11 +425,9 @@ app.post("/api/join", async (req, res) => {
   const code = hash(z.string().max(128).parse(req.body.code));
   const owner = await inviteOwner(code);
   if (!owner || owner === res.locals.owner)
-    return res
-      .status(403)
-      .json({
-        error: "Invite expired or unavailable. Ask the host for a new link.",
-      });
+    return res.status(403).json({
+      error: "Invite expired or unavailable. Ask the host for a new link.",
+    });
   const alias = z
     .string()
     .trim()
@@ -493,9 +508,11 @@ app.post("/api/chat", async (req, res) => {
       req.body.expectedPreview,
       req.body.guestSearch === true,
     );
-    for (const chunk of answer.match(/\S+\s*/g) || []) {
+    // Tool and AI events have already streamed. Flush the final answer in
+    // short phrases without a timer or an extra browser render per word.
+    for (const chunk of answer.match(/(?:\S+\s*){1,6}/g) || []) {
       emit({ text: chunk });
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await new Promise<void>((resolve) => setImmediate(resolve));
     }
     emit({ done: true });
     res.end();
@@ -503,7 +520,17 @@ app.post("/api/chat", async (req, res) => {
     activeTurns.delete(key);
   }
 });
-app.use(express.static("dist"));
+app.use(
+  express.static("dist", {
+    setHeaders(res, path) {
+      // Vite fingerprints these files. Never cache sessions, previews or HTML.
+      if (/[\\/]assets[\\/][^\\/]+-[\w-]{8}\.(?:js|css|woff2)$/.test(path))
+        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      else if (path.endsWith(".webp"))
+        res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+    },
+  }),
+);
 app.use((e: any, _req: any, res: any, _next: any) => {
   if (res.headersSent) return res.end();
   const error =

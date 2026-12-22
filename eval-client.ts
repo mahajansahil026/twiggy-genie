@@ -2,6 +2,7 @@ import { read } from "./dataset.js";
 export const base = process.env.BASE || "http://127.0.0.1:4318";
 const health = await (await fetch(base + "/health")).json();
 export const mode = health.mode;
+export const revision = health.revision ?? undefined;
 export const local = !health.cloud;
 const dishes = new Map<string, any>(read("dishes").map((x) => [x.id, x]));
 const restaurants = new Map<string, any>(

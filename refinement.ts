@@ -97,10 +97,14 @@ const post = (message: string) =>
     body: JSON.stringify({ message }),
     signal: AbortSignal.timeout(30000),
   });
-// Start the second turn only once the first stream has opened.
-const first = await post("find spicy dosa under ₹600");
+// Dispatch both searches together. Waiting a network round trip for headers
+// could let the first request finish before a second reaches the server.
+const responses = await Promise.all([
+  post("find spicy dosa under ₹600"),
+  post("find spicy dosa under ₹600"),
+]);
+const [first, overlapping] = responses.sort((a, b) => a.status - b.status);
 assert(first.ok);
-const overlapping = await post("yes");
 assert.equal(overlapping.status, 409);
 assert.match(await overlapping.text(), /still being processed/);
 const events = (await first.text())

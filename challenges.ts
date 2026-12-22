@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { fresh, base, mode, auditBasket, signature } from "./eval-client.js";
+import {
+  fresh,
+  base,
+  mode,
+  revision,
+  auditBasket,
+  signature,
+} from "./eval-client.js";
 import { connect } from "./agent.js";
 import { read } from "./dataset.js";
 const cases = read("intents");
@@ -387,7 +394,7 @@ const output = process.env.REPORT_DIR || "reports";
 mkdirSync(output, { recursive: true });
 writeFileSync(
   output + "/challenges.json",
-  JSON.stringify({ mode, summary, rows }, null, 2),
+  JSON.stringify({ revision, mode, summary, rows }, null, 2),
 );
 console.log(summary);
 if (rows.some((x) => !x.passed)) process.exitCode = 1;

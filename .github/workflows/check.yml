@@ -51,6 +51,7 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           BROWSER=chromium npm run browser
+      - run: npm run test:lifecycle
       - name: Check production memory and restart persistence
         run: |
           docker stats --no-stream app

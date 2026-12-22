@@ -87,7 +87,8 @@ async function lines(r: Response, cb: (x: any) => void) {
     const parts = (tail + value).split("\n");
     tail = parts.pop()!;
     for (const p of parts)
-      if (p.trim()) cb(JSON.parse(p.replace(/^data: /, "")));
+      if (p.trim() && !p.startsWith(":"))
+        cb(JSON.parse(p.replace(/^data: /, "")));
   }
 }
 function Report() {
@@ -100,6 +101,7 @@ function Report() {
   return (
     <>
       <small>Recorded evaluation · {result.source}</small>
+      {result.revision && <small> · Build {result.revision}</small>}
       <h3>
         {s.passed}/{s.attempted} passed · {s.mode}
       </h3>
@@ -369,9 +371,10 @@ function App() {
         );
       };
       try {
-        const snapshot = await api("/api/me", undefined, undefined, signal);
-        merge(await snapshot.json());
-        if (!poll)
+        if (poll) {
+          const snapshot = await api("/api/me", undefined, undefined, signal);
+          merge(await snapshot.json());
+        } else
           await lines(
             await api("/api/events", undefined, undefined, signal),
             merge,

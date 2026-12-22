@@ -3,6 +3,7 @@ import {
   fresh,
   local,
   mode,
+  revision,
   signature,
   auditBasket,
   timings,
@@ -200,6 +201,6 @@ const output = process.env.REPORT_DIR || "reports";
 mkdirSync(output, { recursive: true });
 writeFileSync(
   output + (repeat ? "/repeated.json" : "/results.json"),
-  JSON.stringify({ summary, rows }, null, 2),
+  JSON.stringify({ revision, summary, rows }, null, 2),
 );
 if (summary.errors || summary.violations) process.exitCode = 1;

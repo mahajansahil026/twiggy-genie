@@ -38,6 +38,29 @@ console.log(
 const placed = await tool("place_order", {
   confirmation_id: quote.confirmation_id,
 });
+const stream = await fetch(base + "/api/events", {
+  headers: { Authorization: "Bearer " + alice },
+  signal: AbortSignal.timeout(105000),
+});
+assert(stream.ok);
+assert.match(stream.headers.get("content-type"), /text\/event-stream/);
+const reader = stream.body.pipeThrough(new TextDecoderStream()).getReader();
+let buffer = "";
+async function nextData() {
+  for (;;) {
+    const split = buffer.indexOf("\n\n");
+    if (split !== -1) {
+      const packet = buffer.slice(0, split);
+      buffer = buffer.slice(split + 2);
+      if (packet.startsWith(":")) continue;
+      assert(packet.startsWith("data: "));
+      return JSON.parse(packet.slice(6));
+    }
+    const { done, value } = await reader.read();
+    if (done) return null;
+    buffer += value;
+  }
+}
 const observed = new Set();
 const start = Date.now();
 while (Date.now() - start < 95000) {
@@ -53,6 +76,16 @@ assert.deepEqual(
   [...observed],
   ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"],
 );
+for (const status of observed) {
+  const event = await nextData();
+  assert.equal(event.orders.length, 1);
+  assert.equal(event.orders[0].order_id, placed.order_id);
+  assert.equal(event.orders[0].status, status);
+  assert.equal(event.cart.total, 0);
+}
 assert.equal((await http("me", undefined, bob)).orders.length, 0);
 await Promise.all([alice, bob].map((t) => http("logout", {}, t)));
-console.log("PASS public lifecycle and cross-account separation");
+assert.equal(await nextData(), null, "Expected the stream to end after logout");
+console.log(
+  "PASS lifecycle, changed-only SSE updates, logout and cross-account separation",
+);

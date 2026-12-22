@@ -80,30 +80,32 @@ const units: Record<string, number> = {
   chaar: 4,
 };
 export function parsePeople(t: string) {
-  const m = t.match(
-    /\b(?:for|serves?)\s+(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b(?!\s*(?:min|rupees|rs\b|hours?))|\b(ek|do|teen|chaar|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:log|people|plates?|persons?|portions?)\b/,
+  const people = t.match(
+    /\b(?:for|serves?)\s+(zero|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b(?!\s*(?:min|rupees|rs\b|inr\b|hours?))|\b(ek|do|teen|chaar|zero|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:log|people|plates?|persons?|portions?)\b/,
   );
-  if (m) {
-    const token = m[1] ?? m[2];
-    return units[token] ?? Number(token);
-  }
   const order = t.match(
-    /^(?:(?:please\s+)?(?:order|get me|add|i want|i would like|can i get|find|show me|bring me)\s+)?(one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|chaar|\d+)\s+(?!min|hrs?|hours?|ke andar|se kam|tak|rupees|rs\b|you\b|i\b|not\b|we\b)[a-z]/,
+    /^(?:(?:please\s+)?(?:order|get me|add|i want|i would like|can i get|find|show me|bring me)\s+)?(zero|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|chaar|-?\d+)\s+(?!min|hrs?|hours?|ke andar|se kam|tak|rupees|rs\b|inr\b|you\b|i\b|not\b|we\b)[a-z]/,
   );
-  if (order) return units[order[1]] ?? Number(order[1]);
+  const count = (v: string) => (v === "zero" ? 0 : (units[v] ?? Number(v)));
+  const size = people && count(people[1] ?? people[2]);
+  if (!order) return size ?? undefined;
+  const portions = count(order[1]);
+  // A conflicting group size requires clarification before staging anything.
+  return size != null && size !== portions ? 0 : portions;
 }
 export function parsePrice(t: string) {
   const clean = t.replace(/(\d),(?=\d{3}\b)/g, "$1");
   const limits: number[] = [];
-  // Read every cap. A later, stricter cap must survive interpretation.
+  // Catalog prices are whole rupees. Round each inclusive or exclusive limit
+  // before taking the minimum, keeping delivery times out of the price parser.
   for (const m of clean.matchAll(
-    /(?:under|below|less than|budget(?: of| is)?|within|at most|up to|no more than|not over|(?:do not|don't|must not) exceed|max(?:imum)?(?: total| price)?|tak)\s*[:=]?\s*(?:₹|rs\.?|inr)?\s*(\d+)\b(?!\s*(?:min|hours?|hrs?))|(?:₹|\brs\.?|\binr)\s*(\d+)|\b(\d+)\s*(?:ke andar|se kam|tak|rupees)/gi,
+    /(?:\b(?:under|below|less than|budget(?: of| is)?|within|at most|up to|(?:no|not|(?:do not|don't|must not) spend) more than|not over|(?:do not|don't|must not) exceed|cap(?: it)? at|max(?:imum)?(?: total| price)?|tak)\s*[:=]?\s*(?:₹|rs\.?|inr)?|₹|\brs\.?|\binr)\s*(-?\d+(?:\.\d+)?)\b(?!\s*(?:min|hours?|hrs?))|\b(\d+(?:\.\d+)?)\s*(?:ke andar|se kam|tak|rupees|rs|inr)\b/gi,
   )) {
-    const amount = Number(m[1] || m[2] || m[3]);
+    const amount = Number(m[1] || m[2]);
     const strict =
       /under|below|less than|se kam/i.test(m[0]) ||
       /^\s*se kam\b/i.test(clean.slice(m.index + m[0].length));
-    limits.push(amount - Number(strict));
+    limits.push(strict ? Math.ceil(amount) - 1 : Math.floor(amount));
   }
   return limits.length ? Math.min(...limits) : undefined;
 }
@@ -136,8 +138,6 @@ export function changeSearch(t: string, previous: any) {
     next.meal = "mains";
   else if (/^(make it|try|just) (one|two|three|four|[1-9]\d?)$/.test(t))
     next.quantity = parsePeople("for " + t.split(" ").at(-1));
-  else if (/^try [a-z ]+ instead$/.test(t) && !previous.meal)
-    next.query = t.slice(4, -8).trim();
   else return;
   return next;
 }

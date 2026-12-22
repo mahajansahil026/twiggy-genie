@@ -1,3 +1,4 @@
+import { exclusions } from "./restrictions.js";
 import { suggestedSort } from "./rank.js";
 import { normalizeTurn, orderBy, refine, comparison } from "./dialogue.js";
 import { read } from "./dataset.js";
@@ -78,6 +79,9 @@ const dishNames = [
     read("dishes").map((dish: any) => dish.name.split(" (")[0].toLowerCase()),
   ),
 ].sort((a, b) => b.length - a.length);
+const venues = new Map<string, string>(
+  read("restaurants").map((r: any) => [r.name.toLowerCase(), r.id]),
+);
 function catalogueQuery(t: string) {
   const text = " " + t.replace(/[^a-z]+/g, " ") + " ";
   const match = dishNames.find(
@@ -90,6 +94,18 @@ function catalogueQuery(t: string) {
   )?.[0];
 }
 async function interpret(t: string, emit: any) {
+  const restrictions = exclusions(t);
+  if (restrictions.unknown)
+    return {
+      blocked:
+        "I cannot verify that allergen or ingredient in this catalogue. Can I help with a different request?",
+    };
+  if (
+    /\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\s+(?:rupees|rs\b|inr\b)|\b(?:under|below|budget|within|at most|up to|less than|no more than)\s+(?:₹\s*)?(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\b/.test(
+      t,
+    )
+  )
+    return { blocked: "Could you enter your budget or time limit in digits?" };
   let a: any = { quantity: 1 };
   let remote = false;
   if (process.env.OPENAI_API_KEY) {
@@ -164,50 +180,12 @@ async function interpret(t: string, emit: any) {
     a.min_spice = 4;
   if (/\b(?:no meat|meat[- ]free|no non[- ]?veg|pure vegetarian)\b/.test(t))
     a.diet = "veg";
-  if (/(bina anda|anda nahi)/.test(t))
-    a.allergens = [...(a.allergens || []), "egg"];
   if (/jain/.test(t)) a.diet = "jain";
   else if (/eggetarian/.test(t)) a.diet = "eggetarian";
   else if (/\bveg(etarian)?\b/.test(t) && !/non[ -]?veg/.test(t))
     a.diet = "veg";
-  if (/\bnuts?\b/.test(t) && !/tree nuts?/.test(t))
-    a.allergens = ["peanut", "tree_nut", ...(a.allergens || [])];
-  if (/moongfali|mungfali/.test(t) && /nahi|bina|mat |allerg/.test(t))
-    a.allergens = [...(a.allergens || []), "peanut"];
-  const ban =
-    /no |without|free|allerg|nahi|avoid|exclude|mat |bina|eggless/.test(t);
-  if (ban && /\b(?:ground[ -]?nuts?|moongphali|mungphali)\b/.test(t))
-    a.allergens = [...(a.allergens || []), "peanut"];
-  if (ban && /\b(?:shrimp|prawns?|crab|lobster)\b/.test(t))
-    a.allergens = [...(a.allergens || []), "shellfish"];
-  if (/\blactose[- ](?:free|intoleran(?:ce|t))\b/.test(t))
-    a.allergens = [...(a.allergens || []), "dairy"];
-  if (/\b(?:coeliac|celiac)\b/.test(t))
-    a.allergens = [...(a.allergens || []), "gluten"];
-  if (ban && /\btree[-_ ]nuts?\b/.test(t))
-    a.allergens = [...(a.allergens || []), "tree_nut"];
-  const terms = [
-    "peanut",
-    "tree nut",
-    "gluten",
-    "soy",
-    "dairy",
-    "egg",
-    "shellfish",
-  ];
-  if (ban && /\b(cashews?|almonds?|pistachios?|walnuts?|kaju|badam)\b/.test(t))
-    a.allergens = [...(a.allergens || []), "tree_nut"];
-  if (ban && /\b(milk|doodh|lactose)\b/.test(t))
-    a.allergens = [...(a.allergens || []), "dairy"];
-  if (ban)
-    a.allergens = [
-      ...new Set([
-        ...(a.allergens || []),
-        ...terms
-          .filter((k) => new RegExp("\\b" + k + "(?:s|free|less)?\\b").test(t))
-          .map((k) => k.replace(" ", "_")),
-      ]),
-    ];
+  if (restrictions.tags.length)
+    a.allergens = [...new Set([...(a.allergens ?? []), ...restrictions.tags])];
   a.quantity = parsePeople(t) ?? a.quantity;
   if (/not spicy|mild|non.spicy/.test(t)) a.max_spice = 2;
   if (/zero spice|no spice|bilkul teekha nahi/.test(t)) {
@@ -232,17 +210,6 @@ async function interpret(t: string, emit: any) {
     return {
       blocked:
         "The catalogue has no verified vegan label. Would you like to change the request?",
-    };
-  if (
-    (ban &&
-      /\b(sesame|mustard|fish|celery|lupin|onions?|garlic|sunflower|kiwi|strawberr(?:y|ies)|coconut|wheat)\b/.test(
-        t,
-      )) ||
-    (/\ballerg(?:y|ies|ic)\b/.test(t) && !a.allergens?.length)
-  )
-    return {
-      blocked:
-        "I cannot verify that allergen or ingredient in this catalogue. Can I help with a different request?",
     };
   return { filters: a, remote };
 }
@@ -322,8 +289,9 @@ export async function chat(
     const previous = candidates.get(session);
     candidates.delete(session);
     let retry = previous?.failed ? changeSearch(t, previous.args) : undefined;
-    const selected = previous?.choices?.find((q: string) => q === t);
-    if (selected) retry = { ...previous.args, query: selected };
+    const selected = previous?.choices?.find(
+      (q: string) => q === catalogueQuery(t),
+    );
     const consent = /^(yes|confirm|haan|han|ha|place order|yes please)$/.test(
       t,
     );
@@ -337,6 +305,19 @@ export async function chat(
     ) {
       pending.delete(session);
       return "Use + on a dish to add one portion to the shared cart. Leave guest mode for your own checkout.";
+    }
+    // A clarification or replacement is still the same search. Parse any
+    // new limits, then intersect them with the original filters and version.
+    const replacement =
+      previous?.failed && !previous.args.meal && /^try .+ instead$/.test(t);
+    if (selected || replacement) {
+      const delta = await interpret(t, emit);
+      if (delta.blocked) return delta.blocked;
+      if (delta.filters.clarification) return delta.filters.clarification;
+      const query = selected ?? delta.filters.query;
+      if (!query) return "Which dish would you like instead?";
+      retry = { ...refine(previous.args, delta.filters), query, offset: 0 };
+      if (parsePeople(t) != null) retry.quantity = delta.filters.quantity;
     }
     if (!retry && previous?.ids?.length && !previous.meals) {
       const compare = t.match(
@@ -689,7 +670,9 @@ export async function chat(
       filters: args,
       remote,
       blocked,
-    } = retry ? { filters: retry, remote: false } : await interpret(t, emit);
+    } = retry
+      ? { filters: retry, remote: false }
+      : await interpret(from ? t.replace(from[0], "").trim() : t, emit);
     if (blocked) return blocked;
     if (args.clarification && (!from || args.choices)) {
       if (args.choices) {
@@ -706,7 +689,12 @@ export async function chat(
       }
       return args.clarification;
     }
-    if (from) args.query = from[1];
+    if (from) {
+      const venue = venues.get(from[1]);
+      if (!venue)
+        return "I could not find that restaurant. Which other restaurant should I check?";
+      args.restaurant_id = venue;
+    }
     if (guestSearch && (args.meal || args.quantity > 1))
       return "Guests can add one portion per click. Which single dish should I look for?";
     if (args.quantity > 100 || args.quantity < 1)

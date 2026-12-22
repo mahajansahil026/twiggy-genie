@@ -13,7 +13,17 @@ try {
     p.setDefaultTimeout(process.env.BASE?.startsWith("https:") ? 35000 : 12000);
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
-    await p.goto(process.env.BASE || "http://127.0.0.1:4317");
+    const page = await p.goto(process.env.BASE || "http://127.0.0.1:4317");
+    assert.equal(page.headers()["cache-control"], "no-store");
+    const script = await p
+      .locator('script[src*="/assets/"]')
+      .first()
+      .getAttribute("src");
+    const asset = await context.request.get(new URL(script, p.url()).href);
+    assert.match(asset.headers()["cache-control"], /immutable/);
+    const guarded = await context.request.get(new URL("/api/me", p.url()).href);
+    assert.equal(guarded.status(), 401);
+    assert.equal(guarded.headers()["cache-control"], "no-store");
     const tap = async (text) =>
       p.getByRole("button", { name: text, exact: true }).click();
     await tap("Try the demo");
