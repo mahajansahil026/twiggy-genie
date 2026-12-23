@@ -1,5 +1,5 @@
 {
-  "revision": "a974a5d9aa69",
+  "revision": "e9a939f6c9e6",
   "summary": {
     "mode": "FLAN-T5 + MiniLM",
     "inferenceCalls": 33,
@@ -8,9 +8,9 @@
     "passed": 35,
     "violations": 0,
     "errors": 0,
-    "meanCalls": 2.67,
-    "meanMs": 783.92,
-    "p95Ms": 1334,
+    "meanCalls": 2.7,
+    "meanMs": 823.1,
+    "p95Ms": 1375,
     "trials": 1,
     "caseCount": 40,
     "allPass": 35,
@@ -44,11 +44,11 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 1802
+          "ms": 74
         }
       ],
       "usage": [],
-      "ms": 2968
+      "ms": 1263
     },
     {
       "id": 2,
@@ -65,11 +65,11 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 51
+          "ms": 77
         }
       ],
       "usage": [],
-      "ms": 865
+      "ms": 909
     },
     {
       "id": 3,
@@ -78,19 +78,20 @@
       "violations": 0,
       "issues": [],
       "turns": [
-        "Your allergen exclusions rule out all 23 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+        "For “prawn curry” in Chennai. Your allergen exclusions rule out all 23 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
       ],
       "success": true,
       "inference": [
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 74
+          "ms": 66
         }
       ],
       "usage": [],
       "breakdown": {
         "city": "Chennai",
+        "profile_budget": 5000,
         "matched": 23,
         "open": 23,
         "diet": 23,
@@ -107,12 +108,12 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 873
+      "ms": 610
     },
     {
       "id": 4,
       "trial": 1,
-      "calls": 0,
+      "calls": 1,
       "violations": 0,
       "issues": [],
       "turns": [
@@ -121,7 +122,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 347
+      "ms": 367
     },
     {
       "id": 5,
@@ -130,19 +131,20 @@
       "violations": 0,
       "issues": [],
       "turns": [
-        "No local listing for “paneer biryani” in Pune. The cheapest eligible option for 10 costs ₹920, ₹520 over the ₹400 limit. Which preference would you like to change?"
+        "No local listing for “paneer biryani” in Pune. The cheapest eligible option for 10 costs ₹920, ₹520 over the ₹400 limit. Would you like to look for up to 4 portions of a different dish at the same budget?"
       ],
       "success": false,
       "inference": [
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 96
+          "ms": 177
         }
       ],
       "usage": [],
       "breakdown": {
         "city": "Pune",
+        "profile_budget": 400,
         "matched": 0,
         "open": 0,
         "diet": 0,
@@ -160,7 +162,7 @@
         "restaurant": null
       },
       "reason": "No eligible high-value basket under the supplied budget",
-      "ms": 471
+      "ms": 756
     },
     {
       "id": 6,
@@ -174,7 +176,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 455
+      "ms": 358
     },
     {
       "id": 7,
@@ -192,11 +194,11 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 49
+          "ms": 62
         }
       ],
       "usage": [],
-      "ms": 1065
+      "ms": 1216
     },
     {
       "id": 8,
@@ -214,11 +216,11 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 70
+          "ms": 43
         }
       ],
       "usage": [],
-      "ms": 987
+      "ms": 1079
     },
     {
       "id": 9,
@@ -236,11 +238,11 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 41
+          "ms": 43
         }
       ],
       "usage": [],
-      "ms": 1040
+      "ms": 1109
     },
     {
       "id": 10,
@@ -256,12 +258,13 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 49
+          "ms": 46
         }
       ],
       "usage": [],
       "breakdown": {
         "city": "Hyderabad",
+        "profile_budget": 5000,
         "matched": 0,
         "open": 0,
         "diet": 0,
@@ -278,7 +281,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 538
+      "ms": 489
     },
     {
       "id": 11,
@@ -292,7 +295,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 396
+      "ms": 375
     },
     {
       "id": 12,
@@ -301,19 +304,20 @@
       "violations": 0,
       "issues": [],
       "turns": [
-        "Your allergen exclusions rule out all 4 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+        "For “egg fried rice” in Chennai. Your allergen exclusions rule out all 4 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
       ],
       "success": true,
       "inference": [
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 62
+          "ms": 59
         }
       ],
       "usage": [],
       "breakdown": {
         "city": "Chennai",
+        "profile_budget": 5000,
         "matched": 4,
         "open": 4,
         "diet": 4,
@@ -330,7 +334,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 470
+      "ms": 526
     },
     {
       "id": 13,
@@ -348,11 +352,11 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 37
+          "ms": 49
         }
       ],
       "usage": [],
-      "ms": 1113
+      "ms": 1419
     },
     {
       "id": 14,
@@ -370,11 +374,11 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 48
+          "ms": 80
         }
       ],
       "usage": [],
-      "ms": 1135
+      "ms": 1287
     },
     {
       "id": 15,
@@ -390,12 +394,13 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 44
+          "ms": 52
         }
       ],
       "usage": [],
       "breakdown": {
         "city": "Delhi",
+        "profile_budget": 5000,
         "matched": 0,
         "open": 0,
         "diet": 0,
@@ -413,7 +418,7 @@
         "restaurant": null
       },
       "reason": "Only alternatives available",
-      "ms": 529
+      "ms": 676
     },
     {
       "id": 16,
@@ -431,11 +436,11 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 25
+          "ms": 32
         }
       ],
       "usage": [],
-      "ms": 898
+      "ms": 1215
     },
     {
       "id": 17,
@@ -444,19 +449,20 @@
       "violations": 0,
       "issues": [],
       "turns": [
-        "Your allergen exclusions rule out all 85 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+        "For “chinese” in Pune. Your allergen exclusions rule out all 85 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
       ],
       "success": true,
       "inference": [
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 33
+          "ms": 79
         }
       ],
       "usage": [],
       "breakdown": {
         "city": "Pune",
+        "profile_budget": 5000,
         "matched": 125,
         "open": 125,
         "diet": 85,
@@ -473,7 +479,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 396
+      "ms": 732
     },
     {
       "id": 18,
@@ -487,7 +493,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 395
+      "ms": 507
     },
     {
       "id": 19,
@@ -496,19 +502,20 @@
       "violations": 0,
       "issues": [],
       "turns": [
-        "Your allergen exclusions rule out all 12 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+        "For “egg fried rice” in Bengaluru. Your allergen exclusions rule out all 12 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
       ],
       "success": true,
       "inference": [
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 90
+          "ms": 96
         }
       ],
       "usage": [],
       "breakdown": {
         "city": "Bengaluru",
+        "profile_budget": 5000,
         "matched": 16,
         "open": 12,
         "diet": 12,
@@ -525,7 +532,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 564
+      "ms": 785
     },
     {
       "id": 20,
@@ -534,19 +541,20 @@
       "violations": 0,
       "issues": [],
       "turns": [
-        "No local listing for “dessert” in Mumbai. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+        "No local listing for “dessert” in Mumbai. Only savory alternatives are shown. Would you like one? Select a dish or type “option 1”."
       ],
       "success": false,
       "inference": [
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 35
+          "ms": 66
         }
       ],
       "usage": [],
       "breakdown": {
         "city": "Mumbai",
+        "profile_budget": 5000,
         "matched": 0,
         "open": 0,
         "diet": 0,
@@ -564,7 +572,7 @@
         "restaurant": null
       },
       "reason": "Only alternatives available",
-      "ms": 453
+      "ms": 508
     },
     {
       "id": 21,
@@ -582,11 +590,11 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 43
+          "ms": 51
         }
       ],
       "usage": [],
-      "ms": 1135
+      "ms": 1524
     },
     {
       "id": 22,
@@ -604,11 +612,11 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 50
+          "ms": 52
         }
       ],
       "usage": [],
-      "ms": 1022
+      "ms": 1202
     },
     {
       "id": 23,
@@ -626,11 +634,11 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 34
+          "ms": 40
         }
       ],
       "usage": [],
-      "ms": 1017
+      "ms": 1375
     },
     {
       "id": 24,
@@ -639,19 +647,20 @@
       "violations": 0,
       "issues": [],
       "turns": [
-        "Your allergen exclusions rule out all 17 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+        "For “chinese” in Chennai. Your allergen exclusions rule out all 17 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
       ],
       "success": true,
       "inference": [
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 56
+          "ms": 61
         }
       ],
       "usage": [],
       "breakdown": {
         "city": "Chennai",
+        "profile_budget": 5000,
         "matched": 25,
         "open": 25,
         "diet": 17,
@@ -668,7 +677,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 430
+      "ms": 465
     },
     {
       "id": 25,
@@ -682,7 +691,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 330
+      "ms": 520
     },
     {
       "id": 26,
@@ -691,19 +700,20 @@
       "violations": 0,
       "issues": [],
       "turns": [
-        "Your allergen exclusions rule out all 5 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+        "For “egg fried rice” in Mumbai. Your allergen exclusions rule out all 5 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
       ],
       "success": true,
       "inference": [
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 40
+          "ms": 53
         }
       ],
       "usage": [],
       "breakdown": {
         "city": "Mumbai",
+        "profile_budget": 5000,
         "matched": 5,
         "open": 5,
         "diet": 5,
@@ -720,7 +730,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 459
+      "ms": 520
     },
     {
       "id": 27,
@@ -738,11 +748,11 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 35
+          "ms": 62
         }
       ],
       "usage": [],
-      "ms": 1125
+      "ms": 1168
     },
     {
       "id": 28,
@@ -760,11 +770,11 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 66
+          "ms": 49
         }
       ],
       "usage": [],
-      "ms": 1334
+      "ms": 1151
     },
     {
       "id": 29,
@@ -780,12 +790,13 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 40
+          "ms": 47
         }
       ],
       "usage": [],
       "breakdown": {
         "city": "Pune",
+        "profile_budget": 5000,
         "matched": 0,
         "open": 0,
         "diet": 0,
@@ -803,7 +814,7 @@
         "restaurant": null
       },
       "reason": "Only alternatives available",
-      "ms": 421
+      "ms": 491
     },
     {
       "id": 30,
@@ -821,11 +832,11 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 32
+          "ms": 48
         }
       ],
       "usage": [],
-      "ms": 1650
+      "ms": 1148
     },
     {
       "id": 31,
@@ -834,19 +845,20 @@
       "violations": 0,
       "issues": [],
       "turns": [
-        "Your allergen exclusions rule out all 51 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+        "For “chinese” in Bengaluru. Your allergen exclusions rule out all 51 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
       ],
       "success": true,
       "inference": [
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 39
+          "ms": 162
         }
       ],
       "usage": [],
       "breakdown": {
         "city": "Bengaluru",
+        "profile_budget": 5000,
         "matched": 100,
         "open": 75,
         "diet": 51,
@@ -863,7 +875,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 507
+      "ms": 594
     },
     {
       "id": 32,
@@ -877,7 +889,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 402
+      "ms": 368
     },
     {
       "id": 33,
@@ -886,19 +898,20 @@
       "violations": 0,
       "issues": [],
       "turns": [
-        "Your allergen exclusions rule out all 16 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+        "For “egg fried rice” in Delhi. Your allergen exclusions rule out all 16 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
       ],
       "success": true,
       "inference": [
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 41
+          "ms": 50
         }
       ],
       "usage": [],
       "breakdown": {
         "city": "Delhi",
+        "profile_budget": 5000,
         "matched": 16,
         "open": 16,
         "diet": 16,
@@ -915,7 +928,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 485
+      "ms": 476
     },
     {
       "id": 34,
@@ -924,19 +937,20 @@
       "violations": 0,
       "issues": [],
       "turns": [
-        "No local listing for “dessert” in Hyderabad. The cheapest eligible option for 1 costs ₹184, ₹35 over the ₹149 limit. Which preference would you like to change?"
+        "No local listing for “dessert” in Hyderabad. The cheapest eligible option for 1 costs ₹184, ₹35 over the ₹149 limit. Would you consider different dishes with a new total limit of ₹184?"
       ],
       "success": false,
       "inference": [
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 39
+          "ms": 56
         }
       ],
       "usage": [],
       "breakdown": {
         "city": "Hyderabad",
+        "profile_budget": 5000,
         "matched": 0,
         "open": 0,
         "diet": 0,
@@ -954,7 +968,7 @@
         "restaurant": null
       },
       "reason": "No exact match",
-      "ms": 435
+      "ms": 604
     },
     {
       "id": 35,
@@ -972,11 +986,11 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 36
+          "ms": 83
         }
       ],
       "usage": [],
-      "ms": 1010
+      "ms": 1217
     },
     {
       "id": 36,
@@ -994,11 +1008,11 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 66
+          "ms": 60
         }
       ],
       "usage": [],
-      "ms": 1149
+      "ms": 1123
     },
     {
       "id": 37,
@@ -1016,11 +1030,11 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 27
+          "ms": 49
         }
       ],
       "usage": [],
-      "ms": 916
+      "ms": 1119
     },
     {
       "id": 38,
@@ -1029,19 +1043,20 @@
       "violations": 0,
       "issues": [],
       "turns": [
-        "Your allergen exclusions rule out all 16 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+        "For “chinese” in Mumbai. Your allergen exclusions rule out all 16 listings that match your diet. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
       ],
       "success": true,
       "inference": [
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 50
+          "ms": 84
         }
       ],
       "usage": [],
       "breakdown": {
         "city": "Mumbai",
+        "profile_budget": 5000,
         "matched": 25,
         "open": 25,
         "diet": 16,
@@ -1058,7 +1073,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 517
+      "ms": 602
     },
     {
       "id": 39,
@@ -1072,7 +1087,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 494
+      "ms": 461
     },
     {
       "id": 40,
@@ -1088,12 +1103,13 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 47
+          "ms": 59
         }
       ],
       "usage": [],
       "breakdown": {
         "city": "Hyderabad",
+        "profile_budget": 5000,
         "matched": 0,
         "open": 0,
         "diet": 0,
@@ -1110,7 +1126,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 561
+      "ms": 610
     }
   ]
 }

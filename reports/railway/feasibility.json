@@ -1,0 +1,135 @@
+{
+  "revision": "e9a939f6c9e6",
+  "rows": [
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "city": "Pune",
+      "quantity": 10,
+      "cap": 400,
+      "localRecords": 500,
+      "exactListings": 0,
+      "cheapestAlternativeUnit": 92,
+      "originalReply": "No local listing for “paneer biryani” in Pune. The cheapest eligible option for 10 costs ₹920, ₹520 over the ₹400 limit. Would you like to look for up to 4 portions of a different dish at the same budget?",
+      "adjustment": "Try 4",
+      "fallback": {
+        "name": "Pav Bhaji (Large)",
+        "quantity": 4,
+        "total": 368
+      },
+      "control": {
+        "city": "Hyderabad",
+        "cap": 5000,
+        "matches": 19,
+        "dish": "Paneer Biryani (Special)",
+        "quantity": 10,
+        "total": 2860,
+        "approvals": 2
+      }
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "city": "Delhi",
+      "quantity": 2,
+      "cap": 5000,
+      "localRecords": 500,
+      "exactListings": 0,
+      "cheapestAlternativeUnit": 92,
+      "originalReply": "No local listing for “chicken biryani” in Delhi. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”.",
+      "adjustment": "None",
+      "fallback": {
+        "name": "Kung Pao Chicken (Large)",
+        "quantity": 2,
+        "total": 572
+      },
+      "control": {
+        "city": "Mumbai",
+        "cap": 5000,
+        "matches": 23,
+        "dish": "Hyderabadi Chicken Biryani",
+        "quantity": 2,
+        "total": 682,
+        "approvals": 1
+      }
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "city": "Mumbai",
+      "quantity": 1,
+      "cap": 149,
+      "localRecords": 500,
+      "exactListings": 0,
+      "cheapestAlternativeUnit": 114,
+      "originalReply": "No local listing for “dessert” in Mumbai. Only savory alternatives are shown. Would you like one? Select a dish or type “option 1”.",
+      "adjustment": "None",
+      "fallback": {
+        "name": "Pani Puri",
+        "quantity": 1,
+        "total": 136
+      },
+      "control": {
+        "city": "Bengaluru",
+        "cap": 149,
+        "matches": 36,
+        "dish": "Gulab Jamun (Regular)",
+        "quantity": 1,
+        "total": 148,
+        "approvals": 1
+      }
+    },
+    {
+      "id": 29,
+      "text": "chicken biryani for two",
+      "city": "Pune",
+      "quantity": 2,
+      "cap": 5000,
+      "localRecords": 500,
+      "exactListings": 0,
+      "cheapestAlternativeUnit": 92,
+      "originalReply": "No local listing for “chicken biryani” in Pune. These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”.",
+      "adjustment": "None",
+      "fallback": {
+        "name": "Chettinad Chicken (Special)",
+        "quantity": 2,
+        "total": 544
+      },
+      "control": {
+        "city": "Chennai",
+        "cap": 5000,
+        "matches": 26,
+        "dish": "Hyderabadi Chicken Biryani",
+        "quantity": 2,
+        "total": 818,
+        "approvals": 1
+      }
+    },
+    {
+      "id": 34,
+      "text": "a dessert under 150",
+      "city": "Hyderabad",
+      "quantity": 1,
+      "cap": 149,
+      "localRecords": 500,
+      "exactListings": 0,
+      "cheapestAlternativeUnit": 184,
+      "originalReply": "No local listing for “dessert” in Hyderabad. The cheapest eligible option for 1 costs ₹184, ₹35 over the ₹149 limit. Would you consider different dishes with a new total limit of ₹184?",
+      "adjustment": "Budget 184",
+      "fallback": {
+        "name": "Mysore Masala Dosa",
+        "quantity": 1,
+        "total": 184
+      },
+      "control": {
+        "city": "Delhi",
+        "cap": 149,
+        "matches": 22,
+        "dish": "Fruit Custard (Large)",
+        "quantity": 1,
+        "total": 126,
+        "approvals": 1
+      }
+    }
+  ]
+}

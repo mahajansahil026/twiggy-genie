@@ -1,0 +1,75 @@
+{
+  "revision": "e9a939f6c9e6",
+  "passed": 17,
+  "attempted": 17,
+  "results": [
+    {
+      "name": "late allergy revokes approval across MCP and chat",
+      "passed": true
+    },
+    {
+      "name": "wait, I am allergic to dairy",
+      "passed": true
+    },
+    {
+      "name": "I have a milk intolerance",
+      "passed": true
+    },
+    {
+      "name": "yes but make it two without dairy",
+      "passed": true
+    },
+    {
+      "name": "I am allergic to paneer",
+      "passed": true
+    },
+    {
+      "name": "yes but make it two without sesame",
+      "passed": true
+    },
+    {
+      "name": "removing the last dish keeps exclusions until clear",
+      "passed": true
+    },
+    {
+      "name": "reduce quantity after a lower budget",
+      "passed": true
+    },
+    {
+      "name": "new ETA invalidates preview",
+      "passed": true
+    },
+    {
+      "name": "Jain update rejects a non-Jain veg dish",
+      "passed": true
+    },
+    {
+      "name": "a compatible allergy still invalidates the old confirmation",
+      "passed": true
+    },
+    {
+      "name": "host budget blocks guest changes without losing shares",
+      "passed": true
+    },
+    {
+      "name": "choice keeps restaurant, one idli and original price",
+      "passed": true
+    },
+    {
+      "name": "new dish inherits budget and avoidance even for alternatives",
+      "passed": true
+    },
+    {
+      "name": "sort then narrow a two-dish search",
+      "passed": true
+    },
+    {
+      "name": "named edit changes one line, unknown item changes none",
+      "passed": true
+    },
+    {
+      "name": "broad diet and allergen request is a search",
+      "passed": true
+    }
+  ]
+}

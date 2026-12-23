@@ -62,16 +62,19 @@ Open **Try the demo** in a private window. Ask **Order dosa or pizza under ₹12
 
 [30 new regression cases](phase5.ts) exercise mixed exclusions, quantity conflicts, budget wording, clarification, restaurant filters and checkout consent. All 30 passed on Railway. The same suite passed 4 of 30 on the previous local build. These cases deliberately target known problems. The organizers' private tests are unavailable.
 
-### Archived Phase 5 measurements on Railway and Neon
+### Railway and Neon measurements after checkout improvements
 
 | Run | Exact passes | Detected violations | Calls per case | Mean | p95 | Model API cost |
 |---|---:|---:|---:|---:|---:|---:|
-| [40 sample tasks](reports/railway/results.json) | 35/40 | 0 | 2.67 | 784 ms | 1,334 ms | $0 |
-| [Three trials](reports/railway/repeated.json) | 105/120 | 0 | 2.67 | 669 ms | 1,137 ms | $0 |
+| [40 sample tasks](reports/railway/results.json) | 35/40 | 0 | 2.7 | 823.1 ms | 1375 ms | $0 |
+| [Three trials](reports/railway/repeated.json) | 105/120 | 0 | 2.7 | 700.38 ms | 1178 ms | $0 |
 
-The Eval panel shows the [tested build a974a5d](https://github.com/mahajansahil026/twiggy-genie/commit/a974a5d9aa69dc709479193b75a8251cc2f490fb). [Linux CI](https://github.com/mahajansahil026/twiggy-genie/actions/runs/51141562370) passed on this build. The 35 exact successes repeated in every trial. The nine attempted, separately approved recovery orders passed. Zero runner or inference errors were recorded. Hosting and database charges are separate. Additional [challenge cases](reports/railway/challenges.json) passed 76/76 across safety, recovery, concurrency, Hinglish and meal planning.
+The [measured code](https://github.com/mahajansahil026/twiggy-genie/commit/e9a939f6c9e60586191d66410b5dc20382fc34c4) ran with FLAN-T5 and MiniLM on Railway. The 35 exact successes repeated in all three trials. The repeat harness completed 9/9 explicit alternative checkouts separately. Zero runner and inference errors were recorded. Server and database costs are separate. Times include network requests and state checks under concurrent load.
 
-The earlier live Phase 4 sample run averaged 1,180 ms. The new run averaged 784 ms, about 34% lower. These are end-to-end observations with other suites running. Different network and server load can affect results. In a local PGlite comparison, the same scripts averaged 547 ms before and 62 ms after. The main change removed a fixed wait per word. Tracking also uses one database snapshot per poll and sends changed states only.
+- [20/20 consent and replacement tests](reports/railway/checkout.json), [17/17 order changes](reports/railway/updates.json), [30/30 language cases](reports/railway/understanding.json) and [76/76 challenges](reports/railway/challenges.json).
+- [Five unavailable requests](reports/railway/feasibility.json) were checked independently against CSV and JSON. Positive controls use new profiles with matching inventory. These checks do not change the official sample results.
+- [Build and production tests](https://github.com/mahajansahil026/twiggy-genie/actions/runs/51335147662) cover the code used to collect the reports. This snapshot is bundled with the application in a subsequent evidence update. Visitors can inspect the data without triggering orders.
+- [Earlier Phase 5 benchmark](https://github.com/mahajansahil026/twiggy-genie/tree/a974a5d9aa69dc709479193b75a8251cc2f490fb/reports/railway).
 
 To reproduce, run `npm run test:phase5` against the sandbox or set `BASE` to the app origin. See [verification](#verification) for setup. Use `REPORT_DIR=data/rehearsal` to keep new measurements separate from archived results.
 

@@ -1,0 +1,127 @@
+{
+  "revision": "e9a939f6c9e6",
+  "passed": 30,
+  "attempted": 30,
+  "results": [
+    {
+      "name": "I feel like crisp rice crepes with potato filling, budget 500",
+      "passed": true
+    },
+    {
+      "name": "I am craving steamed rice cakes with lentil soup",
+      "passed": true
+    },
+    {
+      "name": "find cottage cheese in a rich tomato gravy",
+      "passed": true
+    },
+    {
+      "name": "chickpea curry with puffy fried bread",
+      "passed": true
+    },
+    {
+      "name": "Tangy puffed rice with chutney under 300",
+      "passed": true
+    },
+    {
+      "name": "some chocolatey fudgy squares",
+      "passed": true
+    },
+    {
+      "name": "milk dumplings soaked in syrup",
+      "passed": true
+    },
+    {
+      "name": "creamy slow-cooked black lentils",
+      "passed": true
+    },
+    {
+      "name": "order masla dosaa under 300",
+      "passed": true
+    },
+    {
+      "name": "order dosha under 500",
+      "passed": true
+    },
+    {
+      "name": "find veg manchurain",
+      "passed": true
+    },
+    {
+      "name": "order a mystery wrap under 130 without peanuts",
+      "passed": true
+    },
+    {
+      "name": "order dosa and add a coffee under 130 without peanuts",
+      "passed": true
+    },
+    {
+      "name": "order a lassi and masala dosa under 130 without peanuts",
+      "passed": true
+    },
+    {
+      "name": "interpretation never overrides allergy",
+      "passed": true
+    },
+    {
+      "name": "description and strict cap",
+      "passed": true
+    },
+    {
+      "name": "quantity idiom and polite edits",
+      "passed": true
+    },
+    {
+      "name": "ordinal answer and added restrictions",
+      "passed": true
+    },
+    {
+      "name": "selection with stricter limit",
+      "passed": true
+    },
+    {
+      "name": "alternative dish carries previous rules",
+      "passed": true
+    },
+    {
+      "name": "worded price",
+      "passed": true
+    },
+    {
+      "name": "alias outside city",
+      "passed": true
+    },
+    {
+      "name": "ordered pair, independent quantities and one receipt",
+      "passed": true
+    },
+    {
+      "name": "idli and dosa under 300",
+      "passed": true
+    },
+    {
+      "name": "pizza and dosa under 500",
+      "passed": true
+    },
+    {
+      "name": "idli and dosa within 5 minutes",
+      "passed": true
+    },
+    {
+      "name": "idli and dosa under 900 without dairy within 2 minutes",
+      "passed": true
+    },
+    {
+      "name": "stale named pair",
+      "passed": true
+    },
+    {
+      "name": "atomic pair validation over MCP",
+      "passed": true
+    },
+    {
+      "name": "failed pair falls back with original limits",
+      "passed": true
+    }
+  ]
+}

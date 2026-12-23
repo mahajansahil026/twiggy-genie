@@ -1,0 +1,87 @@
+{
+  "revision": "e9a939f6c9e6",
+  "passed": 20,
+  "attempted": 20,
+  "results": [
+    {
+      "name": "question needs review • Yes?",
+      "passed": true
+    },
+    {
+      "name": "question needs review • confirm?",
+      "passed": true
+    },
+    {
+      "name": "question needs review • yes...",
+      "passed": true
+    },
+    {
+      "name": "question needs review • हाँ?",
+      "passed": true
+    },
+    {
+      "name": "question needs review • place order?",
+      "passed": true
+    },
+    {
+      "name": "explicit refusal cancels the second MCP approval",
+      "passed": true
+    },
+    {
+      "name": "an ambiguous second yes cannot authorize a high-value order",
+      "passed": true
+    },
+    {
+      "name": "food restriction before shopping survives unrelated turns and MCP",
+      "passed": true
+    },
+    {
+      "name": "unknown restriction stays blocked even when the basket starts empty",
+      "passed": true
+    },
+    {
+      "name": "I forgot to mention I'm allergic to dairy",
+      "passed": true
+    },
+    {
+      "name": "I'm dairy intolerant",
+      "passed": true
+    },
+    {
+      "name": "I have a severe allergy to dairy",
+      "passed": true
+    },
+    {
+      "name": "conditional yes tightens price before consent",
+      "passed": true
+    },
+    {
+      "name": "unverified ingredient cannot be bypassed via replacement",
+      "passed": true
+    },
+    {
+      "name": "held replacement is quoted, selected and then confirmed",
+      "passed": true
+    },
+    {
+      "name": "replacements keep quantity and require a current version",
+      "passed": true
+    },
+    {
+      "name": "switching restaurant is stated, never automatic",
+      "passed": true
+    },
+    {
+      "name": "multi-line swap only changes the named dish at the same venue",
+      "passed": true
+    },
+    {
+      "name": "single-line pronouns stay unambiguous",
+      "passed": true
+    },
+    {
+      "name": "shared baskets cannot be moved to another venue",
+      "passed": true
+    }
+  ]
+}
