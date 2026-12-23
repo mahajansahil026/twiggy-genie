@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "Food ordering over authenticated MCP",
   "scripts": {
-    "test": "tsx test.ts && tsx refinement.ts && tsx phase4.ts && tsx phase5.ts && tsx phase6.ts",
+    "test": "tsx test.ts && tsx refinement.ts && tsx phase4.ts && tsx phase5.ts && tsx phase6.ts && tsx audit.ts",
+    "test:audit": "tsx audit.ts",
     "test:phase6": "tsx phase6.ts",
     "check:live": "node check-live.mjs",
     "test:phase5": "tsx phase5.ts",

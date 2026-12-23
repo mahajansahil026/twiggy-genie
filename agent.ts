@@ -94,6 +94,15 @@ function catalogueQuery(t: string) {
   )?.[0];
 }
 async function interpret(t: string, emit: any) {
+  if (
+    /\d+(?:\.\d+)?\s*(?:rs|rupees|inr)?\s*(?:each|per (?:item|dish|portion|person|plate))\b/.test(
+      t,
+    )
+  )
+    return {
+      blocked:
+        "I check the whole cart. What total budget should I use for all portions?",
+    };
   const restrictions = exclusions(t);
   if (restrictions.unknown)
     return {
@@ -176,6 +185,20 @@ async function interpret(t: string, emit: any) {
     !/\d|diet|vegetarian|veg|allerg|spicy/.test(t)
   )
     a = { ...a, query: t.slice(5), clarification: undefined };
+  const requestedCity =
+    t.match(
+      /\b(?:in|to|at|from)\s+(bengaluru|bangalore|mumbai|bombay|delhi|hyderabad|pune|chennai)\b/,
+    )?.[1] ??
+    t.match(
+      /\b(?:in|deliver(?:ed)? to)\s+([a-z]+)(?=$|,| (?:under|below|within|without|before|please|for)\b)/,
+    )?.[1];
+  if (requestedCity)
+    a.city =
+      requestedCity === "bangalore"
+        ? "bengaluru"
+        : requestedCity === "bombay"
+          ? "mumbai"
+          : requestedCity;
   const sort = orderBy(t);
   if (sort) a.sort = sort;
   const rating = t.match(
@@ -197,7 +220,10 @@ async function interpret(t: string, emit: any) {
   if (restrictions.tags.length)
     a.allergens = [...new Set([...(a.allergens ?? []), ...restrictions.tags])];
   a.quantity = parsePeople(t) ?? a.quantity;
-  if (/not spicy|mild|non.spicy/.test(t)) a.max_spice = 2;
+  if (/not spicy|mild|non.spicy|less spicy|kam teekha/.test(t)) {
+    delete a.min_spice;
+    a.max_spice = 2;
+  }
   if (/zero spice|no spice|bilkul teekha nahi/.test(t)) {
     delete a.min_spice;
     a.max_spice = 0;
@@ -207,14 +233,18 @@ async function interpret(t: string, emit: any) {
   const options = [
     ...new Set(
       t
-        .split(/\s+(?:or|ya)\s+/)
+        .split(meal ? /\s+(?:or|ya)\s+/ : /\s+(?:or|ya|and|aur|&)\s+/)
         .map(catalogueQuery)
         .filter((q): q is string => !!q),
     ),
   ];
   if (options.length > 1) {
     a.choices = options;
-    a.clarification = "Which would you prefer, " + options.join(" or ") + "?";
+    a.clarification = /\s(?:and|aur|&)\s/.test(t)
+      ? "I can add one dish at a time. Which should I start with, " +
+        options.join(" or ") +
+        "?"
+      : "Which would you prefer, " + options.join(" or ") + "?";
   }
   if (/\bvegan\b/.test(t))
     return {
@@ -302,7 +332,7 @@ export async function chat(
     const named = previous?.choices && catalogueQuery(t);
     // "Masala dosa" refines the "dosa" branch. Keep the specific query.
     const ordinal = t.match(
-      /^(?:option )?(first|second|third|[1-3])(?: one)?$/,
+      /^(?:(?:option|the) )?(first|second|third|[1-3])(?: one)?$/,
     );
     const position =
       ordinal &&
@@ -341,6 +371,8 @@ export async function chat(
       /^(?:cheapest|fastest|quickest|soonest|top rated|highest rated)(?: one| please)?$/.test(
         t,
       );
+    if (previous?.failed && previous.ids?.length && sortOnly)
+      retry = { ...previous.args, sort: orderBy(t), offset: 0 };
     // A filter or sort is not an answer to a pending dish choice.
     if (!selected && previous?.choices && (narrowing || sortOnly)) {
       const delta = await interpret(t, emit);
@@ -488,6 +520,7 @@ export async function chat(
       if (!proposal || !proposal.ids.includes(key))
         return "Ask for a new milder option before choosing a swap.";
       await call("add_to_cart", {
+        ...proposal.limits,
         operation: "swap",
         expected_version: proposal.version,
         replace_dish_id: proposal.original,
@@ -591,33 +624,72 @@ export async function chat(
     const m = t
       .replace(/^yes,? (but )?/, "")
       .replace(/^do kar do$/, "make it two")
-      .match(/^make it (two|one|three|\d+)$|^quantity (d\d{4}) (\d+)$/);
+      .match(
+        /^make it (two|one|three|\d+)(?:,? ((?:under|below|within|without|avoid|no|up to|at most) .+))?$|^quantity (d\d{4}) (\d+)$/,
+      );
+    let editRules = {};
+    if (m?.[2]) {
+      const delta = await interpret(m[2], emit);
+      if (delta.blocked) return delta.blocked;
+      const { max_price, max_eta_minutes, allergens, diet, city } =
+        delta.filters;
+      if (
+        city ||
+        max_price < 1 ||
+        max_eta_minutes < 1 ||
+        (max_price == null &&
+          max_eta_minutes == null &&
+          !allergens?.length &&
+          !diet)
+      )
+        return "Please specify a total budget, time or supported exclusion for this quantity.";
+      editRules = Object.fromEntries(
+        Object.entries({ max_price, max_eta_minutes, allergens, diet }).filter(
+          ([, value]) => value != null,
+        ),
+      );
+    }
     if (!retry && previous?.ids?.length && m?.[1] && m[1] !== "0") {
       const portions = parsePeople("for " + m[1]);
-      if (portions) retry = { ...previous.args, quantity: portions, offset: 0 };
+      if (portions)
+        retry = {
+          ...refine(previous.args, editRules),
+          quantity: portions,
+          offset: 0,
+        };
     }
-    if (!retry && (m || /less spicy|kam teekha/.test(t))) {
+    const milderEdit =
+      /less spicy|kam teekha/.test(t) &&
+      !/^(?:please )?(?:order|get me|find|show me|i want|mangwa|add) /.test(t);
+    if (!retry && (m || milderEdit)) {
       const cart = await call("view_cart");
+      const target = t.match(
+        /^(?:swap|replace) (?:the )?(.+?) (?:for|with) /,
+      )?.[1];
+      const specific = target && !/^(?:it|this|that|my dish)$/.test(target);
       const named = cart.lines.filter((x: any) =>
-        x.name
-          .toLowerCase()
-          .split(" ")
-          .some((w) => w.length >= 4 && t.includes(w)),
+        specific
+          ? x.name.toLowerCase().includes(target)
+          : x.name
+              .toLowerCase()
+              .split(" ")
+              .some((w) => w.length >= 4 && t.includes(w)),
       );
-      const line = m?.[2]
-        ? cart.lines.find((x: any) => x.id === m[2].toUpperCase())
+      const line = m?.[3]
+        ? cart.lines.find((x: any) => x.id === m[3].toUpperCase())
         : named.length === 1
           ? named[0]
-          : cart.lines.length === 1
+          : !specific && cart.lines.length === 1
             ? cart.lines[0]
             : null;
       if (!line) return "Which item should I change?";
       if (m) {
         const quantity =
-          ({ one: 1, two: 2, three: 3 } as any)[m[1]] ?? Number(m[3] ?? m[1]);
+          ({ one: 1, two: 2, three: 3 } as any)[m[1]] ?? Number(m[4] ?? m[1]);
         if (!Number.isInteger(quantity) || quantity > 100)
           return "Choose a quantity from 1 to 100, or zero to remove it.";
         await call("add_to_cart", {
+          ...editRules,
           dish_id: line.id,
           expected_version: cart.version,
           operation: quantity ? "set" : "remove",
@@ -628,10 +700,33 @@ export async function chat(
         if (line.spice_level === 0)
           return "This is already at the lowest spice level.";
 
+        // Preserve the new limits through quoting, selection and later edits.
+        const delta = await interpret(t, emit);
+        if (delta.blocked) return delta.blocked;
+        const {
+          diet,
+          allergens,
+          max_price,
+          max_eta_minutes,
+          min_rating,
+          city,
+          max_spice,
+        } = delta.filters;
+        if (max_price < 1 || max_eta_minutes < 1)
+          return "What positive budget and delivery time should I use?";
+        const limits = {
+          diet,
+          allergens,
+          max_price,
+          max_eta_minutes,
+          max_spice: max_spice === 0 ? 0 : line.spice_level - 1,
+        };
         const choices = await call("get_menu", {
+          ...limits,
+          min_rating,
+          city,
           restaurant_id: line.restaurant_id,
           replace_dish_id: line.id,
-          max_spice: line.spice_level - 1,
           limit: 3,
         });
         if (choices.version !== cart.version)
@@ -639,6 +734,7 @@ export async function chat(
         if (!choices.count)
           return "No eligible milder choice here. Your cart is unchanged.";
         swaps.set(session, {
+          limits,
           version: cart.version,
           original: line.id,
           quantity: line.quantity,
@@ -960,6 +1056,8 @@ export async function chat(
     return (
       (
         {
+          CITY_MISMATCH:
+            "Your profile uses a different delivery city. Please update it in Profile before searching there.",
           MEAL_REQUIRES_EMPTY_CART:
             "Your cart already has items. Review or clear it before planning a meal.",
           NO_PENDING_MEAL: "No dessert is waiting for review.",

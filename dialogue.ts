@@ -186,6 +186,11 @@ export function normalizeTurn(message: string) {
       "$1 $2",
     )
     .replace(/\b(\d+)\s*rupees\s+(se kam|tak|ke andar)\b/g, "$1 $2")
+    .replace(
+      /\b(\d+)\s*(?:hours?|hrs?|h)\s+(?:and\s+)?(\d+)\s*(?:minutes?|mins?|m)\b/g,
+      (_, hours, minutes) => 60 * Number(hours) + Number(minutes) + " minutes",
+    )
+    .replace(/\bno later than\b/g, "within")
     .replace(/\bkam spicy\b/g, "mild")
     .replace(/\bspicy nahi\b/g, "not spicy")
     .replace(/\b(?:mujhe|please)\s+(?=(?:one|two|three|four|five|\d+) )/g, "")

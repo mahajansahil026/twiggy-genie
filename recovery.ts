@@ -80,8 +80,14 @@ const units: Record<string, number> = {
   chaar: 4,
 };
 export function parsePeople(t: string) {
+  if (
+    /^(?:(?:please )?(?:order|get me|add|i want|i would like|can i get|find|show me|bring me) )?-?(?:\d*\.\d+|\d+\/\d+)\s+(?!min|hrs?|hours?|rupees|rs\b|inr\b)[a-z]|\b\d+[./]\d+\s+(?:log|people|plates?|persons?|portions?)\b/.test(
+      t,
+    )
+  )
+    return 0;
   const people = t.match(
-    /\b(?:for|serves?)\s+(zero|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b(?!\s*(?:min|rupees|rs\b|inr\b|hours?))|\b(ek|do|teen|chaar|zero|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:log|people|plates?|persons?|portions?)\b/,
+    /\b(?:for|serves?)\s+(zero|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b(?![./]\d|\s*(?:min|rupees|rs\b|inr\b|hours?|hrs?|[mh]\b|budget))|\b(ek|do|teen|chaar|zero|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:log|people|plates?|persons?|portions?)\b/,
   );
   const order = t.match(
     /^(?:(?:please\s+)?(?:order|get me|add|i want|i would like|can i get|find|show me|bring me)\s+)?(zero|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|chaar|-?\d+)\s+(?!min|hrs?|hours?|ke andar|se kam|tak|rupees|rs\b|inr\b|you\b|i\b|not\b|we\b)[a-z]/,
@@ -94,12 +100,12 @@ export function parsePeople(t: string) {
   return size != null && size !== portions ? 0 : portions;
 }
 export function parsePrice(t: string) {
-  const clean = t.replace(/(\d),(?=\d{3}\b)/g, "$1");
+  const clean = t.replace(/(\d),(?=(?:\d{2},)*\d{3}\b)/g, "$1");
   const limits: number[] = [];
   // Catalog prices are whole rupees. Round each inclusive or exclusive limit
   // before taking the minimum, keeping delivery times out of the price parser.
   for (const m of clean.matchAll(
-    /(?:\b(?:under|below|less than|budget(?: of| is)?|within|at most|up to|(?:no|not|(?:do not|don't|must not) spend) more than|not over|(?:do not|don't|must not) exceed|cap(?: it)? at|max(?:imum)?(?: total| price)?|tak)\s*[:=]?\s*(?:₹|rs\.?|inr)?|₹|\brs\.?|\binr)\s*(-?\d+(?:\.\d+)?)\b(?!\s*(?:min|hours?|hrs?|[mh]\b)|\.\d)|\b(\d+(?:\.\d+)?)\s*(?:ke andar|se kam|tak|rupees|rs|inr)\b/gi,
+    /(?:\b(?:under|below|less than|budget(?: of| is)?|within|at most|up to|(?:no|not|(?:do not|don't|must not) spend) more than|not over|(?:do not|don't|must not) exceed|cap(?: it)? at|max(?:imum)?(?: total| price)?|tak)\s*[:=]?\s*(?:₹|rs\.?|inr)?|₹|\brs\.?|\binr)\s*(-?\d+(?:\.\d+)?)\b(?!\s*(?:min|hours?|hrs?|[mh]\b)|\.\d)|\b(\d+(?:\.\d+)?)\s*(?:ke andar|se kam|tak|rupees|rs|inr|budget|max(?:imum)?)\b/gi,
   )) {
     const amount = Number(m[1] || m[2]);
     const strict =

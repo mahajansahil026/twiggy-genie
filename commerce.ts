@@ -23,6 +23,7 @@ const rules = z.object({
   max_spice: z.number().int().min(0).max(5).optional(),
 });
 const filters = rules.extend({
+  city: id.optional(),
   meal: mealType.optional(),
   restaurant_id: id.optional(),
   for_cart: z.boolean().optional(),
@@ -148,6 +149,11 @@ function detail(d: any, p: any) {
   };
 }
 export async function search(p: any, a: any, state?: any, usualDish?: string) {
+  if (a.city)
+    demand(
+      a.city.trim().toLowerCase() === p.city.toLowerCase(),
+      "CITY_MISMATCH",
+    );
   const results: any[] = [];
   const lines = state ? cart(state).lines : [];
   const current = a.for_cart && lines.length ? lines : [];
@@ -486,6 +492,7 @@ export async function run(owner: string, name: string, args: any) {
       if (d.id === original.id) continue;
       try {
         const proposal = edit(structuredClone(s), {
+          ...a,
           operation: "swap",
           replace_dish_id: original.id,
           dish_id: d.id,

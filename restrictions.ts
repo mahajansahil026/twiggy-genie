@@ -20,7 +20,7 @@ export function exclusions(text: string) {
   let rest = text
     .replaceAll("#", " ")
     .replace(
-      /\b(?:(?:cannot|can’t|can't|can not|don't|do not) (?:eat|have|consume|include)|intolerant to|leave out|free of|free from)\b/g,
+      /\b(?:(?:cannot|can’t|can't|can not|don't|do not) (?:eat|have|consume|include|use|add|put(?: in)?)|intolerant to|leave out|free of|free from)\b/g,
       "avoid",
     )
     .replace(/\bse allergy(?: hai)?\b/g, "allergy")
@@ -51,14 +51,16 @@ export function exclusions(text: string) {
       )
       .replace(/#\s+(?:allerg(?:y|ies)|nahi|mat)\b/g, "#")
       .replace(
-        /#\s*(?:(?:,|\/|&|\band\b|\bor\b|\baur\b)\s*)+(?=i\b|i'm\b|under\b|within\b|below\b|at most\b|up to\b|veg\b|vegetarian\b|jain\b|spicy\b|mild\b|please\b|₹|\d)/g,
+        /#\s*(?:(?:,|\/|&|\band\b|\bor\b|\baur\b|\bplus\b|\bas well as\b)\s*)+(?=i\b|i'm\b|under\b|within\b|below\b|at most\b|up to\b|veg\b|vegetarian\b|jain\b|spicy\b|mild\b|please\b|₹|\d)/g,
         "# ",
       );
     if (
       /\b(?:no|without|free|allerg\w*|nahi|avoid|exclude|except|bina|mat)\b/.test(
         rest,
       ) ||
-      /#\s*(?:(?:,|\/|&|\band\b|\bor\b|\baur\b)\s*)+[a-z]/.test(rest) ||
+      /#\s*(?:(?:,|\/|&|\band\b|\bor\b|\baur\b|\bplus\b|\bas well as\b)\s*)+[a-z]/.test(
+        rest,
+      ) ||
       /\b(?:sesame|mustard|fish|celery|lupin|onions?|garlic|sunflower|kiwi|strawberr(?:y|ies)|coconut|wheat)\b/.test(
         text,
       )

@@ -45,3 +45,7 @@ Verification uses the official MCP Inspector, the TypeScript MCP SDK, Playwright
 ## Phase 6
 
 Codex tested variations on clarifying questions, multilingual exclusions, short time units and effective order budgets. It added a typed opt-in lookup for personal favourites, a public availability check and a timed interview walkthrough. The first pass mishandled “first one” during clarification, where an ordinal chooses a search branch before the user can select a dish. The fix and the full 24-case suite passed locally, alongside browser cart checks and lifecycle tests. Results from the 40 supplied samples stay separate. No hidden tests or physical voice input were used.
+
+## Cross-phase audit
+
+Codex compared responses with the original fixture and reproduced missed restrictions on replacement proposals, budget follow-ups, city conflicts and quantity parsing. It helped implement and test the fixes. The 29 deliberately targeted assertions passed 2/29 on the previous local build and 29/29 after the fixes. Failures include several checks for the same root cause. This is regression evidence, separate from the supplied evaluation or private judging tasks. A concurrent run reached the sign-up throttle, so the affected suites were rerun in isolation with that limit unchanged.

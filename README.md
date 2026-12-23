@@ -108,6 +108,14 @@ Single-dish search returns breakdown with sequential filter counts. For a curren
 
 ## Verification
 
+Run `npm run test:audit` against the sandbox to isolate the [catalogue and checkout suite](audit.ts). It is also included in `npm test`. Run large account-creating suites in sequence. They share the sign-up rate limit and may pause before retrying.
+
+- The SDK calls `get_menu` for all 120 restaurants in six cities. It compares every field in the supplied dish records, calculates travel independently and checks that the 225 entries at nine closed venues stay hidden.
+- The 29 targeted checks cover swaps, mixed baskets, changed quantities, unsupported exclusions, price and time expressions, city conflicts and clarifying choices. The checks include follow-ups after failed proposals. They are separate from the 40 supplied intents.
+- Try **order spicy dosa under ₹600** in a Bengaluru vegetarian profile, then **swap for something less spicy under ₹100**. The cart should remain unchanged. **Less spicy under ₹300 without peanuts within 23 minutes** offers permitted replacements. After **swap 1**, **make it two** must respect the new ₹299 cap.
+
+The chat parser handles a bounded set of expressions. It asks for a whole-cart limit when a per-item cap is ambiguous. The optional `city` filter checks the authenticated delivery city. Change a supported delivery city in Profile. The simulator relies on the dataset's labels and cannot verify real kitchen ingredients or cross-contact.
+
 Keep the normal app running for browser tests. In a second terminal run npm run sandbox for an isolated, in-memory instance on 4318. Wait for the listening message. Run these in another terminal.
 
 ~~~sh
