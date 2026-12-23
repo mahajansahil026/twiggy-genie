@@ -23,6 +23,8 @@ export function exclusions(text: string) {
       /\b(?:(?:cannot|can’t|can't|can not|don't|do not) (?:eat|have|consume|include|use|add|put(?: in)?)|intolerant to|leave out|free of|free from)\b/g,
       "avoid",
     )
+    .replace(/\bintolerance (?:to|of)\b/g, "avoid")
+    .replace(/\bintolerance\b/g, "allergy")
     .replace(/\bse allergy(?: hai)?\b/g, "allergy")
     .replace(/\bno more than\b/g, "at most")
     .replace(

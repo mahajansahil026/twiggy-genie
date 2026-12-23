@@ -79,9 +79,19 @@ try {
   const total = await f.locator("strong").innerText();
   assert.match(total, /₹272/);
   await f.getByText(/₹27 left of ₹299 · veg · no peanut/).waitFor();
+  const update = await mcp.callTool({
+    name: "add_to_cart",
+    arguments: { operation: "restrict", max_price: 200 },
+  });
+  assert(!update.isError);
+  await f.getByText("Refresh cart").click();
+  await f
+    .getByRole("alert")
+    .filter({ hasText: /Checkout paused.*₹72/ })
+    .waitFor();
   assert.deepEqual(errors, []);
   console.log(
-    "PASS official MCP Apps bridge, rendered empty state and live authenticated refresh",
+    "PASS official MCP Apps bridge, rendered empty state and live authenticated refresh and cart hold",
     total,
   );
 } finally {

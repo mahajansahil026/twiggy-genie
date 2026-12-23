@@ -1201,6 +1201,29 @@ dialog:not([open]) {
 .brand {
   letter-spacing: -0.95px;
 }
+.checkout-hold {
+  background: #fff3dd;
+  color: #70300f;
+  border: 1px solid #f2d1a0;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-top: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.checkout-hold p {
+  color: inherit;
+  font-size: 14px;
+  margin: 5px 0 0;
+}
+aside .line .resolve-line {
+  display: block;
+  color: #8c320e;
+  border: 1px solid #eac6ac;
+  padding: 6px 10px;
+  margin: 6px 0;
+  font-weight: 600;
+}
 .ideas .caption {
   line-height: 1.4;
 }

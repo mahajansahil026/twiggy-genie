@@ -1,5 +1,13 @@
 # Twiggy Genie architecture
 
+## Order changes and approval invalidation
+
+The agent separates broad searches from explicit changes to an active basket. For example, “Jain food, gluten free” searches the menu. “I am Jain” with a cart triggers the existing `add_to_cart` tool with operation `restrict`. The agent passes the version it read. A stale version fails before any edit.
+
+Under the user row lock, the commerce layer tightens the constraints, advances the version and deletes the stored preview. It rechecks all lines, any linked dessert, the combined budget and ETA. A conflict produces a readable `hold` with a reason and affected dish IDs. The server permits removals, reductions or clear during the hold. It rejects both preview and placement. A later removal of the last line retains the updated limits for the replacement. Explicit clear or completed checkout resets them. A split dessert still carries its own limits into its separate review.
+
+Known food exclusions on quantity changes are recorded before attempting the quantity edit. Otherwise a rejected edit could roll back the restriction. Unverified exclusions require clearing the order. No profile fields are changed by these actions. These safeguards apply to recognized chat changes and to restrictions actually sent by external clients.
+
 ## Grounded interpretation and two-item plans
 
 [Understanding](understanding.ts) embeds short food descriptions with the existing quantized MiniLM encoder. Each description maps to a catalogue name. The best cosine similarity must reach 0.54 and beat the next dish by 0.06. These heuristic thresholds are not probabilities. Edit distance handles small spelling errors in a limited vocabulary. Suggested names require clarification before search. A description supplies no ingredient or allergy evidence.

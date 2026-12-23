@@ -16,6 +16,12 @@ function show(result) {
     ? "₹" + cart.total + " · " + cart.eta + " min"
     : "Your cart is empty";
   panel.append(total);
+  if (cart.hold) {
+    const warning = document.createElement("p");
+    warning.setAttribute("role", "alert");
+    warning.textContent = "Checkout paused. " + cart.hold.message;
+    panel.append(warning);
+  }
   if (cart.lines.length && cart.limits) {
     const info = document.createElement("p");
     const { cap, remaining, diet, excludes, minutes } = cart.limits;

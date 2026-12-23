@@ -443,14 +443,24 @@ function App() {
     await refresh();
     open("");
   }
-  const send = (text: string) =>
+  const send = (text: string, label?: string) =>
     act(async () => {
       if (!text.trim() || busy) return;
       setInput("");
       setDictated(false);
       setBusy(true);
       setMobile(false);
-      const msg: any = { user: text, tools: [], answer: "" };
+      const change = text.match(/^quantity (D\d{4}) (\d+)$/);
+      const target =
+        change && me.cart.lines.find((d: any) => d.id === change[1]);
+      const user =
+        label ??
+        (target
+          ? change![2] === "0"
+            ? "Remove " + target.name
+            : "Set " + target.name + " to " + change![2]
+          : text);
+      const msg: any = { user, tools: [], answer: "" };
       const update = () =>
         setMessages((old) => [...old.slice(0, -1), { ...msg }]);
       setMessages((old) => [...old, msg]);
@@ -707,7 +717,7 @@ function App() {
                 onClick={() => setMobile(!mobile)}
               >
                 <ShoppingBag />
-                {c.lines.length}
+                {c.lines.reduce((n: number, d: any) => n + d.quantity, 0)}
               </button>
             </nav>
           </>
@@ -889,7 +899,7 @@ function App() {
                             }
                             onClick={() =>
                               m.swap
-                                ? send("swap " + d.id)
+                                ? send("swap " + d.id, "Swap for " + d.name)
                                 : invite
                                   ? act(async () => {
                                       setJoining(true);
@@ -910,7 +920,14 @@ function App() {
                                         setJoining(false);
                                       }
                                     })
-                                  : send("add " + d.id)
+                                  : send(
+                                      "add " + d.id,
+                                      "Add " +
+                                        (d.quantity > 1
+                                          ? d.quantity + " × "
+                                          : "") +
+                                        d.name,
+                                    )
                             }
                           >
                             {m.swap ? "Swap" : <Plus />}
@@ -933,7 +950,9 @@ function App() {
                     {m.preview &&
                       i === messages.length - 1 &&
                       !busy &&
-                      (m.freshness && m.freshness === me.freshness ? (
+                      (!c.hold &&
+                      m.freshness &&
+                      m.freshness === me.freshness ? (
                         <div className="actions">
                           <button
                             className="primary"
@@ -1048,7 +1067,7 @@ function App() {
               </button>
             </div>
             <button onClick={() => open("profile")}>
-              {p.diet} · ₹{p.budget} limit{" "}
+              Profile · {p.diet} · ₹{p.budget} limit{" "}
               {p.allergens.map((x: string) => " · no " + x)}
             </button>
             {invite && (
@@ -1076,7 +1095,30 @@ function App() {
               <div className="empty">
                 <ShoppingBag />
                 <p>Your cart is empty</p>
-                <small>Choose a dish to get started.</small>
+                {c.retained_limits ? (
+                  <>
+                    {c.hold && (
+                      <p role="alert" className="checkout-hold">
+                        {c.hold.message}
+                      </p>
+                    )}
+                    <small>
+                      Limits kept for your next dish · ₹{c.limits.cap} ·{" "}
+                      {c.limits.diet}
+                      {c.limits.minutes
+                        ? " · within " + c.limits.minutes + " min"
+                        : ""}
+                      {c.limits.excludes.map(
+                        (x: string) => " · no " + x.replaceAll("_", " "),
+                      )}
+                    </small>
+                    <button disabled={busy} onClick={() => send("clear cart")}>
+                      Reset order limits
+                    </button>
+                  </>
+                ) : (
+                  <small>Choose a dish to get started.</small>
+                )}
                 <div className="promise">
                   <Check />
                   You review every order before it’s placed.
@@ -1084,9 +1126,25 @@ function App() {
               </div>
             ) : (
               <>
+                {c.hold && (
+                  <section role="alert" className="checkout-hold">
+                    <b>Checkout paused</b>
+                    <p>{c.hold.message}</p>
+                  </section>
+                )}
                 {c.lines.map((d: any) => (
                   <div className="line" key={d.id}>
                     <b>{d.name}</b>
+                    {c.hold?.dish_ids.includes(d.id) && (
+                      <button
+                        type="button"
+                        className="resolve-line"
+                        disabled={busy}
+                        onClick={() => send("quantity " + d.id + " 0")}
+                      >
+                        Remove from cart
+                      </button>
+                    )}
                     <div className="row">
                       <button
                         disabled={busy}
@@ -1103,7 +1161,7 @@ function App() {
                       </button>
                       {d.quantity}
                       <button
-                        disabled={busy}
+                        disabled={busy || !!c.hold}
                         aria-label={"Increase quantity for " + d.name}
                         onClick={() =>
                           send("quantity " + d.id + " " + (d.quantity + 1))
@@ -1151,12 +1209,14 @@ function App() {
                 </p>
                 <button
                   className="primary wide"
-                  disabled={busy}
+                  disabled={busy || !!c.hold}
                   onClick={() => send("review")}
                 >
                   Review order · ₹{c.total}
                 </button>
-                <button onClick={() => send("clear cart")}>Clear cart</button>
+                <button disabled={busy} onClick={() => send("clear cart")}>
+                  Clear cart
+                </button>
               </>
             )}
             {o && orderCard(o)}

@@ -51,19 +51,21 @@ export const specs: any = {
     filters.extend({ restaurant_id: id, replace_dish_id: id.optional() }),
   ],
   add_to_cart: [
-    "Add one item or set quantity, remove, clear or swap. Supply request restrictions on adds. For swap specify replace_dish_id. For a quoted pair use operation pair with dish_id, quantity, companion_id, companion_quantity, expected_version and restrictions. For a quoted meal send operation meal, meal type, main dish_id, companion_id, quantity, expected_version and restrictions. After a split main is placed, use continue_meal for a second preview only on request.",
+    "Add one item or set quantity, remove, clear or swap. Supply request restrictions on adds. For a new cart-wide limit or exclusion use operation restrict. This invalidates previews. Read hold before reviewing. Only reduce quantities, remove items or clear a blocked basket. For swap specify replace_dish_id. For a quoted pair use operation pair with dish_id, quantity, companion_id, companion_quantity, expected_version and restrictions. For a quoted meal send operation meal, meal type, main dish_id, companion_id, quantity, expected_version and restrictions. After a split main is placed, use continue_meal for a second preview only on request.",
     rules.extend({
       dish_id: id.optional(),
       quantity: num.max(100).optional(),
       meal: mealType.optional(),
       companion_id: id.optional(),
       companion_quantity: num.max(100).optional(),
+      unverified_exclusion: z.boolean().optional(),
       operation: z
         .enum([
           "add",
           "set",
           "swap",
           "remove",
+          "restrict",
           "clear",
           "meal",
           "pair",
@@ -165,7 +167,7 @@ export async function search(p: any, a: any, state?: any, usualDish?: string) {
   const lines = state ? cart(state).lines : [];
   const current = a.for_cart && lines.length ? lines : [];
   const spent = current.reduce((n, d) => n + d.price * d.quantity, 0);
-  const constraints = current.length ? state.rules : {};
+  const constraints = current.length || state?.restricted ? state.rules : {};
   const cap = Math.min(
     p.budget,
     a.max_price ?? Infinity,
@@ -329,12 +331,44 @@ function shareAmounts(s: any, total: number) {
   demand(remainder >= 0, "GUEST_PORTIONS");
   return [{ label: "Host", total: remainder }, ...guests];
 }
+function tighten(current: any, request: any, profile: any) {
+  return {
+    diet: ["jain", "veg", "eggetarian", "nonveg"].find(
+      (d) => d === current.diet || d === request.diet,
+    ),
+    allergens: [
+      ...new Set([...(current.allergens ?? []), ...(request.allergens ?? [])]),
+    ],
+    max_price: Math.min(
+      current.max_price ?? profile.budget,
+      request.max_price ?? profile.budget,
+    ),
+    max_eta_minutes: Math.min(
+      current.max_eta_minutes ?? 99999,
+      request.max_eta_minutes ?? 99999,
+    ),
+  };
+}
 export function cart(s: any) {
+  // Only a later restriction can leave a previously accepted line in conflict.
+  // Keep these lines readable so a user can review and remove them.
+  const conflicts = new Set<string>();
+  const inspect = (dish: any) => {
+    const reason = eligible(dish, s.profile, s.rules);
+    if (!reason) return;
+    if (
+      !s.paused ||
+      !["DIET_CONFLICT", "ALLERGEN_CONFLICT", "UNKNOWN_ALLERGEN"].includes(
+        reason,
+      )
+    )
+      throw Error(reason);
+    conflicts.add(dish.id);
+  };
   const lines = Object.keys(s.cart).map((id) => {
     const d = items[id];
     demand(d?.restaurant_id, "UNKNOWN_DISH");
-    const why = eligible(d, s.profile, s.rules);
-    if (why) throw Error(why);
+    inspect(d);
     return { ...detail(d, s.profile), quantity: s.cart[id] };
   });
   demand(
@@ -346,16 +380,49 @@ export function cart(s: any) {
   const cap = Math.min(s.profile.budget, s.rules.max_price ?? Infinity);
   // The companion is a separate checkout, but its cost is already reserved.
   const remaining = cap - (s.split?.combined ?? total);
-  demand(remaining >= 0, "BUDGET_EXCEEDED");
-  demand(eta <= (s.rules.max_eta_minutes ?? Infinity), "ETA_EXCEEDED");
+  const maxMinutes = s.rules.max_eta_minutes ?? Infinity;
+  if (s.split) inspect(items[s.split.dish_id]);
+  const overTime = Math.max(eta, s.split?.eta ?? 0) > maxMinutes;
+  if (!s.paused) {
+    demand(remaining >= 0, "BUDGET_EXCEEDED");
+    demand(!overTime, "ETA_EXCEEDED");
+  }
+  const issues: string[] = [];
+  if (s.unverified)
+    issues.push(
+      "The catalogue cannot verify this exclusion. Clear the cart and start again.",
+    );
+  if (conflicts.size) {
+    const names = [...conflicts].map((id) => items[id].name).join(", ");
+    issues.push(
+      "Your new restrictions rule out " +
+        names +
+        ". Remove the affected items or clear the cart.",
+    );
+  }
+  if (remaining < 0)
+    issues.push(
+      "The order exceeds your new limit by ₹" +
+        -remaining +
+        ". Reduce the quantity or remove an item.",
+    );
+  if (overTime)
+    issues.push(
+      "Delivery exceeds your new " +
+        maxMinutes +
+        " minute limit. Remove slower items or clear the cart.",
+    );
   return {
+    ...(issues.length
+      ? { hold: { message: issues.join(" "), dish_ids: [...conflicts] } }
+      : {}),
     lines,
     total,
     eta,
     version: s.version,
     limits: {
       cap,
-      remaining,
+      remaining: Math.max(0, remaining),
       diet: ["jain", "veg", "eggetarian", "nonveg"].find(
         (d) => d === s.rules.diet || d === s.profile.diet,
       ),
@@ -368,6 +435,7 @@ export function cart(s: any) {
         ? { minutes: s.rules.max_eta_minutes }
         : {}),
     },
+    ...(s.restricted && !lines.length ? { retained_limits: true } : {}),
     ...(s.sharing || members(s).length
       ? {
           shares: shareAmounts(s, total),
@@ -387,6 +455,40 @@ export function edit(s: any, a: any) {
   const op = a.operation || "add",
     key = a.dish_id,
     n = a.quantity ?? 1;
+  if (op === "restrict") {
+    demand(
+      a.diet ||
+        a.allergens?.length ||
+        a.max_price ||
+        a.max_eta_minutes ||
+        a.unverified_exclusion,
+      "MISSING_RESTRICTION",
+    );
+    // Even after the last conflicting dish is removed, its replacement
+    // belongs to this order until explicit clear or successful checkout.
+    delete s.next;
+    s.restricted = true;
+    s.rules = tighten(s.rules, a, s.profile);
+    s.paused = true;
+    if (a.unverified_exclusion) s.unverified = true;
+    if (s.split) {
+      s.split.rules = tighten(s.split.rules, a, s.profile);
+      s.split.rules.max_price = Math.min(
+        s.split.rules.max_price,
+        s.rules.max_price - (s.split.combined - s.split.total),
+      );
+    }
+    s.version++;
+    delete s.preview;
+    const result = cart(s);
+    if (!result.hold) delete s.paused;
+    return result;
+  }
+  if (s.paused)
+    demand(
+      op === "clear" || op === "remove" || (op === "set" && n < s.cart[key]),
+      "CHECKOUT_PAUSED",
+    );
   if (op === "dismiss_meal") {
     demand(s.next, "NO_PENDING_MEAL");
     delete s.next;
@@ -440,18 +542,13 @@ export function edit(s: any, a: any) {
     demand(second?.restaurant_id, "UNKNOWN_DISH");
     const other = detail(second, s.profile);
     demand(validPair(first, other, a.meal), "INVALID_MEAL");
-    const cap = Math.min(s.profile.budget, a.max_price ?? Infinity);
+    const extra = tighten(s.rules, a, s.profile);
+    const cap = Math.min(s.profile.budget, extra.max_price);
     const combined = (first.price + other.price) * n;
     demand(combined <= cap, "BUDGET_EXCEEDED");
-    const extra = {
-      diet: a.diet,
-      allergens: a.allergens,
-      max_eta_minutes: a.max_eta_minutes,
-      max_price: cap,
-    };
     const conflict = eligible(second, s.profile, extra);
     if (conflict) throw Error(conflict);
-    demand(other.eta <= (a.max_eta_minutes ?? Infinity), "ETA_EXCEEDED");
+    demand(other.eta <= extra.max_eta_minutes, "ETA_EXCEEDED");
     edit(s, { ...a, operation: "add" });
     if (other.restaurant_id === first.restaurant_id)
       return edit(s, { ...extra, dish_id: other.id, quantity: n });
@@ -472,6 +569,7 @@ export function edit(s: any, a: any) {
   delete s.next;
   delete s.split;
   if (op === "clear") {
+    delete s.restricted;
     s.cart = {};
     delete s.members;
     delete s.sharing;
@@ -495,38 +593,30 @@ export function edit(s: any, a: any) {
         demand(Object.hasOwn(s.cart, a.replace_dish_id), "MISSING_ORIGINAL");
         delete s.cart[a.replace_dish_id];
       }
-      const prev = s.rules;
-      const diets = ["jain", "veg", "eggetarian", "nonveg"];
-      s.rules = {
-        diet: diets.find((x) => [prev.diet, a.diet].includes(x)),
-        allergens: [
-          ...new Set([...(prev.allergens || []), ...(a.allergens || [])]),
-        ],
-        max_price: Math.min(
-          prev.max_price ?? s.profile.budget,
-          a.max_price ?? s.profile.budget,
-        ),
-        max_eta_minutes: Math.min(
-          prev.max_eta_minutes ?? 99999,
-          a.max_eta_minutes ?? 99999,
-        ),
-      };
+      s.rules = tighten(s.rules, a, s.profile);
       const conflict = eligible(items[key], s.profile, a);
       if (conflict) throw Error(conflict);
       s.cart[key] = (op === "set" ? 0 : s.cart[key] || 0) + n;
       demand(s.cart[key] <= 100, "QUANTITY_LIMIT");
     }
   }
-  if (!Object.keys(s.cart).length) s.rules = {};
+  if (!Object.keys(s.cart).length && !s.restricted) {
+    s.rules = {};
+    delete s.paused;
+    delete s.unverified;
+  }
   s.version++;
   delete s.preview;
-  return cart(s);
+  const result = cart(s);
+  if (!result.hold) delete s.paused;
+  return result;
 }
 export async function run(owner: string, name: string, args: any) {
   const a = specs[name][1].parse(args);
 
   if (name === "get_menu" && a.replace_dish_id) {
     const s = await stateFor(owner);
+    demand(!s.paused, "CHECKOUT_PAUSED");
     const original = cart(s).lines.find((x) => x.id === a.replace_dish_id);
     demand(
       original && original.restaurant_id === a.restaurant_id,
@@ -592,7 +682,11 @@ export async function run(owner: string, name: string, args: any) {
         ...comparePair(
           lists[0].dishes,
           lists[1].dishes,
-          Math.min(a.max_price ?? Infinity, s.profile.budget),
+          Math.min(
+            a.max_price ?? Infinity,
+            s.profile.budget,
+            s.rules.max_price ?? Infinity,
+          ),
         ),
         version: s.version,
       };
@@ -619,6 +713,7 @@ export async function run(owner: string, name: string, args: any) {
       if (name === "preview_order" && s.sharing) s.groupLocked = true;
       const receipt = cart(s);
       demand(receipt.total, "EMPTY_CART");
+      demand(!receipt.hold, "CHECKOUT_PAUSED");
       if (s.split) {
         const d = items[s.split.dish_id];
         const problem = eligible(d, s.profile, s.split.rules);

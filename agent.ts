@@ -1,3 +1,4 @@
+import { changeLimits, changeLine, findLine } from "./followup.js";
 import { inferDish, spelling } from "./understanding.js";
 import { exclusions } from "./restrictions.js";
 import { suggestedSort } from "./rank.js";
@@ -254,6 +255,9 @@ async function interpret(t: string, emit: any) {
     if (parts.some((p) => p.quantity < 1 || p.quantity > 100))
       return { blocked: "How many portions of each dish, from 1 to 100?" };
     a.choices = options;
+    a.portions = Object.fromEntries(
+      parts.map((part) => [part.query, part.quantity]),
+    );
     if (!meal && parts.length === 2 && !/\s(?:or|ya)\s/.test(t)) {
       a.pair = parts;
       a.clarification =
@@ -422,12 +426,55 @@ export async function chat(
       pending.delete(session);
       return "Use + on a dish to add one portion to the shared cart. Leave guest mode for your own checkout.";
     }
+    const limits = changeLimits(t);
+    const disclosure =
+      limits &&
+      (!catalogueQuery(t) || /\b(?:allerg\w*|intoleran(?:t|ce))\b/.test(t)) &&
+      !/^(?:no|no thanks|no thank you|no more|nahi|no dessert|no sweets?)$/.test(
+        t,
+      );
+    if (disclosure && !guestSearch) {
+      if ((limits.max_price ?? 1) < 1 || (limits.max_eta_minutes ?? 1) < 1)
+        return "What positive budget and delivery time should I use?";
+      const current = await call("view_cart");
+      if (current.lines.length || current.next || current.retained_limits) {
+        swaps.delete(session);
+        const updated = await call("add_to_cart", {
+          operation: "restrict",
+          ...limits,
+          expected_version: current.version,
+        });
+        if (updated.hold) return "Checkout paused. " + updated.hold.message;
+        if (current.next)
+          return "I dismissed the unapproved dessert. Please search again with your updated restrictions.";
+        if (!current.lines.length)
+          return "I kept those limits for your next dish. What would you like?";
+        emit({ actions: ["Review", "Clear cart"] });
+        return (
+          "I rechecked the cart against your updated limits. Review the ₹" +
+          updated.total +
+          " total before confirming."
+        );
+      }
+      if (!previous && !catalogueQuery(t) && !limits.unverified_exclusion) {
+        candidates.set(session, {
+          awaitingDish: true,
+          version: current.version,
+          args: { ...limits, quantity: 1 },
+          meaning: t,
+        });
+        return "I'll apply those limits to this search. Which dish or cuisine would you like?";
+      }
+    }
     // A clarification or replacement is still the same search. Parse any
     // new limits, then intersect them with the original filters and version.
     const replacement =
-      previous?.ids &&
+      (previous?.ids || previous?.choices) &&
       !previous.meals &&
-      /^(?:actually,? )?(?:try |show me |find )?.+ instead$/.test(t) &&
+      (/^(?:actually,? |what about |how about |what if |try |switch to |instead,? )/.test(
+        t,
+      ) ||
+        / instead$/.test(t)) &&
       !!catalogueQuery(t);
     const both = t.match(
       /^(?:both together|both please|both|the two together|dono)(?:,? ((?:under|below|within|at most|without|avoid|no|up to) .+))?$/,
@@ -443,6 +490,7 @@ export async function chat(
       retry = { ...refine(previous.args, delta.filters), pair: previous.pair };
     }
     const narrowing =
+      disclosure ||
       /^(?:only |and |also |keep it |make it |show me )?(?:under|below|within|less than|up to|at most|without|no |avoid |bina |milder|mild|spicy|jain|vegetarian|rated |rating |at least |₹|\d+\s*(?:se kam|tak|minutes?|rupees|ke andar))/.test(
         t,
       );
@@ -453,6 +501,15 @@ export async function chat(
     if (previous?.failed && previous.ids?.length && sortOnly)
       retry = { ...previous.args, sort: orderBy(t), offset: 0 };
     // A filter or sort is not an answer to a pending dish choice.
+    if (!selected && previous?.awaitingDish && (narrowing || sortOnly)) {
+      const delta = await interpret(t, emit);
+      if (delta.blocked) return delta.blocked;
+      candidates.set(session, {
+        ...previous,
+        args: refine(previous.args, delta.filters),
+      });
+      return "Which dish would you like with those limits?";
+    }
     if (!selected && previous?.choices && (narrowing || sortOnly)) {
       const delta = await interpret(t, emit);
       if (delta.blocked) return delta.blocked;
@@ -480,9 +537,10 @@ export async function chat(
       retry = { ...refine(previous.args, delta.filters), query, offset: 0 };
       if (!position && parsePeople(t) != null)
         retry.quantity = delta.filters.quantity;
-      else if (selected && previous.pair)
+      else if (selected)
         retry.quantity =
-          previous.pair.find((p) => p.query === selected)?.quantity ??
+          previous.portions?.[selected] ??
+          previous.pair?.find((p) => p.query === selected)?.quantity ??
           retry.quantity;
     }
     if (
@@ -498,6 +556,26 @@ export async function chat(
       const { query, ...base } = previous.args;
       retry = refine({ ...base, offset: 0 }, delta.filters);
       retry.query = delta.filters.query ?? query;
+    }
+    if (
+      !retry &&
+      previous?.meals &&
+      (narrowing ||
+        sortOnly ||
+        /^(?:meal|plan|combo) [123] (?:under|below|within|without|no |avoid )/.test(
+          t,
+        ))
+    ) {
+      const delta = await interpret(
+        t.replace(/^(?:meal|plan|combo) [123] /, ""),
+        emit,
+      );
+      if (delta.blocked) return delta.blocked;
+      if (delta.filters.choices || delta.filters.query)
+        return "Please include the dishes in a new meal request.";
+      retry = refine(previous.args, delta.filters);
+      if (previous.args.pair) delete retry.query;
+      else retry.query = previous.args.query;
     }
     if (!retry && previous?.ids?.length && !previous.meals) {
       const compare = t.match(
@@ -715,6 +793,35 @@ export async function chat(
       await call("add_to_cart", { operation: "clear" });
       return "Cart cleared.";
     }
+    const namedChange = !retry && changeLine(t);
+    if (namedChange) {
+      const cart = await call("view_cart");
+      const line = findLine(cart.lines, namedChange.name);
+      if (!line)
+        return "Which cart item should I change? Please use the full dish name.";
+      const quantity = parsePeople("for " + namedChange.quantity);
+      if (quantity == null || quantity < 0 || quantity > 100)
+        return "Choose a quantity from 1 to 100, or zero to remove it.";
+      const changed = await call("add_to_cart", {
+        operation: quantity ? "set" : "remove",
+        dish_id: line.id,
+        quantity: quantity || 1,
+        expected_version: cart.version,
+      });
+      if (changed.hold) return "Checkout paused. " + changed.hold.message;
+      if (!quantity)
+        return (
+          "Removed " +
+          line.name +
+          ". " +
+          (changed.total
+            ? "Your new subtotal is ₹" +
+              changed.total +
+              ". Review before confirming."
+            : "Your cart is empty.")
+        );
+      return await review();
+    }
     const m = t
       .replace(/^yes,? (but )?/, "")
       .replace(/^do kar do$/, "make it two")
@@ -723,6 +830,25 @@ export async function chat(
       );
     let editRules = {};
     if (m?.[2]) {
+      // A rejected quantity must not roll back an explicit food exclusion.
+      const food = changeLimits(m[2]);
+      if (
+        food &&
+        (food.allergens.length || food.diet || food.unverified_exclusion)
+      ) {
+        const current = await call("view_cart");
+        if (current.lines.length) {
+          const { allergens, diet, unverified_exclusion } = food;
+          const checked = await call("add_to_cart", {
+            operation: "restrict",
+            allergens,
+            diet,
+            unverified_exclusion,
+            expected_version: current.version,
+          });
+          if (checked.hold) return "Checkout paused. " + checked.hold.message;
+        }
+      }
       const delta = await interpret(m[2], emit);
       if (delta.blocked) return delta.blocked;
       const { max_price, max_eta_minutes, allergens, diet, city } =
@@ -783,13 +909,14 @@ export async function chat(
           : (parsePeople("for " + m[1]) ?? Number.NaN);
         if (!Number.isInteger(quantity) || quantity > 100)
           return "Choose a quantity from 1 to 100, or zero to remove it.";
-        await call("add_to_cart", {
+        const changed = await call("add_to_cart", {
           ...editRules,
           dish_id: line.id,
           expected_version: cart.version,
           operation: quantity ? "set" : "remove",
           quantity: quantity || 1,
         });
+        if (changed.hold) return "Checkout paused. " + changed.hold.message;
         if (!quantity) return "Item removed.";
       } else {
         if (line.spice_level === 0)
@@ -924,6 +1051,12 @@ export async function chat(
       ? { filters: retry, remote: false }
       : await interpret(from ? t.replace(from[0], "").trim() : t, emit);
     if (blocked) return blocked;
+    if (from) {
+      const venue = venues.get(from[1]);
+      if (!venue)
+        return "I could not find that restaurant. Which other restaurant should I check?";
+      args.restaurant_id = venue;
+    }
     if (args.clarification && (!from || args.choices)) {
       if (
         !args.choices &&
@@ -942,11 +1075,13 @@ export async function chat(
         });
       }
       if (args.choices) {
-        const { choices, clarification, query, pair, ...filters } = args;
+        const { choices, clarification, query, pair, portions, ...filters } =
+          args;
         const current = await call("view_cart");
         candidates.set(session, {
           choices,
           pair,
+          portions,
           args: filters,
           version: current.version,
           meaning: t,
@@ -965,12 +1100,6 @@ export async function chat(
           return "आप क्या पसंद करेंगे, " + choices.join(" या ") + "?";
       }
       return args.clarification;
-    }
-    if (from) {
-      const venue = venues.get(from[1]);
-      if (!venue)
-        return "I could not find that restaurant. Which other restaurant should I check?";
-      args.restaurant_id = venue;
     }
     if (guestSearch && (args.meal || args.quantity > 1))
       return "Guests can add one portion per click. Which single dish should I look for?";
@@ -1002,6 +1131,17 @@ export async function chat(
       });
     if (retry && results.version !== previous.version)
       return "Cart or profile changed. Please search again.";
+    if ((args.pair || args.meal) && args.sort && results.meals?.length) {
+      const metric =
+        args.sort === "fastest"
+          ? "eta"
+          : args.sort === "rating"
+            ? "rating"
+            : "total";
+      results.meals.sort(
+        (a, b) => (a[metric] - b[metric]) * (metric === "rating" ? -1 : 1),
+      );
+    }
     if (args.pair) {
       if (!results.count) {
         const { pair, ...filters } = args;
@@ -1085,11 +1225,11 @@ export async function chat(
         actions.push("Allow " + b.fastest + " minutes");
       if (args.quantity > 1 && b.preferences > 0 && !b.budget)
         actions.push("Try one");
-      if (from || b.unknown) {
+      if (args.restaurant_id || b.unknown) {
         return (
           reason +
           " Which other " +
-          (from ? "restaurant" : "request") +
+          (args.restaurant_id ? "restaurant" : "request") +
           " should I check?"
         );
       }
@@ -1305,6 +1445,8 @@ export async function chat(
           DIET_CONFLICT:
             "This conflicts with your diet. Your cart is unchanged.",
           INVALID_PREVIEW: "Cart changed. Please review it again.",
+          CHECKOUT_PAUSED:
+            "Checkout paused. Resolve the highlighted cart limits or clear the cart before reviewing again.",
           EMPTY_CART: "Your cart is empty. What would you like?",
           EXPIRED_PREVIEW: "Your preview expired. Please review again.",
         } as any

@@ -162,6 +162,10 @@ const basket = {
       minutes: z.number().int().optional(),
     })
     .optional(),
+  retained_limits: z.boolean().optional(),
+  hold: z
+    .object({ message: z.string(), dish_ids: z.array(z.string()) })
+    .optional(),
   groupLocked: z.boolean().optional(),
   sharing: z.boolean().optional(),
   shares: z

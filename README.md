@@ -4,6 +4,16 @@
 
 A simulated food-ordering assistant for six Indian cities. Use the React chat or an authenticated MCP client. All orders stay in the simulation. There is no payment or delivery integration.
 
+## Change an order safely
+
+Try **Order paneer under 500** in the Bengaluru demo, then **Wait, I have a milk intolerance**. The cart marks the conflicting dish and disables review. Reload the page to see that the hold persists. Remove the dish, find a replacement, review and approve it. **Clear cart** or **Reset order limits** ends these temporary limits. Edit your profile to save ongoing restrictions.
+
+Try **two dosas or one idli from Sweet Corner 85 under 600** with a ₹600 profile budget. Pick **idli** and check that the restaurant, quantity and budget still match. Say **remove the idli** to remove one uniquely named line. Genie asks for a more specific name when several lines match.
+
+For a change to the active order, MCP clients should send `add_to_cart` with `{"operation":"restrict","allergens":["dairy"],"expected_version":3}` using the actual version from `view_cart`. Send `unverified_exclusion: true` if an exclusion cannot be mapped to catalogue tags. Check `hold` before review. The server rejects stale confirmations, including after a compatible restriction.
+
+Run `npm run test:updates` against the test server for 17 scenarios, including shared carts and MCP approvals. `npm run browser` covers page reloads and the MCP Apps card. These checks use the simulated catalogue and its declared tags. They cannot verify real ingredients or kitchen cross-contact.
+
 ## Understanding a request
 
 Try **I am craving steamed rice cakes with lentil soup**. MiniLM suggests **idli sambar**. Choose the suggested name to check local availability. Select a listing to review. **Order masla dosaa under 300** demonstrates spelling correction.

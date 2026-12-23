@@ -250,6 +250,35 @@ try {
   console.log(
     "PASS mobile food description, confirmed interpretation and blocked over-budget pair",
   );
+  const guard = await b.newPage({ viewport: { width: 1280, height: 870 } });
+  await guard.goto(process.env.BASE || "http://127.0.0.1:4317");
+  const tapGuard = async (name) =>
+    guard.getByRole("button", { name, exact: true }).click();
+  const chatGuard = async (text) => {
+    await guard.waitForSelector("button[aria-label=Send]:enabled");
+    await guard.getByLabel("Message Genie").fill(text);
+    await tapGuard("Send");
+  };
+  await tapGuard("Try the demo");
+  await chatGuard("order paneer under 500");
+  await guard.getByText("Yes, confirm").waitFor();
+  await chatGuard("I am allergic to dairy");
+  await guard.locator(".checkout-hold").waitFor();
+  await guard.reload();
+  await guard.locator(".checkout-hold").waitFor();
+  assert(
+    await guard.getByRole("button", { name: /Review order/ }).isDisabled(),
+  );
+  assert.equal(await guard.getByText("Yes, confirm").count(), 0);
+  await tapGuard("Remove from cart");
+  await guard.getByText("Item removed.", { exact: true }).waitFor();
+  await guard.getByText(/Limits kept for your next dish.*no dairy/).waitFor();
+  await tapGuard("Reset order limits");
+  await guard.getByText("Cart cleared.", { exact: true }).waitFor();
+  await guard.close();
+  console.log(
+    "PASS checkout hold survives reload, removal keeps restrictions until explicit reset",
+  );
   const host = await b.newPage({ viewport: { width: 1280, height: 860 } });
   const guest = await b.newPage({ viewport: { width: 390, height: 850 } });
   const tap = (page, name) =>
