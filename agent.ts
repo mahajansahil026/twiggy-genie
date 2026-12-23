@@ -1057,14 +1057,14 @@ export async function chat(
       (
         {
           CITY_MISMATCH:
-            "Your profile uses a different delivery city. Please update it in Profile before searching there.",
+            "That city doesn’t match your delivery profile. Choose a supported city in Profile before searching there.",
           MEAL_REQUIRES_EMPTY_CART:
             "Your cart already has items. Review or clear it before planning a meal.",
           NO_PENDING_MEAL: "No dessert is waiting for review.",
           STALE_CART:
             "Cart changed since these options were shown. Ask for new options.",
           BUDGET_EXCEEDED:
-            "That exceeds your budget. Keep your original cart or adjust your limit in Profile?",
+            "That exceeds your budget. Your cart is unchanged. Try fewer portions or a cheaper dish within the order limit.",
           ONE_RESTAURANT_ONLY:
             "Your cart belongs to another restaurant. Clear it first to switch.",
           GUEST_MODE:

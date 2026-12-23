@@ -177,6 +177,43 @@ try {
       console.log("PASS simulated speech input and readback");
     }
     console.log(width, "clarification and removal passed");
+    if (width < 800 && (await p.locator("aside.shown").count()))
+      await p.locator(".mobile").click();
+    // A failed replacement must not leave an actionable button. A successful
+    // one must keep its stricter cap even when the profile allows more.
+    await type("order spicy dosa under 600");
+    await p.getByText("Yes, confirm").waitFor();
+    await type("swap for something less spicy under 100");
+    await p.getByText(/No eligible milder choice/).waitFor();
+    await ready();
+    assert.equal(
+      await p
+        .getByRole("button", { name: "Swap", exact: true })
+        .and(p.locator(":enabled"))
+        .count(),
+      0,
+    );
+    await type("less spicy under 300 without peanuts within 23 minutes");
+    await p
+      .getByRole("button", { name: "Swap", exact: true })
+      .and(p.locator(":enabled"))
+      .first()
+      .click();
+    await p.getByText("Yes, confirm").waitFor();
+    await ready();
+    assert.match(await limits.textContent(), /299.*23 min.*peanut/);
+    await type("make it two");
+    await p.getByText(/That exceeds your budget.*fewer portions/).waitFor();
+    await ready();
+    assert.equal(await p.getByText("Yes, confirm").count(), 0);
+    assert.equal(
+      await p.getByLabel("Order budget used").evaluate((el) => el.value),
+      272,
+    );
+    console.log(
+      width,
+      "swap limit, unchanged basket and approval reset passed",
+    );
     assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
     console.log(
