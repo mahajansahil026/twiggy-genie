@@ -1,3 +1,4 @@
+import { clearTraces, readTraces, traceTurn } from "./traces.js";
 import { generative } from "./focus.js";
 import { RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { semantic } from "./rank.js";
@@ -65,6 +66,9 @@ app.get("/api/report", (_, res) => {
   const json = JSON.stringify({
     ...sample,
     runningRevision,
+    experiments: existsSync("reports/research/summary.json")
+      ? JSON.parse(readFileSync("reports/research/summary.json", "utf8"))
+      : null,
     checkout: checks && checks.revision === sample.revision ? checks : null,
     source: hostedReport ? "Railway · Singapore" : "Local benchmark",
     repeated: report("repeated")?.summary ?? null,
@@ -199,6 +203,10 @@ const receipt = { ...basket, order_id: z.string(), status: z.string() };
 const outputs: any = {
   search_restaurants: {
     ...listing,
+    personalizedOrders: z.number().optional(),
+    ranking: z
+      .object({ method: z.string(), ok: z.boolean(), ms: z.number() })
+      .optional(),
     version: z.number().optional(),
     breakdown: z
       .object({
@@ -321,8 +329,16 @@ app.post("/mcp", async (req, res) => {
   await transport.handleRequest(req, res, req.body);
 });
 app.all("/mcp", (_, res) => res.sendStatus(405));
+app.get("/api/traces", (_, res) =>
+  res.json(readTraces(hash(res.locals.token))),
+);
+app.delete("/api/traces", (_, res) => {
+  clearTraces(hash(res.locals.token));
+  res.json({ ok: true });
+});
 app.post("/api/logout", async (_, res) => {
   await sql("delete from sessions where token=$1", [hash(res.locals.token)]);
+  clearTraces(hash(res.locals.token));
   forgetSession(hash(res.locals.token));
   res.json({ ok: true });
 });
@@ -534,7 +550,12 @@ app.post("/api/chat", async (req, res) => {
     "Content-Type": "application/x-ndjson",
     "X-Accel-Buffering": "no",
   });
-  const emit = (data: any) => res.write(JSON.stringify(data) + "\n");
+  const trace = traceTurn(key);
+  let completed: string | undefined;
+  const emit = (data: any) => {
+    trace.record(data);
+    res.write(JSON.stringify(data) + "\n");
+  };
   emit({ start: true });
   activeTurns.add(key);
   try {
@@ -553,9 +574,11 @@ app.post("/api/chat", async (req, res) => {
       emit({ text: chunk });
       await new Promise<void>((resolve) => setImmediate(resolve));
     }
+    completed = answer;
     emit({ done: true });
     res.end();
   } finally {
+    trace.finish(completed);
     activeTurns.delete(key);
   }
 });

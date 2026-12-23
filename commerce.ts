@@ -1,6 +1,7 @@
 import { mealType, planMeals, validPair, course } from "./meals.js";
 import { pairRequest, comparePair } from "./pairs.js";
 import { rank } from "./rank.js";
+import { personalize } from "./taste.js";
 import { z } from "zod";
 import {
   items,
@@ -40,9 +41,10 @@ const filters = rules.extend({
 });
 export const specs: any = {
   search_restaurants: [
-    "Search dish names and cuisines, or supply an exact numbered restaurant name. Get eligible dishes and a filter breakdown. Optional sort is cheapest, fastest or rating. Use offset for more results. Set meal for combination search, quantity per course, max_price for the combined INR cap. Split meals need two separate approvals. Set pair to two named queries with separate quantities for single-restaurant combinations. Pass dietary restrictions again when adding. Use usual=true to look up the first dish of the latest delivered personal order, rechecked against current restrictions.",
+    "Search dish names and cuisines, or supply an exact numbered restaurant name. Get eligible dishes and a filter breakdown. Optional sort is cheapest, fastest or rating. Use offset for more results. Set meal for combination search, quantity per course, max_price for the combined INR cap. Split meals need two separate approvals. Set pair to two named queries with separate quantities for single-restaurant combinations. Pass dietary restrictions again when adding. With the user's permission, personalized=true ranks eligible dishes by recent delivered personal orders and returns an explanation. Use usual=true to look up the first dish of the latest delivered personal order, rechecked against current restrictions.",
     filters.extend({
       usual: z.boolean().optional(),
+      personalized: z.boolean().optional(),
       pair: pairRequest.optional(),
     }),
   ],
@@ -162,7 +164,13 @@ function detail(d: any, p: any) {
     eta: d.prep_minutes + travel,
   };
 }
-export async function search(p: any, a: any, state?: any, usualDish?: string) {
+export async function search(
+  p: any,
+  a: any,
+  state?: any,
+  usualDish?: string,
+  history: any[][] = [],
+) {
   if (a.city)
     demand(
       a.city.trim().toLowerCase() === p.city.toLowerCase(),
@@ -281,7 +289,8 @@ export async function search(p: any, a: any, state?: any, usualDish?: string) {
       a.price - b.price ||
       a.id.localeCompare(b.id),
   );
-  await rank(a.meaning, results);
+  const ranking = await rank(a.meaning, results);
+  if (a.personalized) personalize(results, history);
   // Optional fallback ordering only, after every hard filter. Prefer the
   // same kind of food, then promote one example of each distinct dish.
   if (a.alternative_for && !a.sort) {
@@ -307,6 +316,8 @@ export async function search(p: any, a: any, state?: any, usualDish?: string) {
   const offset = a.offset ?? 0;
   return {
     count: results.length,
+    ...(ranking ? { ranking } : {}),
+    ...(a.personalized ? { personalizedOrders: history.length } : {}),
     breakdown: stats,
     version: state?.version,
     dishes: results.slice(
@@ -760,6 +771,20 @@ export async function run(owner: string, name: string, args: any) {
         ),
         version: s.version,
       };
+    }
+    if (a.personalized) {
+      demand(!a.usual && !a.meal, "INVALID_SEARCH");
+      const receipts = await sql(
+        "select receipt->'lines' as lines from purchases where owner=$1 and cancelled=false and placed<=$2 and receipt->'shares' is null and receipt->'split' is null order by placed desc, id limit 10",
+        [owner, Date.now() - 60000],
+      );
+      return search(
+        s.profile,
+        a,
+        s,
+        undefined,
+        receipts.map((r) => r.lines),
+      );
     }
     // History is opt-in. Only the dish ID feeds the current search.
     if (a.usual) {

@@ -314,6 +314,15 @@ try {
   console.log(
     "PASS pre-cart exclusion after reload, uncertain reply and validated replacement",
   );
+  await tapGuard("Eval");
+  await tapGuard("Activity");
+  await guard.getByText("Session activity", { exact: true }).waitFor();
+  await guard.locator(".trace-list details").first().waitFor();
+  await tapGuard("Clear session activity");
+  await guard.getByText(/Ask Genie for a dish to see/).waitFor();
+  await tapGuard("Refresh");
+  assert.equal(await guard.locator(".trace-list details").count(), 0);
+  console.log("PASS session activity, clear and refresh");
   await guard.close();
   console.log(
     "PASS checkout hold survives reload, removal keeps restrictions until explicit reset",

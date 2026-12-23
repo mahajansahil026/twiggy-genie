@@ -4,6 +4,10 @@
   "description": "Food ordering over authenticated MCP",
   "scripts": {
     "test": "tsx test.ts && tsx refinement.ts && tsx phase4.ts && tsx phase5.ts && tsx phase6.ts && tsx audit.ts",
+    "test:blind": "tsx blind-eval.ts",
+    "test:load": "tsx load-test.ts",
+    "test:resilience": "tsx resilience.ts",
+    "compare:models": "node model.mjs --base && tsx model-compare.ts",
     "test:understanding": "tsx language-tests.ts",
     "test:updates": "tsx updates.ts",
     "test:checkout": "tsx checkout-tests.ts",

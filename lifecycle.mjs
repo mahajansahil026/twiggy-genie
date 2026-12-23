@@ -116,6 +116,28 @@ for (let attempt = 0; attempt < 8; attempt++) {
   if ((await call("search_restaurants", { usual: true })).count) break;
   await wait(1000);
 }
+assert.equal(
+  (await tool("search_restaurants", { personalized: true })).personalizedOrders,
+  0,
+);
+const picks = await call("search_restaurants", { personalized: true });
+assert.equal(picks.personalizedOrders, 1);
+assert.match(picks.dishes[0].reason, /You picked/);
+const capped = await call("search_restaurants", {
+  personalized: true,
+  max_price: 200,
+});
+assert(
+  capped.dishes.length &&
+    capped.dishes.every((x) => x.price <= 200 && x.id !== "D2114"),
+);
+const explain = await events("recommend for me");
+assert(explain.find((e) => e.dishes)?.dishes[0].reason.includes("picked"));
+assert(!explain.some((e) => e.preview || e.tool === "add_to_cart"));
+assert.equal((await call("view_cart")).total, 0);
+console.log(
+  "PASS recommendations explain individual history, exclude groups and respect budget",
+);
 const choices = await events("order my usual");
 assert.deepEqual(
   choices.find((e) => e.dishes)?.dishes.map((x) => x.id),

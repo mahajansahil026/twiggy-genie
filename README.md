@@ -4,6 +4,14 @@
 
 A simulated food-ordering assistant for six Indian cities. Use the React chat or an authenticated MCP client. All orders stay in the simulation. There is no payment or delivery integration.
 
+## Agent evaluation and personal recommendations
+
+Start with the [eight-step interview guide](AI-ENGINEERING.md). Ask **What are the white steamed rounds served in lentil broth?** Choose a suggested dish and check availability. Open **Eval → Activity** for this session's timings and decisions. **Eval → Experiments** compares the first revision with a tuned rerun, model choices and concurrent checkouts. The [raw measurements](reports/research) include synthetic prompts that were used in development. Treat those results as regression coverage.
+
+After a personal simulated order reaches Delivered, choose **Recommend for me** or type that phrase. Each eligible pick has an explanation. A fresh account shows general matches. Group and split orders do not inform preferences.
+
+Run `npm run test:resilience` after installing the local models and dataset. Run `npm run test:blind` and `npm run test:load` against the isolated sandbox on port 4318. Both create simulation accounts. `npm run compare:models` installs optional [FLAN-T5 Base](https://huggingface.co/Xenova/flan-t5-base) weights and runs both decoders locally. New measurements go in `data/research/` by default. The public report endpoint only serves saved results.
+
 ## Three checks to try before checkout
 
 | In the Bengaluru demo | What to look for |
@@ -116,7 +124,7 @@ Open http://127.0.0.1:4317 and choose **Try the demo** for a fresh account. The 
 
 Ask “Order something spicy under 300 in 30 minutes, no peanuts”. Try “make it two”, “review”, “yes” and “track order”. Use Orders to cancel before preparation. Use Profile to edit dietary settings. If an existing cart blocks a change, clear it first.
 
-The first launch imports the [competition ZIP](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip) and keeps local PostgreSQL state under data/pg. The model setup verifies [quantized MiniLM](https://huggingface.co/Xenova/all-MiniLM-L6-v2) and [FLAN-T5 Small](https://huggingface.co/Xenova/flan-t5-small). Both run on the server CPU. Without model files the ranker falls back to structured sorting. To enable optional remote intent extraction, copy .env.example to .env and set OPENAI_API_KEY privately. That sends message text to the model provider and can incur charges. The local mode supports common English, Hinglish and Hindi ordering phrases.
+The first launch imports the [competition ZIP](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip) and keeps local PostgreSQL state under data/pg. The model setup verifies [quantized MiniLM](https://huggingface.co/Xenova/all-MiniLM-L6-v2) and [FLAN-T5 Small](https://huggingface.co/Xenova/flan-t5-small). Both run on the server CPU. Without model files the ranker falls back to keyword scoring over eligible dishes. To enable optional remote intent extraction, copy .env.example to .env and set OPENAI_API_KEY privately. That sends message text to the model provider and can incur charges. The local mode supports common English, Hinglish and Hindi ordering phrases.
 
 ## MCP client setup
 

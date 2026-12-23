@@ -1,9 +1,10 @@
 import { existsSync } from "node:fs";
-import { semantic } from "./rank.js";
 
-const id = "Xenova/flan-t5-small";
+const id =
+  process.env.LOCAL_FOCUS === "base"
+    ? "Xenova/flan-t5-base"
+    : "Xenova/flan-t5-small";
 export const generative =
-  semantic &&
   process.env.LOCAL_FOCUS !== "off" &&
   existsSync("data/models/" + id + "/onnx/decoder_model_merged_quantized.onnx");
 async function loadGenerator() {
@@ -21,6 +22,78 @@ async function loadGenerator() {
 }
 let engine: ReturnType<typeof loadGenerator> | undefined;
 let active = 0;
+let retryAt = 0;
+async function generator() {
+  if (Date.now() < retryAt) throw Error("MODEL_COOLDOWN");
+  if (process.env.TEST_DB && process.env.SIMULATE_MODEL_FAILURE)
+    throw Error("Simulated outage");
+  return (engine ??= loadGenerator().catch((e) => {
+    engine = undefined;
+    retryAt = Date.now() + 5000;
+    throw e;
+  }));
+}
+// Only return an index into a server-owned shortlist. Never use generated
+// text as an argument, shopping constraint, tool name, or approval.
+export async function classify(
+  text: string,
+  labels: string[],
+  emit: (event: any) => void,
+  descriptions: Record<string, string[]> = {},
+) {
+  if (!generative || !labels.length) return;
+  const start = Date.now();
+  const letters = "ABCD";
+  const context = labels
+    .slice(0, 4)
+    .map(
+      (name, i) =>
+        "(" +
+        letters[i] +
+        ") " +
+        name +
+        " - " +
+        (descriptions[name]?.[0] ?? name),
+    )
+    .join(" ");
+  const prompt =
+    "Which Indian dish matches this description? " +
+    text.slice(0, 220) +
+    "\nOptions: " +
+    context +
+    "\nAnswer with the letter.";
+  if (active >= 4) {
+    emit({ inference: "FLAN-T5 choice", ok: false, ms: 0 });
+    return;
+  }
+  active++;
+  try {
+    const generate = await generator();
+    const answer = await generate(prompt, {
+      max_new_tokens: 8,
+      do_sample: false,
+    });
+    const raw = String(
+      (answer[0] as { generated_text: string }).generated_text,
+    ).trim();
+    const option = raw.match(/^\(?([A-D])\)?[.:]?$/i);
+    const index = option
+      ? letters.indexOf(option[1].toUpperCase())
+      : labels.indexOf(raw.toLowerCase().replace(/[.!]+$/, ""));
+    const name = index >= 0 ? labels[index] : undefined;
+    emit({
+      inference: "FLAN-T5 choice",
+      ok: true,
+      ms: Date.now() - start,
+      suggestion: name ?? null,
+    });
+    return name;
+  } catch {
+    emit({ inference: "FLAN-T5 choice", ok: false, ms: Date.now() - start });
+  } finally {
+    active--;
+  }
+}
 
 // A generated phrase is a ranking hint only. It cannot change a filter or call a tool.
 export async function focus(text: string, emit: (e: any) => void) {
@@ -32,7 +105,7 @@ export async function focus(text: string, emit: (e: any) => void) {
   }
   active++;
   try {
-    const generate = await (engine ??= loadGenerator());
+    const generate = await generator();
     const answer = await generate(
       "Answer the question based on the context. Context: " +
         text +

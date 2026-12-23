@@ -60,6 +60,12 @@ Verification uses the official MCP Inspector, the TypeScript MCP SDK, Playwright
 
 Codex tested variations on clarifying questions, multilingual exclusions, short time units and effective order budgets. It added a typed opt-in lookup for personal favourites, a public availability check and a timed interview walkthrough. The first pass mishandled “first one” during clarification, where an ordinal chooses a search branch before the user can select a dish. The fix and the full 24-case suite passed locally, alongside browser cart checks and lifecycle tests. Results from the 40 supplied samples stay separate. No hidden tests or physical voice input were used.
 
+## Model experiments and instrumentation
+
+Codex helped create [240 synthetic scenarios](blind-cases.ts) before changing the interpreter. The runner uses distinct accounts and checks stored state. The authors examined misses after the first runs, adjusted descriptors and ambiguity handling, and reran the same prompts. These are development cases with repeated templates. They cannot establish generalization to hidden tests. The 40 supplied tasks and their expected results were left intact.
+
+Codex assisted with the retrieval and decoder comparison, a private timing view, recommendation scoring, outage injection in an isolated database, browser checks and bounded load tests. The earlier model prompts sometimes selected the wrong label. Near ties now remain visible for the customer to choose. A separate regression confused two milk desserts. The final test checks the ambiguity against both the existing language cases and the new scenarios. For rehearsal, use [the interview guide](AI-ENGINEERING.md) and inspect the linked code before making any authorship declaration.
+
 ## Cross-phase audit
 
 Codex compared responses with the original fixture and reproduced missed restrictions on replacement proposals, budget follow-ups, city conflicts and quantity parsing. It helped implement and test the fixes. The 29 deliberately targeted assertions passed 2/29 on the previous local build and 29/29 after the fixes. Failures include several checks for the same root cause. This is regression evidence, separate from the supplied evaluation or private judging tasks. A concurrent run reached the sign-up throttle, so the affected suites were rerun in isolation with that limit unchanged.

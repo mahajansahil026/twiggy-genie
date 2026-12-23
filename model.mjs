@@ -66,3 +66,23 @@ await install(
       "73e2e942503221d7844715a8d824f68d8a2e878483f1c923849c177f0c441df1",
   },
 );
+// Optional research weights, excluded from the production Docker build.
+if (process.argv.includes("--base"))
+  await install(
+    "Xenova/flan-t5-base",
+    "c6a1b98a4a35e1063d88edaceef4dc52cf3b2784",
+    {
+      "config.json":
+        "ED21C7F9B9A5453FF84CA8858CDB11ED15E52E4DBAFA07DF096745688206263C",
+      "generation_config.json":
+        "6A6163360CA1826BA86F43D38AF8D46D960B14A43090B619A5604E0B0BBF896C",
+      "tokenizer_config.json":
+        "8463612FDE6595BF924E405F08192E1C58887E71332DB2B9B287052DD3E180E1",
+      "tokenizer.json":
+        "D7AF4599A1914D04AAF44839418757F40CCCA4C78033EDEBA369484978378335",
+      "onnx/encoder_model_quantized.onnx":
+        "ea3f6bf594f5e4133311a59d54d3471ae2440bbe613bca398248c2bd32a5b6ec",
+      "onnx/decoder_model_merged_quantized.onnx":
+        "92efb296407104c5723ff0719fbcee97eb980b4e9e9b6d04fba7ef35f67f408c",
+    },
+  );

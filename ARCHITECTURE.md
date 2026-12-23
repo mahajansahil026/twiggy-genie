@@ -18,7 +18,7 @@ Known food exclusions on quantity changes are recorded before attempting the qua
 
 ## Grounded interpretation and two-item plans
 
-[Understanding](understanding.ts) embeds short food descriptions with the existing quantized MiniLM encoder. Each description maps to a catalogue name. The best cosine similarity must reach 0.54 and beat the next dish by 0.06. These heuristic thresholds are not probabilities. Edit distance handles small spelling errors in a limited vocabulary. Suggested names require clarification before search. A description supplies no ingredient or allergy evidence.
+[Understanding](understanding.ts) embeds short food descriptions with the existing quantized MiniLM encoder. Each description maps to a catalogue name. A strong match needs 0.54 cosine similarity and a lead of 0.06. Below 0.43 the semantic selector abstains. In between, FLAN-T5 can vote among the four retrieved labels. It only supports a single suggested answer if the leading match has at least 0.48 similarity and a lead of at least 0.035. Closer candidates remain visible as alternatives. The score and margin are routing heuristics rather than probabilities. Edit distance handles small spelling errors in a limited vocabulary. Suggested names require clarification before search. A description supplies no ingredient or allergy evidence.
 
 The eight MCP tools remain. `search_restaurants` accepts a `pair` of two named queries with separate quantities. Both searches use the profile, then [pair comparison](pairs.ts) groups results by restaurant and computes the cheapest, fastest and highest-rated eligible combinations. Each venue has 25 dishes. The ETA is the greater of the two independently calculated ETAs.
 
@@ -35,7 +35,11 @@ The UI, MCP service and commerce handlers share a single Express process. The ch
 ~~~mermaid
 flowchart TD
     UI[React web app] -->|POST /api/chat| Agent[agent.ts]
-    Agent -->|Extract ranking phrase| Focus[FLAN-T5 Small]
+    Agent -->|Retrieve four canonical labels| Intent[MiniLM dish matching]
+    Intent -->|Vote among known labels| Focus[FLAN-T5 Small]
+    Agent -->|Extract ranking phrase| Focus
+    Agent -->|Session timings| Trace[In-memory activity]
+    Trace --> UI
     Agent -->|Optional structured interpretation| Model[OpenAI via AI SDK]
     Agent -->|SDK client with bearer| MCP[POST /mcp]
     Host[External MCP client] --> MCP
@@ -46,6 +50,16 @@ flowchart TD
     DB --> SSE[GET /api/events]
     SSE --> UI
 ~~~
+
+## Inference failure and observability
+
+[The encoder](rank.ts) and [decoder](focus.ts) each allow four concurrent calls. Extra work degrades to keyword ranking or skips the vote. Failed model loads release their cached promise and retry after a five-second cooldown. Failed predictions use the existing search text. Neither fallback bypasses filters or order preview. A missing model file requires installation and restart. This process cannot recover from an OS out-of-memory kill by itself.
+
+[Session activity](traces.ts) stores timings, status labels, similarity gaps, model and tool identifiers and error codes. GET and DELETE on `/api/traces` use the authenticated session key. The store excludes prompts, answers, arguments, order IDs and raw credentials. The process keeps up to 25 turns per session for one hour across at most 300 sessions. Logout clears the session. Replica-local data is lost on restart. The dashboard computes nearest-rank p95 of server processing time. The concurrent test measures client turn latency including a state read.
+
+## Personal recommendations
+
+A request with `personalized: true` retrieves up to ten completed, uncancelled, individual receipts for that user. [Preference scoring](taste.ts) gives five points for a repeat dish or two for a related cuisine, plus half a point for matching spice. Each order contributes once per feature. Divide by 1 + position / 4 with the latest receipt at position zero. Explicit sort preferences still take priority. Home city, exclusions, cap, travel time and other hard checks apply first. No model sees the receipt text.
 
 ## Data model
 

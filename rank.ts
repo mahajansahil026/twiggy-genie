@@ -16,9 +16,25 @@ async function loadEncoder() {
   });
 }
 let loading: ReturnType<typeof loadEncoder> | undefined;
+let busy = 0;
+let retryAt = 0;
 export async function encode(texts: string[]) {
-  const engine = await (loading ??= loadEncoder());
-  return (await engine(texts, { pooling: "mean", normalize: true })).tolist();
+  if (busy >= 4 || Date.now() < retryAt) throw Error("ENCODER_BUSY");
+  busy++;
+  try {
+    if (process.env.TEST_DB && process.env.SIMULATE_MODEL_FAILURE === "both")
+      throw Error("Simulated outage");
+    const engine = await (loading ??= loadEncoder().catch((e) => {
+      loading = undefined;
+      throw e;
+    }));
+    return (await engine(texts, { pooling: "mean", normalize: true })).tolist();
+  } catch (e) {
+    retryAt = Date.now() + 5000;
+    throw e;
+  } finally {
+    busy--;
+  }
 }
 const vectors = new Map<string, number[]>();
 const label = (x: any) =>
@@ -28,7 +44,27 @@ const label = (x: any) =>
   " • " +
   (x.spice_level >= 4 ? "spicy" : "mild");
 export async function rank(text: string, choices: any[]) {
-  if (!semantic || !text || !choices.length) return;
+  if (!text || !choices.length) return;
+  const start = Date.now();
+  if (semantic)
+    try {
+      await rankEligible(text, choices);
+      return { method: "MiniLM", ms: Date.now() - start, ok: true };
+    } catch {
+      // The list already passed all eligibility checks. A scoring error
+      // cannot turn a safe catalogue query into a failed transaction.
+    }
+  const terms = new Set(text.toLowerCase().match(/[a-z]{3,}/g) ?? []);
+  const weight = (d: any) =>
+    label(d)
+      .toLowerCase()
+      .split(/\W+/)
+      .filter((w) => terms.has(w)).length;
+  const scores = new Map(choices.map((d) => [d.id, weight(d)]));
+  choices.sort((a, b) => scores.get(b.id)! - scores.get(a.id)!);
+  return { method: "keyword", ms: Date.now() - start, ok: false };
+}
+async function rankEligible(text: string, choices: any[]) {
   const missing = [...new Set(choices.map(label))].filter(
     (x) => !vectors.has(x),
   );

@@ -1,0 +1,1081 @@
+{
+  "summary": {
+    "size": "small",
+    "attempted": 48,
+    "shortlistRecall": 48,
+    "miniLM": 47,
+    "decoder": 12,
+    "abstained": 12,
+    "hybridFirst": 47,
+    "hybridShown": 48,
+    "medianEncoderMs": 2.7,
+    "medianDecoderMs": 34.9,
+    "peakMiB": 487
+  },
+  "rows": [
+    {
+      "id": 1,
+      "expected": "masala dosa",
+      "top": "masala dosa",
+      "labels": [
+        "aloo paratha",
+        "masala dosa",
+        "pav bhaji",
+        "vada pav"
+      ],
+      "vote": "vada pav",
+      "decision": {
+        "choices": [
+          "masala dosa"
+        ],
+        "level": "strong",
+        "similarity": 0.651,
+        "margin": 0.082
+      },
+      "encoderMs": 2.7,
+      "decoderMs": 47.6
+    },
+    {
+      "id": 2,
+      "expected": "masala dosa",
+      "top": "masala dosa",
+      "labels": [
+        "aloo paratha",
+        "egg fried rice",
+        "masala dosa",
+        "mysore masala dosa"
+      ],
+      "vote": null,
+      "decision": {
+        "choices": [
+          "masala dosa"
+        ],
+        "level": "strong",
+        "similarity": 0.757,
+        "margin": 0.109
+      },
+      "encoderMs": 9.3,
+      "decoderMs": 52.2
+    },
+    {
+      "id": 3,
+      "expected": "idli sambar",
+      "top": "idli sambar",
+      "labels": [
+        "dal makhani",
+        "idli sambar",
+        "medu vada",
+        "millet khichdi"
+      ],
+      "vote": "millet khichdi",
+      "decision": {
+        "choices": [
+          "idli sambar"
+        ],
+        "level": "strong",
+        "similarity": 0.628,
+        "margin": 0.085
+      },
+      "encoderMs": 3.3,
+      "decoderMs": 36.6
+    },
+    {
+      "id": 4,
+      "expected": "idli sambar",
+      "top": "idli sambar",
+      "labels": [
+        "idli sambar",
+        "lemon rice",
+        "paneer biryani",
+        "veg thali"
+      ],
+      "vote": null,
+      "decision": {
+        "choices": [
+          "idli sambar",
+          "veg thali"
+        ],
+        "level": "ambiguous",
+        "similarity": 0.548,
+        "margin": 0.051
+      },
+      "encoderMs": 2.4,
+      "decoderMs": 52.3
+    },
+    {
+      "id": 5,
+      "expected": "medu vada",
+      "top": "medu vada",
+      "labels": [
+        "dal makhani",
+        "idli sambar",
+        "medu vada",
+        "millet khichdi"
+      ],
+      "vote": "millet khichdi",
+      "decision": {
+        "choices": [
+          "medu vada"
+        ],
+        "level": "strong",
+        "similarity": 0.614,
+        "margin": 0.084
+      },
+      "encoderMs": 3,
+      "decoderMs": 31.9
+    },
+    {
+      "id": 6,
+      "expected": "medu vada",
+      "top": "medu vada",
+      "labels": [
+        "dal makhani",
+        "medu vada",
+        "millet khichdi",
+        "vada pav"
+      ],
+      "vote": "dal makhani",
+      "decision": {
+        "choices": [
+          "medu vada"
+        ],
+        "level": "strong",
+        "similarity": 0.776,
+        "margin": 0.203
+      },
+      "encoderMs": 2.8,
+      "decoderMs": 32.9
+    },
+    {
+      "id": 7,
+      "expected": "pav bhaji",
+      "top": "pav bhaji",
+      "labels": [
+        "chole bhature",
+        "dabeli",
+        "paneer butter masala",
+        "pav bhaji"
+      ],
+      "vote": "chole bhature",
+      "decision": {
+        "choices": [
+          "pav bhaji"
+        ],
+        "level": "strong",
+        "similarity": 0.679,
+        "margin": 0.169
+      },
+      "encoderMs": 2.6,
+      "decoderMs": 32.7
+    },
+    {
+      "id": 8,
+      "expected": "pav bhaji",
+      "top": "pav bhaji",
+      "labels": [
+        "bhel puri",
+        "chicken kathi roll",
+        "pani puri",
+        "pav bhaji"
+      ],
+      "vote": "bhel puri",
+      "decision": {
+        "choices": [
+          "pav bhaji",
+          "pani puri"
+        ],
+        "level": "ambiguous",
+        "similarity": 0.527,
+        "margin": 0.012
+      },
+      "encoderMs": 2.9,
+      "decoderMs": 31.5
+    },
+    {
+      "id": 9,
+      "expected": "chole bhature",
+      "top": "chole bhature",
+      "labels": [
+        "chicken kathi roll",
+        "chole bhature",
+        "dabeli",
+        "kung pao chicken"
+      ],
+      "vote": "chicken kathi roll",
+      "decision": {
+        "choices": [
+          "chole bhature"
+        ],
+        "level": "strong",
+        "similarity": 0.82,
+        "margin": 0.261
+      },
+      "encoderMs": 2.3,
+      "decoderMs": 34.4
+    },
+    {
+      "id": 10,
+      "expected": "chole bhature",
+      "top": "chole bhature",
+      "labels": [
+        "chole bhature",
+        "dabeli",
+        "kung pao chicken",
+        "sprouts chaat"
+      ],
+      "vote": "kung pao chicken",
+      "decision": {
+        "choices": [
+          "chole bhature"
+        ],
+        "level": "strong",
+        "similarity": 0.805,
+        "margin": 0.233
+      },
+      "encoderMs": 2.7,
+      "decoderMs": 34.9
+    },
+    {
+      "id": 11,
+      "expected": "aloo paratha",
+      "top": "aloo paratha",
+      "labels": [
+        "aloo paratha",
+        "egg fried rice",
+        "quinoa salad",
+        "vada pav"
+      ],
+      "vote": "aloo paratha",
+      "decision": {
+        "choices": [
+          "aloo paratha"
+        ],
+        "level": "strong",
+        "similarity": 0.577,
+        "margin": 0.085
+      },
+      "encoderMs": 2.5,
+      "decoderMs": 30.8
+    },
+    {
+      "id": 12,
+      "expected": "aloo paratha",
+      "top": "aloo paratha",
+      "labels": [
+        "aloo paratha",
+        "dabeli",
+        "masala dosa",
+        "veg thali"
+      ],
+      "vote": "dabeli",
+      "decision": {
+        "choices": [
+          "aloo paratha"
+        ],
+        "level": "strong",
+        "similarity": 0.74,
+        "margin": 0.222
+      },
+      "encoderMs": 2.3,
+      "decoderMs": 28.9
+    },
+    {
+      "id": 13,
+      "expected": "dal makhani",
+      "top": "dal makhani",
+      "labels": [
+        "dal makhani",
+        "medu vada",
+        "millet khichdi",
+        "sprouts chaat"
+      ],
+      "vote": "dal makhani",
+      "decision": {
+        "choices": [
+          "dal makhani"
+        ],
+        "level": "strong",
+        "similarity": 0.743,
+        "margin": 0.214
+      },
+      "encoderMs": 2.7,
+      "decoderMs": 32
+    },
+    {
+      "id": 14,
+      "expected": "dal makhani",
+      "top": "dal makhani",
+      "labels": [
+        "dal makhani",
+        "medu vada",
+        "millet khichdi",
+        "sprouts chaat"
+      ],
+      "vote": "dal makhani",
+      "decision": {
+        "choices": [
+          "dal makhani"
+        ],
+        "level": "strong",
+        "similarity": 0.857,
+        "margin": 0.245
+      },
+      "encoderMs": 2.2,
+      "decoderMs": 30.3
+    },
+    {
+      "id": 15,
+      "expected": "paneer butter masala",
+      "top": "paneer butter masala",
+      "labels": [
+        "chilli paneer",
+        "paneer biryani",
+        "paneer butter masala",
+        "paneer tikka salad"
+      ],
+      "vote": "chilli paneer",
+      "decision": {
+        "choices": [
+          "paneer butter masala",
+          "chilli paneer"
+        ],
+        "level": "ambiguous",
+        "similarity": 0.733,
+        "margin": 0.053
+      },
+      "encoderMs": 3.3,
+      "decoderMs": 34.1
+    },
+    {
+      "id": 16,
+      "expected": "paneer butter masala",
+      "top": "paneer butter masala",
+      "labels": [
+        "butter chicken",
+        "paneer biryani",
+        "paneer butter masala",
+        "rogan josh"
+      ],
+      "vote": "rogan josh",
+      "decision": {
+        "choices": [
+          "paneer butter masala"
+        ],
+        "level": "strong",
+        "similarity": 0.824,
+        "margin": 0.154
+      },
+      "encoderMs": 2.2,
+      "decoderMs": 31.5
+    },
+    {
+      "id": 17,
+      "expected": "pani puri",
+      "top": "bhel puri",
+      "labels": [
+        "bhel puri",
+        "chole bhature",
+        "egg biryani",
+        "pani puri"
+      ],
+      "vote": "pani puri",
+      "decision": {
+        "choices": [
+          "bhel puri",
+          "pani puri"
+        ],
+        "level": "ambiguous",
+        "similarity": 0.455,
+        "margin": 0.02
+      },
+      "encoderMs": 2.7,
+      "decoderMs": 31.1
+    },
+    {
+      "id": 18,
+      "expected": "pani puri",
+      "top": "pani puri",
+      "labels": [
+        "bhel puri",
+        "chole bhature",
+        "dabeli",
+        "pani puri"
+      ],
+      "vote": "chole bhature",
+      "decision": {
+        "choices": [
+          "pani puri"
+        ],
+        "level": "strong",
+        "similarity": 0.676,
+        "margin": 0.135
+      },
+      "encoderMs": 2.4,
+      "decoderMs": 29.4
+    },
+    {
+      "id": 19,
+      "expected": "bhel puri",
+      "top": "bhel puri",
+      "labels": [
+        "bhel puri",
+        "egg fried rice",
+        "lemon rice",
+        "sprouts chaat"
+      ],
+      "vote": "bhel puri",
+      "decision": {
+        "choices": [
+          "bhel puri"
+        ],
+        "level": "tentative",
+        "similarity": 0.697,
+        "margin": 0.05
+      },
+      "encoderMs": 3.2,
+      "decoderMs": 35.1
+    },
+    {
+      "id": 20,
+      "expected": "bhel puri",
+      "top": "bhel puri",
+      "labels": [
+        "bhel puri",
+        "egg biryani",
+        "lemon rice",
+        "rava upma"
+      ],
+      "vote": null,
+      "decision": {
+        "choices": [
+          "bhel puri"
+        ],
+        "level": "strong",
+        "similarity": 0.642,
+        "margin": 0.116
+      },
+      "encoderMs": 2.9,
+      "decoderMs": 45.8
+    },
+    {
+      "id": 21,
+      "expected": "vada pav",
+      "top": "vada pav",
+      "labels": [
+        "aloo paratha",
+        "dabeli",
+        "pav bhaji",
+        "vada pav"
+      ],
+      "vote": "vada pav",
+      "decision": {
+        "choices": [
+          "vada pav"
+        ],
+        "level": "strong",
+        "similarity": 0.69,
+        "margin": 0.074
+      },
+      "encoderMs": 3.1,
+      "decoderMs": 35.5
+    },
+    {
+      "id": 22,
+      "expected": "vada pav",
+      "top": "vada pav",
+      "labels": [
+        "aloo paratha",
+        "masala dosa",
+        "pav bhaji",
+        "vada pav"
+      ],
+      "vote": null,
+      "decision": {
+        "choices": [
+          "vada pav"
+        ],
+        "level": "strong",
+        "similarity": 0.626,
+        "margin": 0.168
+      },
+      "encoderMs": 2.3,
+      "decoderMs": 43.7
+    },
+    {
+      "id": 23,
+      "expected": "gulab jamun",
+      "top": "gulab jamun",
+      "labels": [
+        "chocolate brownie",
+        "gulab jamun",
+        "paneer butter masala",
+        "rasmalai"
+      ],
+      "vote": null,
+      "decision": {
+        "choices": [
+          "gulab jamun"
+        ],
+        "level": "strong",
+        "similarity": 0.607,
+        "margin": 0.122
+      },
+      "encoderMs": 2.4,
+      "decoderMs": 44.2
+    },
+    {
+      "id": 24,
+      "expected": "gulab jamun",
+      "top": "gulab jamun",
+      "labels": [
+        "fruit custard",
+        "gulab jamun",
+        "medu vada",
+        "veg manchurian"
+      ],
+      "vote": "veg manchurian",
+      "decision": {
+        "choices": [
+          "gulab jamun"
+        ],
+        "level": "strong",
+        "similarity": 0.64,
+        "margin": 0.131
+      },
+      "encoderMs": 2.6,
+      "decoderMs": 31.3
+    },
+    {
+      "id": 25,
+      "expected": "rasmalai",
+      "top": "rasmalai",
+      "labels": [
+        "gulab jamun",
+        "paneer biryani",
+        "paneer tikka salad",
+        "rasmalai"
+      ],
+      "vote": "gulab jamun",
+      "decision": {
+        "choices": [
+          "rasmalai"
+        ],
+        "level": "strong",
+        "similarity": 0.844,
+        "margin": 0.17
+      },
+      "encoderMs": 2.4,
+      "decoderMs": 36.5
+    },
+    {
+      "id": 26,
+      "expected": "rasmalai",
+      "top": "rasmalai",
+      "labels": [
+        "gulab jamun",
+        "idli sambar",
+        "kung pao chicken",
+        "rasmalai"
+      ],
+      "vote": null,
+      "decision": {
+        "choices": [
+          "rasmalai"
+        ],
+        "level": "strong",
+        "similarity": 0.676,
+        "margin": 0.25
+      },
+      "encoderMs": 2.4,
+      "decoderMs": 39.3
+    },
+    {
+      "id": 27,
+      "expected": "fruit custard",
+      "top": "fruit custard",
+      "labels": [
+        "fruit custard",
+        "gulab jamun",
+        "quinoa salad",
+        "rasmalai"
+      ],
+      "vote": "rasmalai",
+      "decision": {
+        "choices": [
+          "fruit custard",
+          "gulab jamun"
+        ],
+        "level": "ambiguous",
+        "similarity": 0.588,
+        "margin": 0.057
+      },
+      "encoderMs": 2.4,
+      "decoderMs": 44.5
+    },
+    {
+      "id": 28,
+      "expected": "fruit custard",
+      "top": "fruit custard",
+      "labels": [
+        "fruit custard",
+        "gulab jamun",
+        "quinoa salad",
+        "rasmalai"
+      ],
+      "vote": "rasmalai",
+      "decision": {
+        "choices": [
+          "fruit custard"
+        ],
+        "level": "strong",
+        "similarity": 0.918,
+        "margin": 0.389
+      },
+      "encoderMs": 2.4,
+      "decoderMs": 50.6
+    },
+    {
+      "id": 29,
+      "expected": "chocolate brownie",
+      "top": "chocolate brownie",
+      "labels": [
+        "bhel puri",
+        "chocolate brownie",
+        "gulab jamun",
+        "pani puri"
+      ],
+      "vote": "bhel puri",
+      "decision": {
+        "choices": [
+          "chocolate brownie",
+          "pani puri"
+        ],
+        "level": "ambiguous",
+        "similarity": 0.546,
+        "margin": 0.058
+      },
+      "encoderMs": 3.1,
+      "decoderMs": 31.8
+    },
+    {
+      "id": 30,
+      "expected": "chocolate brownie",
+      "top": "chocolate brownie",
+      "labels": [
+        "chocolate brownie",
+        "gulab jamun",
+        "medu vada",
+        "veg thali"
+      ],
+      "vote": null,
+      "decision": {
+        "choices": [
+          "chocolate brownie"
+        ],
+        "level": "strong",
+        "similarity": 0.689,
+        "margin": 0.251
+      },
+      "encoderMs": 2.2,
+      "decoderMs": 45.2
+    },
+    {
+      "id": 31,
+      "expected": "lemon rice",
+      "top": "lemon rice",
+      "labels": [
+        "bhel puri",
+        "lemon rice",
+        "schezwan fried rice",
+        "sprouts chaat"
+      ],
+      "vote": "bhel puri",
+      "decision": {
+        "choices": [
+          "lemon rice"
+        ],
+        "level": "strong",
+        "similarity": 0.672,
+        "margin": 0.265
+      },
+      "encoderMs": 2.8,
+      "decoderMs": 30.2
+    },
+    {
+      "id": 32,
+      "expected": "lemon rice",
+      "top": "lemon rice",
+      "labels": [
+        "bhel puri",
+        "egg fried rice",
+        "lemon rice",
+        "schezwan fried rice"
+      ],
+      "vote": null,
+      "decision": {
+        "choices": [
+          "lemon rice"
+        ],
+        "level": "strong",
+        "similarity": 0.849,
+        "margin": 0.258
+      },
+      "encoderMs": 2.7,
+      "decoderMs": 46.7
+    },
+    {
+      "id": 33,
+      "expected": "jeera rice",
+      "top": "jeera rice",
+      "labels": [
+        "jeera rice",
+        "mutton biryani",
+        "paneer biryani",
+        "veg dum biryani"
+      ],
+      "vote": null,
+      "decision": {
+        "choices": [
+          "jeera rice"
+        ],
+        "level": "strong",
+        "similarity": 0.665,
+        "margin": 0.196
+      },
+      "encoderMs": 2.9,
+      "decoderMs": 47.3
+    },
+    {
+      "id": 34,
+      "expected": "jeera rice",
+      "top": "jeera rice",
+      "labels": [
+        "bhel puri",
+        "egg fried rice",
+        "jeera rice",
+        "lemon rice"
+      ],
+      "vote": "bhel puri",
+      "decision": {
+        "choices": [
+          "jeera rice"
+        ],
+        "level": "strong",
+        "similarity": 0.663,
+        "margin": 0.089
+      },
+      "encoderMs": 2.6,
+      "decoderMs": 28.4
+    },
+    {
+      "id": 35,
+      "expected": "quinoa salad",
+      "top": "quinoa salad",
+      "labels": [
+        "chole bhature",
+        "grilled chicken bowl",
+        "kung pao chicken",
+        "quinoa salad"
+      ],
+      "vote": "quinoa salad",
+      "decision": {
+        "choices": [
+          "quinoa salad"
+        ],
+        "level": "strong",
+        "similarity": 0.777,
+        "margin": 0.264
+      },
+      "encoderMs": 3,
+      "decoderMs": 32.4
+    },
+    {
+      "id": 36,
+      "expected": "quinoa salad",
+      "top": "quinoa salad",
+      "labels": [
+        "bhel puri",
+        "masala dosa",
+        "mysore masala dosa",
+        "quinoa salad"
+      ],
+      "vote": "masala dosa",
+      "decision": {
+        "choices": [
+          "quinoa salad"
+        ],
+        "level": "strong",
+        "similarity": 0.687,
+        "margin": 0.263
+      },
+      "encoderMs": 2.5,
+      "decoderMs": 36.2
+    },
+    {
+      "id": 37,
+      "expected": "paneer biryani",
+      "top": "paneer biryani",
+      "labels": [
+        "jeera rice",
+        "mutton biryani",
+        "paneer biryani",
+        "paneer butter masala"
+      ],
+      "vote": null,
+      "decision": {
+        "choices": [
+          "paneer biryani",
+          "mutton biryani"
+        ],
+        "level": "ambiguous",
+        "similarity": 0.627,
+        "margin": 0.029
+      },
+      "encoderMs": 3.2,
+      "decoderMs": 43.8
+    },
+    {
+      "id": 38,
+      "expected": "paneer biryani",
+      "top": "paneer biryani",
+      "labels": [
+        "kadai paneer",
+        "paneer biryani",
+        "paneer butter masala",
+        "paneer tikka salad"
+      ],
+      "vote": "kadai paneer",
+      "decision": {
+        "choices": [
+          "paneer biryani"
+        ],
+        "level": "strong",
+        "similarity": 0.723,
+        "margin": 0.086
+      },
+      "encoderMs": 2.9,
+      "decoderMs": 35.8
+    },
+    {
+      "id": 39,
+      "expected": "butter chicken",
+      "top": "butter chicken",
+      "labels": [
+        "butter chicken",
+        "chettinad chicken",
+        "grilled chicken bowl",
+        "kung pao chicken"
+      ],
+      "vote": "butter chicken",
+      "decision": {
+        "choices": [
+          "butter chicken"
+        ],
+        "level": "strong",
+        "similarity": 0.737,
+        "margin": 0.21
+      },
+      "encoderMs": 2.5,
+      "decoderMs": 27
+    },
+    {
+      "id": 40,
+      "expected": "butter chicken",
+      "top": "butter chicken",
+      "labels": [
+        "butter chicken",
+        "chettinad chicken",
+        "kung pao chicken",
+        "prawn curry"
+      ],
+      "vote": "butter chicken",
+      "decision": {
+        "choices": [
+          "butter chicken"
+        ],
+        "level": "strong",
+        "similarity": 0.682,
+        "margin": 0.138
+      },
+      "encoderMs": 2.8,
+      "decoderMs": 27.5
+    },
+    {
+      "id": 41,
+      "expected": "egg fried rice",
+      "top": "egg fried rice",
+      "labels": [
+        "egg biryani",
+        "egg fried rice",
+        "schezwan fried rice",
+        "veg hakka noodles"
+      ],
+      "vote": null,
+      "decision": {
+        "choices": [
+          "egg fried rice"
+        ],
+        "level": "strong",
+        "similarity": 0.835,
+        "margin": 0.162
+      },
+      "encoderMs": 3.1,
+      "decoderMs": 45.6
+    },
+    {
+      "id": 42,
+      "expected": "egg fried rice",
+      "top": "egg fried rice",
+      "labels": [
+        "egg biryani",
+        "egg fried rice",
+        "schezwan fried rice",
+        "veg hakka noodles"
+      ],
+      "vote": "veg hakka noodles",
+      "decision": {
+        "choices": [
+          "egg fried rice"
+        ],
+        "level": "strong",
+        "similarity": 0.813,
+        "margin": 0.162
+      },
+      "encoderMs": 2.8,
+      "decoderMs": 34.6
+    },
+    {
+      "id": 43,
+      "expected": "veg hakka noodles",
+      "top": "veg hakka noodles",
+      "labels": [
+        "egg fried rice",
+        "kung pao chicken",
+        "veg hakka noodles",
+        "veg manchurian"
+      ],
+      "vote": "veg hakka noodles",
+      "decision": {
+        "choices": [
+          "veg hakka noodles"
+        ],
+        "level": "strong",
+        "similarity": 0.843,
+        "margin": 0.214
+      },
+      "encoderMs": 2.5,
+      "decoderMs": 36.4
+    },
+    {
+      "id": 44,
+      "expected": "veg hakka noodles",
+      "top": "veg hakka noodles",
+      "labels": [
+        "egg fried rice",
+        "fish fry",
+        "schezwan fried rice",
+        "veg hakka noodles"
+      ],
+      "vote": "egg fried rice",
+      "decision": {
+        "choices": [
+          "veg hakka noodles"
+        ],
+        "level": "strong",
+        "similarity": 0.744,
+        "margin": 0.204
+      },
+      "encoderMs": 6.5,
+      "decoderMs": 27.9
+    },
+    {
+      "id": 45,
+      "expected": "millet khichdi",
+      "top": "millet khichdi",
+      "labels": [
+        "dal makhani",
+        "idli sambar",
+        "medu vada",
+        "millet khichdi"
+      ],
+      "vote": "millet khichdi",
+      "decision": {
+        "choices": [
+          "millet khichdi"
+        ],
+        "level": "strong",
+        "similarity": 0.829,
+        "margin": 0.217
+      },
+      "encoderMs": 2.7,
+      "decoderMs": 32.9
+    },
+    {
+      "id": 46,
+      "expected": "millet khichdi",
+      "top": "millet khichdi",
+      "labels": [
+        "medu vada",
+        "millet khichdi",
+        "rava upma",
+        "sprouts chaat"
+      ],
+      "vote": "medu vada",
+      "decision": {
+        "choices": [
+          "millet khichdi"
+        ],
+        "level": "strong",
+        "similarity": 0.681,
+        "margin": 0.184
+      },
+      "encoderMs": 2.6,
+      "decoderMs": 34.2
+    },
+    {
+      "id": 47,
+      "expected": "sprouts chaat",
+      "top": "sprouts chaat",
+      "labels": [
+        "bhel puri",
+        "lemon rice",
+        "paneer tikka salad",
+        "sprouts chaat"
+      ],
+      "vote": null,
+      "decision": {
+        "choices": [
+          "sprouts chaat",
+          "lemon rice"
+        ],
+        "level": "ambiguous",
+        "similarity": 0.578,
+        "margin": 0.055
+      },
+      "encoderMs": 5.6,
+      "decoderMs": 42.3
+    },
+    {
+      "id": 48,
+      "expected": "sprouts chaat",
+      "top": "sprouts chaat",
+      "labels": [
+        "chole bhature",
+        "mysore masala dosa",
+        "paneer butter masala",
+        "sprouts chaat"
+      ],
+      "vote": "sprouts chaat",
+      "decision": {
+        "choices": [
+          "sprouts chaat"
+        ],
+        "level": "strong",
+        "similarity": 0.674,
+        "margin": 0.1
+      },
+      "encoderMs": 2.9,
+      "decoderMs": 36.8
+    }
+  ]
+}

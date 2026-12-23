@@ -1,5 +1,5 @@
 import { changeLimits, changeLine, findLine } from "./followup.js";
-import { inferDish, spelling } from "./understanding.js";
+import { inferDish, spelling, foodPhrase } from "./understanding.js";
 import { exclusions } from "./restrictions.js";
 import { suggestedSort } from "./rank.js";
 import { normalizeTurn, orderBy, refine, comparison } from "./dialogue.js";
@@ -136,6 +136,14 @@ async function interpret(t: string, emit: any) {
         prompt: t,
         abortSignal: AbortSignal.timeout(25000),
       });
+
+      const structured = plan.parse(result.output);
+      const literal = catalogueQuery(t);
+      const grounded =
+        structured.query && catalogueQuery(structured.query.toLowerCase());
+      // A cloud suggestion has to resolve to our catalogue. Explicit words
+      // take precedence and an inferred name still requires a selection.
+      if (structured.query && !grounded) throw Error("Unmapped query");
       emit({
         inference: model,
         ok: true,
@@ -144,8 +152,13 @@ async function interpret(t: string, emit: any) {
       });
       remote = true;
       a = Object.fromEntries(
-        Object.entries(result.output).filter(([, v]) => v != null),
+        Object.entries(structured).filter(([, v]) => v != null),
       );
+      a.query = literal ?? grounded ?? undefined;
+      if (!literal && grounded) {
+        a.choices = [grounded];
+        a.clarification = "Did you mean " + grounded + "?";
+      }
     } catch {
       emit({ inference: model, ok: false, ms: Date.now() - start });
     }
@@ -180,6 +193,19 @@ async function interpret(t: string, emit: any) {
     delete a.clarification;
   }
 
+  if (
+    /\b(?:recommend (?:something )?for me|based on my (?:past )?orders|personalized (?:picks|recommendations)|my taste|my preferences|something like my usual)\b/.test(
+      t,
+    )
+  ) {
+    if (meal || a.usual)
+      return {
+        blocked:
+          "Should I recommend an individual dish based on your orders, or search for this meal?",
+      };
+    a.personalized = true;
+    delete a.clarification;
+  }
   const requestedCity =
     t.match(
       /\b(?:in|to|at|from)\s+(bengaluru|bangalore|mumbai|bombay|delhi|hyderabad|pune|chennai)\b/,
@@ -225,8 +251,17 @@ async function interpret(t: string, emit: any) {
   }
   if (a.max_eta_minutes <= 0)
     a.clarification = "How many minutes can you allow for delivery?";
+  // In a preparation description, ingredients joined with “and” can
+  // describe the same dish. Never merge explicit portions or alternatives.
+  const ingredientList =
+    /\b(?:[a-z]+ and a (?:splash|dash|pinch|sprinkle|squeeze) of|(?:cooked|prepared|simmered|tossed|layered|stirred) (?:together|dum style|in a wok))\b/.test(
+      t,
+    ) &&
+    !/\b(?:one|two|three|four|five|both|separate|or|ya|\d+)\b/.test(
+      foodPhrase(t),
+    );
   const segments = t.split(
-    meal ? /\s+(?:or|ya)\s+/ : /\s+(?:or|ya|and|aur|&|\+)\s+/,
+    meal || ingredientList ? /\s+(?:or|ya)\s+/ : /\s+(?:or|ya|and|aur|&|\+)\s+/,
   );
   const parts = segments
     .map((text) => ({
@@ -276,34 +311,85 @@ async function interpret(t: string, emit: any) {
   if (
     !meal &&
     !a.usual &&
+    !a.personalized &&
     !a.choices &&
+    !a.clarification?.includes("every item") &&
     !remote &&
     a.quantity > 0 &&
     (!a.query ||
-      /^(rice|soup|bread|roll|salad|chicken|sandwich|chocolate)$/.test(
+      /^(rice|soup|bread|roll|salad|chicken|sandwich|chocolate|paneer|roti|dal|custard|noodles|chaat|chinese|dessert|south indian|north indian)$/.test(
         a.query,
       )) &&
     !/^(?:swap|replace|less spicy|kam teekha|under|below|within|at most|up to|without|avoid|no |only |make it|budget |[₹\d]+$)/.test(
       t,
     )
   ) {
-    const words = t
+    const words = foodPhrase(t)
       .replace(/[^a-z ]/g, " ")
       .trim()
       .split(/\s+/);
     const descriptive =
       words.length >= 3 &&
-      /\b(?:puffs?|puffed|crepes?|cakes?|stuffed|cottage|cheese|lentils?|crispy|crisp|crunchy|tangy|creamy|syrup|fudgy|gravy|steamed|filled|fried|bread|pancakes?|dumplings|porridge|noodle|soft|dessert|balls|buttery|chocolatey|chickpeas?|shells?|potato|rice|wok)\b/.test(
-        t,
+      /\b(?:puffs?|puffed|crepes?|cakes?|stuffed|cottage|cheese|lentils?|crispy|crisp|crunchy|tangy|creamy|syrup|fudgy|gravy|steamed|filled|fried|bread|pancakes?|dumplings|porridge|noodle|soft|dessert|balls|buttery|chocolatey|chickpeas?|shells?|potato|rice|wok|dumplings?|stuffing|spiced|pudding|fluffy|mashed|rounds?|bread|buns?|bowl|nuts?|noodles|yellow|sauce|water|creamy|roasted|fritters?|paratha|grilled|sweets?|sprouts?|bean|lentil|bread|stuffed|chutney|chocolate|patty|grains?|taste|savoury|yogurt|basmati|milk|rolls?|beans|puri|veggies|curry|cocoa|salad|coconut|quinoa|croquette|puris|doughnuts?|greens|seeds)\b/.test(
+        foodPhrase(t),
       );
-    const guess = descriptive ? await inferDish(t, emit) : undefined;
-    const suggestion = guess ?? (!a.query ? spelling(t) : undefined);
+    const categoryOnly =
+      a.query &&
+      (words.filter(
+        (w) =>
+          ![
+            "show",
+            "some",
+            "me",
+            "a",
+            "an",
+            "the",
+            "please",
+            "any",
+            "one",
+            "two",
+            "three",
+            "spicy",
+            "mild",
+            "veg",
+            "vegetarian",
+            "jain",
+            "find",
+            "get",
+            "for",
+            "north",
+            "south",
+            "in",
+            "today",
+          ].includes(w),
+      ).length < 2 ||
+        /^(?:desserts?|sweet|something sweet)$/.test(
+          foodPhrase(t).replace(/^(?:a |some |any )/, ""),
+        ));
+    const guess =
+      descriptive && !categoryOnly ? await inferDish(t, emit) : undefined;
+    if (guess && guess.choices.length === 2) {
+      a.choices = guess.choices;
+      a.clarification =
+        "Two dishes could fit. Did you mean " + a.choices.join(" or ") + "?";
+      return { filters: a, remote };
+    }
+    const suggestion =
+      guess?.choices[0] ?? (!a.query ? spelling(t) : undefined);
     if (suggestion && suggestion !== a.query) {
       a.choices = [suggestion];
       a.clarification =
         "Did you mean " +
         suggestion +
         "? Choose the dish to check local availability and your limits.";
+    } else if (
+      descriptive &&
+      !suggestion &&
+      !a.query &&
+      !/\b(?:food|something|anything|options?|dishes|meals?)\b/.test(t)
+    ) {
+      a.clarification =
+        "I’m unsure which dish you mean. Which dish or cuisine should I search for?";
     } else if (
       !a.query &&
       /^(?:order|get me|mangwa|add|i want|find) /.test(t) &&
@@ -344,8 +430,16 @@ export async function chat(
       throw Error("GUEST_MODE");
     const start = Date.now();
     const result = await c.callTool({ name, arguments: args });
-    emit({ tool: name, ms: Date.now() - start, ok: !result.isError });
-    if (result.isError) throw Error((result.content as any)[0].text);
+    const problem = result.isError
+      ? String((result.content as any)[0].text)
+      : undefined;
+    emit({
+      tool: name,
+      ms: Date.now() - start,
+      ok: !result.isError,
+      ...(problem && /^[A-Z_]{1,55}$/.test(problem) ? { code: problem } : {}),
+    });
+    if (problem) throw Error(problem);
     return result.structuredContent as any;
   };
   const review = async () => {
@@ -639,6 +733,7 @@ export async function chat(
             (previous.args.sort
               ? "Sorted by " + previous.args.sort + ". "
               : "Ranked using dish relevance, rating and ETA. ") +
+            (d.reason ? d.reason + " " : "") +
             (previous.failed ? "This is an alternative. " : "") +
             "Choose an option to review."
           );
@@ -851,7 +946,11 @@ export async function chat(
     }
     const m = t
       .replace(/^yes,? (but )?/, "")
-      .replace(/^do kar do$/, "make it two")
+      .replace(/^(?:do|two) kar do$/, "make it two")
+      .replace(
+        /^(one|three|four|five|six|seven|eight|nine|ten|\d+) kar do$/,
+        "make it $1",
+      )
       .replace(/^(?:set (?:the )?)?quantity (?:to )?(\d+)$/, "make it $1")
       .match(
         /^make it (two|one|three|four|five|six|seven|eight|nine|ten|\d+)(?:,? ((?:under|below|within|without|avoid|no|up to|at most) .+))?$|^quantity (d\d{4}) (\d+)$/,
@@ -1113,13 +1212,31 @@ export async function chat(
     } = retry
       ? { filters: retry, remote: false }
       : await interpret(from ? t.replace(from[0], "").trim() : t, emit);
-    if (blocked) return blocked;
+    if (blocked) {
+      emit({ decision: "clarify" });
+      return blocked;
+    }
     if (from) {
       const venue = venues.get(from[1]);
       if (!venue)
         return "I could not find that restaurant. Which other restaurant should I check?";
       args.restaurant_id = venue;
     }
+    emit({
+      decision: args.clarification
+        ? "clarify"
+        : args.personalized
+          ? "personalize"
+          : args.meal || args.pair
+            ? "plan"
+            : "search",
+      intent: {
+        quantity: args.quantity,
+        cap: args.max_price,
+        minutes: args.max_eta_minutes,
+        sort: args.sort,
+      },
+    });
     if (args.clarification && (!from || args.choices)) {
       if (
         !args.choices &&
@@ -1175,12 +1292,15 @@ export async function chat(
       : remote || args.meal
         ? t
         : await focus(t, emit);
+    if (guestSearch) delete args.personalized;
     const results = await call("search_restaurants", {
       ...args,
       meaning,
       for_cart: !guestSearch,
       limit: 6,
     });
+    if (results.ranking)
+      emit({ inference: "MiniLM ranking", ...results.ranking });
     const remember = (data: any, extra: any = {}) =>
       candidates.set(session, {
         args,
@@ -1419,6 +1539,7 @@ export async function chat(
     if (
       !guestSearch &&
       !args.usual &&
+      !args.personalized &&
       !retry &&
       /^(order |get me |mangwa )/.test(t) &&
       !from
@@ -1447,6 +1568,18 @@ export async function chat(
         " विकल्प मिले। " +
         results.dishes[0].name +
         " से शुरू करें? समीक्षा के लिए एक विकल्प चुनें।"
+      );
+    if (args.personalized)
+      return (
+        (results.personalizedOrders
+          ? "I checked " +
+            results.personalizedOrders +
+            (results.personalizedOrders === 1
+              ? " delivered personal order. "
+              : " delivered personal orders. ") +
+            results.dishes[0].reason
+          : "No eligible personal history yet. Here are matches ranked by relevance, rating and delivery time.") +
+        " Choose a dish to review."
       );
     if (args.usual)
       return (

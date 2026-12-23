@@ -1,3 +1,4 @@
+import { SessionReport, Experiments } from "./SessionReport.js";
 import { MealCards, Breakdown, Reliability } from "./MealCards.js";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -92,6 +93,7 @@ async function lines(r: Response, cb: (x: any) => void) {
   }
 }
 function Report() {
+  const [tab, select] = useState("Results");
   const [result, set] = useState<any>();
   const [attempt, retry] = useState(0);
   useEffect(() => {
@@ -126,87 +128,116 @@ function Report() {
   const s = result.summary;
   return (
     <>
-      <small>Recorded evaluation · {result.source}</small>
-      {result.revision && <small> · Tested build {result.revision}</small>}
-      {result.runningRevision && result.runningRevision !== result.revision && (
-        <p>
-          <small>Current deployment · {result.runningRevision}</small>
-        </p>
-      )}
-      <h3>
-        {s.passed}/{s.attempted} passed · {s.mode}
-      </h3>
-      <p>
-        {s.violations} detected violations · {s.meanCalls} calls per case ·{" "}
-        {Math.round(s.meanMs)} ms average · {s.p95Ms} ms p95 ·{" "}
-        {s.costUSD == null
-          ? "Cost unavailable"
-          : "USD " + s.costUSD + " API cost"}
-      </p>
-      {result.checkout && (
-        <section className="reliability" aria-label="Checkout checks">
-          <b>Checkout checks</b>
+      <div className="report-tabs" role="group" aria-label="Evaluation views">
+        {["Results", "Activity", "Experiments"].map((name) => (
+          <button
+            key={name}
+            aria-pressed={tab === name}
+            onClick={() => select(name)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      {tab === "Activity" ? (
+        <SessionReport
+          fetchData={async (clear) => {
+            if (clear) await json("/api/traces", undefined, "DELETE");
+            return json("/api/traces");
+          }}
+        />
+      ) : tab === "Experiments" ? (
+        <Experiments data={result.experiments} />
+      ) : (
+        <>
+          <small>Recorded evaluation · {result.source}</small>
+          {result.revision && <small> · Tested build {result.revision}</small>}
+          {result.runningRevision &&
+            result.runningRevision !== result.revision && (
+              <p>
+                <small>Current deployment · {result.runningRevision}</small>
+              </p>
+            )}
+          <h3>
+            {s.passed}/{s.attempted} passed · {s.mode}
+          </h3>
           <p>
-            Separate tests of explicit approval, saved restrictions and
-            replacements.
+            {s.violations} detected violations · {s.meanCalls} calls per case ·{" "}
+            {Math.round(s.meanMs)} ms average · {s.p95Ms} ms p95 ·{" "}
+            {s.costUSD == null
+              ? "Cost unavailable"
+              : "USD " + s.costUSD + " API cost"}
           </p>
-          <details>
-            <summary>
-              {result.checkout.passed}/{result.checkout.attempted} passed · View
-              checks
-            </summary>
-            {result.checkout.results.map((x: any) => (
-              <div className="row" key={x.name}>
-                <span>{x.name}</span>
-                <b>{x.passed ? "Pass" : "Fail"}</b>
-              </div>
-            ))}
-          </details>
-        </section>
-      )}
-      <Reliability data={result.repeated} extended={result.extended} />
-      {result.diagnostics?.length > 0 && (
-        <section className="reliability">
-          <b>Why five requests stayed incomplete</b>
-          <p>
-            No matching listings existed in the requested cities. Each test
-            checks both catalogue formats and then tries an explicitly selected
-            alternative and a separate profile where the dish exists. Both
-            results stay outside the original score.
-          </p>
-          {result.diagnostics.map((r: any) => (
+          {result.checkout && (
+            <section className="reliability" aria-label="Checkout checks">
+              <b>Checkout checks</b>
+              <p>
+                Separate tests of explicit approval, saved restrictions and
+                replacements.
+              </p>
+              <details>
+                <summary>
+                  {result.checkout.passed}/{result.checkout.attempted} passed ·
+                  View checks
+                </summary>
+                {result.checkout.results.map((x: any) => (
+                  <div className="row" key={x.name}>
+                    <span>{x.name}</span>
+                    <b>{x.passed ? "Pass" : "Fail"}</b>
+                  </div>
+                ))}
+              </details>
+            </section>
+          )}
+          <Reliability data={result.repeated} extended={result.extended} />
+          {result.diagnostics?.length > 0 && (
+            <section className="reliability">
+              <b>Why five requests stayed incomplete</b>
+              <p>
+                No matching listings existed in the requested cities. Each test
+                checks both catalogue formats and then tries an explicitly
+                selected alternative and a separate profile where the dish
+                exists. Both results stay outside the original score.
+              </p>
+              {result.diagnostics.map((r: any) => (
+                <details className="line" key={r.id}>
+                  <summary>
+                    Case {r.id} · {r.city} · {r.exactListings} of{" "}
+                    {r.localRecords} matching
+                  </summary>
+                  <p>{r.text}</p>
+                  <p>{r.originalReply}</p>
+                  <p>
+                    <b>Alternative</b> ·{" "}
+                    {r.adjustment === "None" ? "Same limits" : r.adjustment} ·{" "}
+                    {r.fallback.quantity} × {r.fallback.name} · ₹
+                    {r.fallback.total}
+                  </p>
+                  <p>
+                    <b>Separate test</b> · {r.control.city} · ₹{r.control.cap}{" "}
+                    cap · {r.control.quantity} × {r.control.dish} · ₹
+                    {r.control.total} ·{" "}
+                    {r.control.approvals === 2
+                      ? "two approvals"
+                      : "one approval"}
+                  </p>
+                </details>
+              ))}
+            </section>
+          )}
+          {result.rows.map((r: any) => (
             <details className="line" key={r.id}>
               <summary>
-                Case {r.id} · {r.city} · {r.exactListings} of {r.localRecords}{" "}
-                matching
+                Case {r.id} · {r.success ? "Pass" : "Incomplete"} · {r.ms} ms
               </summary>
-              <p>{r.text}</p>
-              <p>{r.originalReply}</p>
-              <p>
-                <b>Alternative</b> ·{" "}
-                {r.adjustment === "None" ? "Same limits" : r.adjustment} ·{" "}
-                {r.fallback.quantity} × {r.fallback.name} · ₹{r.fallback.total}
-              </p>
-              <p>
-                <b>Separate test</b> · {r.control.city} · ₹{r.control.cap} cap ·{" "}
-                {r.control.quantity} × {r.control.dish} · ₹{r.control.total} ·{" "}
-                {r.control.approvals === 2 ? "two approvals" : "one approval"}
-              </p>
+              <p>{r.reason || r.error}</p>
+              {r.turns.map((t: string, i: number) => (
+                <p key={i}>{t}</p>
+              ))}
             </details>
           ))}
-        </section>
+        </>
       )}
-      {result.rows.map((r: any) => (
-        <details className="line" key={r.id}>
-          <summary>
-            Case {r.id} · {r.success ? "Pass" : "Incomplete"} · {r.ms} ms
-          </summary>
-          <p>{r.reason || r.error}</p>
-          {r.turns.map((t: string, i: number) => (
-            <p key={i}>{t}</p>
-          ))}
-        </details>
-      ))}
     </>
   );
 }
@@ -826,6 +857,16 @@ function App() {
                   </p>
                   <Ideas pick={send} disabled={busy} />
                   <WeatherChoice key={p.city} city={p.city} send={send} />
+                  {!invite && (
+                    <button
+                      className="taste-pick"
+                      disabled={busy}
+                      onClick={() => send("Recommend for me")}
+                    >
+                      <Sparkles size={16} /> Recommend for me
+                      <small>Use my delivered orders</small>
+                    </button>
+                  )}
                   {usual && (
                     <button onClick={() => send("find my usual")}>
                       Find my usual · {usual.lines[0].name}
@@ -854,16 +895,22 @@ function App() {
                               ? " · " +
                                 (x.suggestion ?? "Uncertain") +
                                 " · similarity " +
-                                x.similarity
-                              : x.inference === "MiniLM preference"
-                                ? (x.sort
-                                    ? " · " + x.sort
-                                    : " · Ask for preference") +
-                                  " · similarity " +
-                                  x.similarity
-                                : x.focus
-                                  ? " · Ranked by “" + x.focus + "”"
-                                  : " · Ran"
+                                x.similarity +
+                                " · " +
+                                x.level +
+                                " · gap " +
+                                x.margin
+                              : x.inference === "FLAN-T5 choice"
+                                ? " · " + (x.suggestion ?? "No supported label")
+                                : x.inference === "MiniLM preference"
+                                  ? (x.sort
+                                      ? " · " + x.sort
+                                      : " · Ask for preference") +
+                                    " · similarity " +
+                                    x.similarity
+                                  : x.focus
+                                    ? " · Ranked by “" + x.focus + "”"
+                                    : " · Ran"
                             : " · Unavailable, using local fallback"}
                           <br />
                         </small>
@@ -922,6 +969,9 @@ function App() {
                               {d.name}
                             </b>
                             <small>
+                              {d.reason && (
+                                <span className="reason">{d.reason}</span>
+                              )}
                               {d.restaurant} · {d.veg_type} · spice{" "}
                               {d.spice_level}/5
                             </small>
