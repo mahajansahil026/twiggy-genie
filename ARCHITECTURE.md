@@ -1,5 +1,19 @@
 # Twiggy Genie architecture
 
+## Grounded interpretation and two-item plans
+
+[Understanding](understanding.ts) embeds short food descriptions with the existing quantized MiniLM encoder. Each description maps to a catalogue name. The best cosine similarity must reach 0.54 and beat the next dish by 0.06. These heuristic thresholds are not probabilities. Edit distance handles small spelling errors in a limited vocabulary. Suggested names require clarification before search. A description supplies no ingredient or allergy evidence.
+
+The eight MCP tools remain. `search_restaurants` accepts a `pair` of two named queries with separate quantities. Both searches use the profile, then [pair comparison](pairs.ts) groups results by restaurant and computes the cheapest, fastest and highest-rated eligible combinations. Each venue has 25 dishes. The ETA is the greater of the two independently calculated ETAs.
+
+```json
+{"pair":[{"query":"idli","quantity":2},{"query":"masala dosa","quantity":1}],"max_price":949,"allergens":["peanut"]}
+```
+
+On selection, `add_to_cart` with `operation: "pair"` takes `dish_id`, `quantity`, `companion_id`, `companion_quantity`, the returned `expected_version` and the same filters. The handler requires an empty basket. It stages both edits on a copy under the ordinary account lock. A failed second edit discards the copy. Only the completed basket is persisted, and checkout still needs a fresh preview and approval. External MCP clients must pass request-specific filters with the edit. The server enforces the stored profile on every path.
+
+The [diagnostic tests](feasibility.ts) compare both fixture formats and exercise real tool-mediated interactions. Their recorded comparisons are visible in Eval for explanation only. Expected answers never feed the live agent.
+
 The UI, MCP service and commerce handlers share a single Express process. The chat orchestrator uses HTTP even on the same machine. This exercises the protocol used by external clients. The order simulator never charges or dispatches anything.
 
 ~~~mermaid

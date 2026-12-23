@@ -16,7 +16,7 @@ async function loadEncoder() {
   });
 }
 let loading: ReturnType<typeof loadEncoder> | undefined;
-async function encode(texts: string[]) {
+export async function encode(texts: string[]) {
   const engine = await (loading ??= loadEncoder());
   return (await engine(texts, { pooling: "mean", normalize: true })).tolist();
 }

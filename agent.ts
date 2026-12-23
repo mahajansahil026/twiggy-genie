@@ -1,3 +1,4 @@
+import { inferDish, spelling } from "./understanding.js";
 import { exclusions } from "./restrictions.js";
 import { suggestedSort } from "./rank.js";
 import { normalizeTurn, orderBy, refine, comparison } from "./dialogue.js";
@@ -90,8 +91,8 @@ function catalogueQuery(t: string) {
   );
   if (match) return match;
   return t.match(
-    /chicken biryani|paneer biryani|prawn curry|egg fried rice|fried rice|south indian|north indian|dosa|paneer|pizza|biryani|dessert|chinese|burger|pasta|idli|dal|thali|roll|noodles|chaat|sandwich|salad|pav bhaji|ice cream|momos|tikka|chole|kebab|samosa|paratha|rice|roti|naan|soup|khichdi|vada|kulfi|gulab jamun|rajma|dhokla|chicken/,
-  )?.[0];
+    /\b(chicken biryani|paneer biryani|prawn curry|egg fried rice|fried rice|south indian|north indian|dosa|paneer|pizza|biryani|dessert|chinese|burger|pasta|idli|dal|thali|roll|noodles|chaat|sandwich|salad|pav bhaji|ice cream|momos|tikka|chole|kebab|samosa|paratha|rice|roti|naan|soup|khichdi|vada|kulfi|gulab jamun|rajma|dhokla|chicken|chocolate|brownie|rasmalai|custard|kathi roll|seafood|healthy|street food)(?:s|es)?\b/,
+  )?.[1];
 }
 async function interpret(t: string, emit: any) {
   if (
@@ -177,20 +178,13 @@ async function interpret(t: string, emit: any) {
       delete a.query;
     delete a.clarification;
   }
-  if (
-    t.startsWith("find ") &&
-    !meal &&
-    !a.usual &&
-    !a.query &&
-    !/\d|diet|vegetarian|veg|allerg|spicy/.test(t)
-  )
-    a = { ...a, query: t.slice(5), clarification: undefined };
+
   const requestedCity =
     t.match(
       /\b(?:in|to|at|from)\s+(bengaluru|bangalore|mumbai|bombay|delhi|hyderabad|pune|chennai)\b/,
     )?.[1] ??
     t.match(
-      /\b(?:in|deliver(?:ed)? to)\s+([a-z]+)(?=$|,| (?:under|below|within|without|before|please|for)\b)/,
+      /\b(?:in|deliver(?:ed)? to)\s+(?!(?:syrup|gravy|sauce|milk|chutney|butter|cream|oil|water|broth|pieces|total|advance|time|minutes|hours)\b)([a-z]+)(?=$|,| (?:under|below|within|without|before|please|for)\b)/,
     )?.[1];
   if (requestedCity)
     a.city =
@@ -230,27 +224,93 @@ async function interpret(t: string, emit: any) {
   }
   if (a.max_eta_minutes <= 0)
     a.clarification = "How many minutes can you allow for delivery?";
-  const options = [
-    ...new Set(
-      t
-        .split(meal ? /\s+(?:or|ya)\s+/ : /\s+(?:or|ya|and|aur|&)\s+/)
-        .map(catalogueQuery)
-        .filter((q): q is string => !!q),
-    ),
-  ];
-  if (options.length > 1) {
+  const segments = t.split(
+    meal ? /\s+(?:or|ya)\s+/ : /\s+(?:or|ya|and|aur|&|\+)\s+/,
+  );
+  const parts = segments
+    .map((text) => ({
+      query: catalogueQuery(text),
+      quantity: parsePeople(text) ?? 1,
+    }))
+    .filter((p) => p.query);
+  const options = [...new Set(parts.map((p) => p.query!))];
+  if (
+    !meal &&
+    parts.length > 0 &&
+    segments.some(
+      (part) =>
+        !catalogueQuery(part) &&
+        /^(?:(?:order|get me|bring me|add|i want) )?(?:an? |some |one |two |three |four |five |\d+ |coffee\b|tea\b|lassi\b|juice\b|soda\b|cola\b|wrap\b)/.test(
+          part,
+        ) &&
+        !/\b(?:budget|rating|minutes?|mins?|hours?|rupees|inr|rs|diet|allerg\w*|veg|jain|under|below|within|cap)\b/.test(
+          part.split(/\s+(?:under|below|within|with a budget)\s+/)[0],
+        ),
+    )
+  ) {
+    a.clarification =
+      "I couldn't match every item. Which single dish should I start with?";
+  } else if (options.length > 1) {
+    if (parts.some((p) => p.quantity < 1 || p.quantity > 100))
+      return { blocked: "How many portions of each dish, from 1 to 100?" };
     a.choices = options;
-    a.clarification = /\s(?:and|aur|&)\s/.test(t)
-      ? "I can add one dish at a time. Which should I start with, " +
-        options.join(" or ") +
-        "?"
-      : "Which would you prefer, " + options.join(" or ") + "?";
+    if (!meal && parts.length === 2 && !/\s(?:or|ya)\s/.test(t)) {
+      a.pair = parts;
+      a.clarification =
+        "Which should I look for, " +
+        options.join(", ") +
+        ", or both together at one restaurant?";
+    } else
+      a.clarification = "Which would you prefer, " + options.join(" or ") + "?";
   }
   if (/\bvegan\b/.test(t))
     return {
       blocked:
         "The catalogue has no verified vegan label. Would you like to change the request?",
     };
+  // A model or spelling guess can ask a question. It cannot stage an item.
+  if (
+    !meal &&
+    !a.usual &&
+    !a.choices &&
+    !remote &&
+    a.quantity > 0 &&
+    (!a.query ||
+      /^(rice|soup|bread|roll|salad|chicken|sandwich|chocolate)$/.test(
+        a.query,
+      )) &&
+    !/^(?:swap|replace|less spicy|kam teekha|under|below|within|at most|up to|without|avoid|no |only |make it|budget |[₹\d]+$)/.test(
+      t,
+    )
+  ) {
+    const words = t
+      .replace(/[^a-z ]/g, " ")
+      .trim()
+      .split(/\s+/);
+    const descriptive =
+      words.length >= 3 &&
+      /\b(?:puffs?|puffed|crepes?|cakes?|stuffed|cottage|cheese|lentils?|crispy|crisp|crunchy|tangy|creamy|syrup|fudgy|gravy|steamed|filled|fried|bread|pancakes?|dumplings|porridge|noodle|soft|dessert|balls|buttery|chocolatey|chickpeas?|shells?|potato|rice|wok)\b/.test(
+        t,
+      );
+    const guess = descriptive ? await inferDish(t, emit) : undefined;
+    const suggestion = guess ?? (!a.query ? spelling(t) : undefined);
+    if (suggestion && suggestion !== a.query) {
+      a.choices = [suggestion];
+      a.clarification =
+        "Did you mean " +
+        suggestion +
+        "? Choose the dish to check local availability and your limits.";
+    } else if (
+      !a.query &&
+      /^(?:order|get me|mangwa|add|i want|find) /.test(t) &&
+      !/\b(?:something|anything|food|meals?|snacks?|lunch|dinner|breakfast|kuch|options|dishes)\b/.test(
+        t,
+      )
+    ) {
+      a.clarification =
+        "I couldn't identify a dish in the catalogue. Which dish or cuisine should I look for?";
+    }
+  }
   return { filters: a, remote };
 }
 export async function chat(
@@ -332,19 +392,22 @@ export async function chat(
     const named = previous?.choices && catalogueQuery(t);
     // "Masala dosa" refines the "dosa" branch. Keep the specific query.
     const ordinal = t.match(
-      /^(?:(?:option|the) )?(first|second|third|[1-3])(?: one)?$/,
+      /^(?:(?:option|the) )?(first|second|third|[1-3])(?: one)?(?:,? ((?:under|below|within|at most|without|avoid|no|up to) .+))?$/,
     );
     const position =
       ordinal &&
       ({ first: 1, second: 2, third: 3 }[ordinal[1]] ?? Number(ordinal[1]));
-    const selected = position
-      ? previous?.choices?.[position - 1]
-      : named &&
-          previous.choices.some((q: string) =>
-            (" " + named + " ").includes(" " + q + " "),
-          )
-        ? named
-        : undefined;
+    const selected =
+      previous?.awaitingDish && catalogueQuery(t)
+        ? catalogueQuery(t)
+        : position
+          ? previous?.choices?.[position - 1]
+          : named &&
+              previous.choices.some((q: string) =>
+                (" " + named + " ").includes(" " + q + " "),
+              )
+            ? named
+            : undefined;
     const consent = /^(yes|confirm|haan|han|ha|place order|yes please)$/.test(
       t,
     );
@@ -362,7 +425,23 @@ export async function chat(
     // A clarification or replacement is still the same search. Parse any
     // new limits, then intersect them with the original filters and version.
     const replacement =
-      previous?.failed && !previous.args.meal && /^try .+ instead$/.test(t);
+      previous?.ids &&
+      !previous.meals &&
+      /^(?:actually,? )?(?:try |show me |find )?.+ instead$/.test(t) &&
+      !!catalogueQuery(t);
+    const both = t.match(
+      /^(?:both together|both please|both|the two together|dono)(?:,? ((?:under|below|within|at most|without|avoid|no|up to) .+))?$/,
+    );
+    if (previous?.pair && both) {
+      if (guestSearch) return "Open your own cart to compare both dishes.";
+      const delta = both[1]
+        ? await interpret(both[1], emit)
+        : { filters: {}, blocked: undefined };
+      if (delta.blocked) return delta.blocked;
+      if (delta.filters.query || delta.filters.choices)
+        return "Which two dishes should I compare?";
+      retry = { ...refine(previous.args, delta.filters), pair: previous.pair };
+    }
     const narrowing =
       /^(?:only |and |also |keep it |make it |show me )?(?:under|below|within|less than|up to|at most|without|no |avoid |bina |milder|mild|spicy|jain|vegetarian|rated |rating |at least |₹|\d+\s*(?:se kam|tak|minutes?|rupees|ke andar))/.test(
         t,
@@ -379,17 +458,32 @@ export async function chat(
       if (delta.blocked) return delta.blocked;
       const args = refine(previous.args, delta.filters);
       candidates.set(session, { ...previous, args });
-      emit({ actions: previous.choices });
-      return "Which would you prefer, " + previous.choices.join(" or ") + "?";
+      emit({
+        actions:
+          previous.pair && !guestSearch
+            ? [...previous.choices, "Both together"]
+            : previous.choices,
+      });
+      return previous.choices.length === 1
+        ? "Did you mean " + previous.choices[0] + "?"
+        : "Which would you prefer, " + previous.choices.join(" or ") + "?";
     }
     if (selected || replacement) {
-      const delta = await interpret(position ? selected : t, emit);
+      const delta = await interpret(
+        position ? selected + " " + (ordinal?.[2] ?? "") : t,
+        emit,
+      );
       if (delta.blocked) return delta.blocked;
       if (delta.filters.clarification) return delta.filters.clarification;
       const query = selected ?? delta.filters.query;
       if (!query) return "Which dish would you like instead?";
       retry = { ...refine(previous.args, delta.filters), query, offset: 0 };
-      if (parsePeople(t) != null) retry.quantity = delta.filters.quantity;
+      if (!position && parsePeople(t) != null)
+        retry.quantity = delta.filters.quantity;
+      else if (selected && previous.pair)
+        retry.quantity =
+          previous.pair.find((p) => p.query === selected)?.quantity ??
+          retry.quantity;
     }
     if (
       !retry &&
@@ -625,7 +719,7 @@ export async function chat(
       .replace(/^yes,? (but )?/, "")
       .replace(/^do kar do$/, "make it two")
       .match(
-        /^make it (two|one|three|\d+)(?:,? ((?:under|below|within|without|avoid|no|up to|at most) .+))?$|^quantity (d\d{4}) (\d+)$/,
+        /^make it (two|one|three|four|five|six|seven|eight|nine|ten|\d+)(?:,? ((?:under|below|within|without|avoid|no|up to|at most) .+))?$|^quantity (d\d{4}) (\d+)$/,
       );
     let editRules = {};
     if (m?.[2]) {
@@ -684,8 +778,9 @@ export async function chat(
             : null;
       if (!line) return "Which item should I change?";
       if (m) {
-        const quantity =
-          ({ one: 1, two: 2, three: 3 } as any)[m[1]] ?? Number(m[4] ?? m[1]);
+        const quantity = m[4]
+          ? Number(m[4])
+          : (parsePeople("for " + m[1]) ?? Number.NaN);
         if (!Number.isInteger(quantity) || quantity > 100)
           return "Choose a quantity from 1 to 100, or zero to remove it.";
         await call("add_to_cart", {
@@ -763,7 +858,13 @@ export async function chat(
       if (!selected) return "Please request a fresh meal comparison.";
       await call("add_to_cart", {
         ...previous.args,
-        operation: "meal",
+        operation: previous.args.pair ? "pair" : "meal",
+        ...(previous.args.pair
+          ? {
+              quantity: selected.lines[0].quantity,
+              companion_quantity: selected.lines[1].quantity,
+            }
+          : {}),
         dish_id: selected.lines[0].id,
         companion_id: selected.lines[1]?.id,
         expected_version: previous.version,
@@ -772,7 +873,7 @@ export async function chat(
     }
     const pick = t.match(/^add (d\d{4})$/);
     const index = t.match(
-      /^(?:choose |option |alternative |pick |add |the )?(first|second|third|[1-6])(?: one| option)?$/,
+      /^(?:choose |option |alternative |pick |add |the )?(first|second|third|[1-6])(?: one| option)?(?:,? ((?:under|below|within|at most|without|avoid|no|up to|only if) .+))?$/,
     );
     if (!retry && (pick || index)) {
       const pos = index
@@ -781,8 +882,24 @@ export async function chat(
       const key = pick ? pick[1].toUpperCase() : previous?.ids?.[pos];
       if (!key || !previous?.ids?.includes(key))
         return "Please search again to refresh this selection.";
+      let selection = previous.args;
+      if (index?.[2]) {
+        const delta = await interpret(index[2], emit);
+        if (delta.blocked) return delta.blocked;
+        const f = delta.filters;
+        if (
+          f.city ||
+          f.query ||
+          f.choices ||
+          f.max_price < 1 ||
+          f.max_eta_minutes < 1 ||
+          !(f.diet || f.allergens?.length || f.max_price || f.max_eta_minutes)
+        )
+          return "Which budget, time or exclusion should I apply to this option?";
+        selection = refine(previous.args, f);
+      }
       await call("add_to_cart", {
-        ...previous.args,
+        ...selection,
         dish_id: key,
         expected_version: previous.version,
       });
@@ -808,17 +925,44 @@ export async function chat(
       : await interpret(from ? t.replace(from[0], "").trim() : t, emit);
     if (blocked) return blocked;
     if (args.clarification && (!from || args.choices)) {
-      if (args.choices) {
-        const { choices, clarification, query, ...filters } = args;
+      if (
+        !args.choices &&
+        args.quantity > 0 &&
+        args.quantity <= 100 &&
+        !(args.max_eta_minutes <= 0) &&
+        !(args.max_price <= 0)
+      ) {
+        const { clarification, query, ...filters } = args;
         const current = await call("view_cart");
         candidates.set(session, {
-          choices,
+          awaitingDish: true,
           args: filters,
           version: current.version,
           meaning: t,
         });
-        emit({ actions: choices });
-        if (hi) return "आप क्या पसंद करेंगे, " + choices.join(" या ") + "?";
+      }
+      if (args.choices) {
+        const { choices, clarification, query, pair, ...filters } = args;
+        const current = await call("view_cart");
+        candidates.set(session, {
+          choices,
+          pair,
+          args: filters,
+          version: current.version,
+          meaning: t,
+        });
+        emit({
+          actions:
+            pair && !guestSearch
+              ? [...choices, "Both together"]
+              : choices.length === 1
+                ? [...choices, "No"]
+                : choices,
+        });
+        if (pair && guestSearch)
+          return "Which single dish should I look for in guest mode?";
+        if (hi && !pair && choices.length > 1)
+          return "आप क्या पसंद करेंगे, " + choices.join(" या ") + "?";
       }
       return args.clarification;
     }
@@ -858,6 +1002,37 @@ export async function chat(
       });
     if (retry && results.version !== previous.version)
       return "Cart or profile changed. Please search again.";
+    if (args.pair) {
+      if (!results.count) {
+        const { pair, ...filters } = args;
+        const choices = pair.map((p) => p.query);
+        candidates.set(session, {
+          choices,
+          pair,
+          args: filters,
+          meaning,
+          version: results.version,
+        });
+        emit({ actions: [...choices, "No"] });
+        return (
+          results.explanation +
+          " Would you like to search for one dish instead?"
+        );
+      }
+      remember(results, { meals: results.meals });
+      emit({
+        meals: results.meals,
+        stats: results.meal_stats,
+        mealKind: "pair",
+      });
+      return (
+        "I found " +
+        results.count +
+        " combinations within ₹" +
+        results.meal_stats.cap +
+        ". Each plan comes from one restaurant. Choose a plan to review both quantities."
+      );
+    }
     if (args.meal) {
       remember(results, { meals: results.meals, failed: !results.count });
       emit({
@@ -900,7 +1075,10 @@ export async function chat(
       if (args.usual)
         return "I couldn't find an eligible dish from your last delivered personal order. What would you like to search for?";
       const b = results.breakdown;
-      const reason = explain(b, args.query);
+      const reason =
+        (b.matched && args.query
+          ? "For “" + args.query + "” in " + b.city + ". "
+          : "") + explain(b, args.query);
       emit({ breakdown: b });
       const actions: string[] = [];
       if (b.fastest && b.minutes && b.fastest > b.minutes)
@@ -919,6 +1097,7 @@ export async function chat(
         ? await call("search_restaurants", {
             ...args,
             query: undefined,
+            alternative_for: args.query,
             meaning,
             for_cart: !guestSearch,
             limit: 3,
@@ -933,9 +1112,16 @@ export async function chat(
           alternatives: true,
           actions: [...actions, "No"],
         });
+        const differentKind =
+          /dessert|rasmalai|chocolate|custard|jamun|sweets?/.test(
+            args.query ?? "",
+          ) && alt.dishes.every((d) => d.cuisine !== "Desserts");
         return (
           reason +
-          " These alternatives keep your quantity and limits. Would you like one? Select a dish or type “option 1”."
+          (differentKind
+            ? " Only savory alternatives are shown."
+            : " These alternatives keep your quantity and limits.") +
+          " Would you like one? Select a dish or type “option 1”."
         );
       }
       if (
@@ -956,6 +1142,43 @@ export async function chat(
           alt.breakdown.fastest +
           " minutes. Would you like to search without the dish name first?"
         );
+      }
+      // Show a concrete, optional route forward. Only a new user action can change the search.
+      if (
+        !actions.length &&
+        args.query &&
+        !alt.count &&
+        alt.breakdown?.cheapest &&
+        !alt.breakdown.budget &&
+        !b.spent
+      ) {
+        const unit = alt.breakdown.cheapest / args.quantity;
+        const affordable = Math.floor(b.cap / unit);
+        const context = reason + " " + explain(alt.breakdown, undefined);
+        if (affordable > 0 && affordable < args.quantity) {
+          const action = "Try " + affordable;
+          emit({ actions: [action, "No"] });
+          return (
+            context +
+            " Would you like to look for up to " +
+            affordable +
+            " portions of a different dish at the same budget?"
+          );
+        }
+        if (
+          args.max_price != null &&
+          b.cap === args.max_price &&
+          unit <= alt.breakdown.profile_budget
+        ) {
+          const total = alt.breakdown.cheapest;
+          emit({ actions: ["Budget " + total, "No"] });
+          return (
+            context +
+            " Would you consider different dishes with a new total limit of ₹" +
+            total +
+            "?"
+          );
+        }
       }
       const altWhy = args.query ? explain(alt.breakdown, undefined) : "";
       return (

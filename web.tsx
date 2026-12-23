@@ -113,6 +113,37 @@ function Report() {
           : "USD " + s.costUSD + " API cost"}
       </p>
       <Reliability data={result.repeated} extended={result.extended} />
+      {result.diagnostics?.length > 0 && (
+        <section className="reliability">
+          <b>Why five requests stayed incomplete</b>
+          <p>
+            The original cities had no matching listings. These separate sandbox
+            tests compare the CSV and JSON, then try a user-approved alternative
+            and a fresh profile where the dish exists. Neither changes the score
+            above.
+          </p>
+          {result.diagnostics.map((r: any) => (
+            <details className="line" key={r.id}>
+              <summary>
+                Case {r.id} · {r.city} · {r.exactListings} of {r.localRecords}{" "}
+                matching
+              </summary>
+              <p>{r.text}</p>
+              <p>{r.originalReply}</p>
+              <p>
+                <b>Alternative</b> ·{" "}
+                {r.adjustment === "None" ? "Same limits" : r.adjustment} ·{" "}
+                {r.fallback.quantity} × {r.fallback.name} · ₹{r.fallback.total}
+              </p>
+              <p>
+                <b>Separate test</b> · {r.control.city} · ₹{r.control.cap} cap ·{" "}
+                {r.control.quantity} × {r.control.dish} · ₹{r.control.total} ·{" "}
+                {r.control.approvals === 2 ? "two approvals" : "one approval"}
+              </p>
+            </details>
+          ))}
+        </section>
+      )}
       {result.rows.map((r: any) => (
         <details className="line" key={r.id}>
           <summary>
@@ -757,15 +788,20 @@ function App() {
                         <small key={j}>
                           {x.inference} · {x.ms} ms{" "}
                           {x.ok
-                            ? x.inference === "MiniLM preference"
-                              ? (x.sort
-                                  ? " · " + x.sort
-                                  : " · Ask for preference") +
+                            ? x.inference === "MiniLM dish"
+                              ? " · " +
+                                (x.suggestion ?? "Uncertain") +
                                 " · similarity " +
                                 x.similarity
-                              : x.focus
-                                ? " · Ranked by “" + x.focus + "”"
-                                : " · Ran"
+                              : x.inference === "MiniLM preference"
+                                ? (x.sort
+                                    ? " · " + x.sort
+                                    : " · Ask for preference") +
+                                  " · similarity " +
+                                  x.similarity
+                                : x.focus
+                                  ? " · Ranked by “" + x.focus + "”"
+                                  : " · Ran"
                             : " · Unavailable, using local fallback"}
                           <br />
                         </small>

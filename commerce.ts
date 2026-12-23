@@ -1,4 +1,5 @@
 import { mealType, planMeals, validPair, course } from "./meals.js";
+import { pairRequest, comparePair } from "./pairs.js";
 import { rank } from "./rank.js";
 import { z } from "zod";
 import {
@@ -30,6 +31,7 @@ const filters = rules.extend({
   sort: z.enum(["fastest", "cheapest", "rating"]).optional(),
   offset: z.number().int().min(0).max(3000).optional(),
   meaning: z.string().max(600).optional(),
+  alternative_for: z.string().max(100).optional(),
   query: z.string().max(100).optional(),
   cuisine: id.optional(),
   min_rating: z.number().optional(),
@@ -38,20 +40,24 @@ const filters = rules.extend({
 });
 export const specs: any = {
   search_restaurants: [
-    "Search dish names and cuisines, or supply an exact numbered restaurant name. Get eligible dishes and a filter breakdown. Optional sort is cheapest, fastest or rating. Use offset for more results. Set meal for combination search, quantity per course, max_price for the combined INR cap. Split meals need two separate approvals. Pass dietary restrictions again when adding. Use usual=true to look up the first dish of the latest delivered personal order, rechecked against current restrictions.",
-    filters.extend({ usual: z.boolean().optional() }),
+    "Search dish names and cuisines, or supply an exact numbered restaurant name. Get eligible dishes and a filter breakdown. Optional sort is cheapest, fastest or rating. Use offset for more results. Set meal for combination search, quantity per course, max_price for the combined INR cap. Split meals need two separate approvals. Set pair to two named queries with separate quantities for single-restaurant combinations. Pass dietary restrictions again when adding. Use usual=true to look up the first dish of the latest delivered personal order, rechecked against current restrictions.",
+    filters.extend({
+      usual: z.boolean().optional(),
+      pair: pairRequest.optional(),
+    }),
   ],
   get_menu: [
     "List eligible dishes. Pass replace_dish_id to compare hypothetical cart totals and ETAs. Use returned version as expected_version on swap.",
     filters.extend({ restaurant_id: id, replace_dish_id: id.optional() }),
   ],
   add_to_cart: [
-    "Add one item or set quantity, remove, clear or swap. Supply request restrictions on adds. For swap specify replace_dish_id. For a quoted meal send operation meal, meal type, main dish_id, companion_id, quantity, expected_version and restrictions. After a split main is placed, use continue_meal for a second preview only on request.",
+    "Add one item or set quantity, remove, clear or swap. Supply request restrictions on adds. For swap specify replace_dish_id. For a quoted pair use operation pair with dish_id, quantity, companion_id, companion_quantity, expected_version and restrictions. For a quoted meal send operation meal, meal type, main dish_id, companion_id, quantity, expected_version and restrictions. After a split main is placed, use continue_meal for a second preview only on request.",
     rules.extend({
       dish_id: id.optional(),
       quantity: num.max(100).optional(),
       meal: mealType.optional(),
       companion_id: id.optional(),
+      companion_quantity: num.max(100).optional(),
       operation: z
         .enum([
           "add",
@@ -60,6 +66,7 @@ export const specs: any = {
           "remove",
           "clear",
           "meal",
+          "pair",
           "continue_meal",
           "dismiss_meal",
         ])
@@ -171,6 +178,7 @@ export async function search(p: any, a: any, state?: any, usualDish?: string) {
   const quantity = a.quantity ?? 1;
   const stats = {
     city: p.city,
+    profile_budget: p.budget,
     matched: 0,
     open: 0,
     diet: 0,
@@ -267,6 +275,24 @@ export async function search(p: any, a: any, state?: any, usualDish?: string) {
       a.id.localeCompare(b.id),
   );
   await rank(a.meaning, results);
+  // Optional fallback ordering only, after every hard filter. Prefer the
+  // same kind of food, then promote one example of each distinct dish.
+  if (a.alternative_for && !a.sort) {
+    const sweet =
+      /\b(?:desserts?|rasmalai|chocolate|custard|chikki|jamun|cake|brownie|sweets?|ice cream|kulfi)\b/i.test(
+        a.alternative_for,
+      );
+    const kind = (d: any) => Number((course(d) === "dessert") !== sweet);
+    results.sort((x, y) => kind(x) - kind(y));
+    const seen = new Set<string>();
+    const score = new Map<string, number>();
+    for (const d of results) {
+      const key = d.name.split(" (")[0];
+      score.set(d.id, 2 * kind(d) + Number(seen.has(key)));
+      seen.add(key);
+    }
+    results.sort((x, y) => score.get(x.id)! - score.get(y.id)!);
+  }
   // Stable sort on the entire eligible pool. Semantic rank breaks ties.
   if (a.sort === "fastest") results.sort((x, y) => x.eta - y.eta);
   if (a.sort === "cheapest") results.sort((x, y) => x.total - y.total);
@@ -377,6 +403,30 @@ export function edit(s: any, a: any) {
       quantity: next.quantity,
     });
     demand(result.total === next.total, "STALE_CART");
+    return result;
+  }
+  if (op === "pair") {
+    demand(!Object.keys(s.cart).length, "MEAL_REQUIRES_EMPTY_CART");
+    demand(
+      a.expected_version !== undefined &&
+        a.companion_quantity &&
+        a.quantity &&
+        key !== a.companion_id,
+      "INVALID_MEAL",
+    );
+    // Both edits happen under the same row lock. No intermediate write.
+    const working = structuredClone(s);
+    edit(working, { ...a, operation: "add" });
+    const result = edit(working, {
+      ...a,
+      expected_version: working.version,
+      operation: "add",
+      dish_id: a.companion_id,
+      quantity: a.companion_quantity,
+    });
+    // Commit the complete state, including invalidation of an old preview.
+    for (const k of Object.keys(s)) if (!Object.hasOwn(working, k)) delete s[k];
+    Object.assign(s, working);
     return result;
   }
   if (op === "meal") {
@@ -520,6 +570,33 @@ export async function run(owner: string, name: string, args: any) {
   }
   if (["search_restaurants", "get_menu"].includes(name)) {
     const s = await stateFor(owner);
+    if (a.pair) {
+      demand(!a.meal && !a.usual && !a.query, "INVALID_SEARCH");
+      demand(!Object.keys(s.cart).length, "MEAL_REQUIRES_EMPTY_CART");
+      const lists = await Promise.all(
+        a.pair.map((part: any) =>
+          search(
+            s.profile,
+            {
+              ...a,
+              ...part,
+              limit: menu.length,
+              offset: 0,
+              meaning: undefined,
+            },
+            s,
+          ),
+        ),
+      );
+      return {
+        ...comparePair(
+          lists[0].dishes,
+          lists[1].dishes,
+          Math.min(a.max_price ?? Infinity, s.profile.budget),
+        ),
+        version: s.version,
+      };
+    }
     // History is opt-in. Only the dish ID feeds the current search.
     if (a.usual) {
       demand(!a.meal, "INVALID_SEARCH");

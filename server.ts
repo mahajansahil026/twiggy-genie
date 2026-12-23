@@ -59,6 +59,9 @@ app.get("/api/report", (_, res) => {
       source: hostedReport ? "Railway · Singapore" : "Local benchmark",
       repeated: report("repeated")?.summary ?? null,
       extended: report("challenges")?.summary ?? null,
+      diagnostics: existsSync("reports/feasibility.json")
+        ? JSON.parse(readFileSync("reports/feasibility.json", "utf8")).rows
+        : [],
     });
   if (hostedReport) snapshot = json;
   res.type("json").send(json);

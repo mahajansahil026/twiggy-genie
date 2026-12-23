@@ -179,6 +179,23 @@ export function normalizeTurn(message: string) {
       /\b(ek|one|do|two|teen|three|chaar|four|paanch|five) (?:sau|hundred)\b/g,
       (_, n) => String(100 * hundreds[n]),
     )
+    .replace(
+      /\b([1-9]00) (?:and )?(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](one|two|three|four|five|six|seven|eight|nine))?\b/g,
+      (_, n, tens, unit) =>
+        String(
+          Number(n) +
+            10 *
+              "zero ten twenty thirty forty fifty sixty seventy eighty ninety"
+                .split(" ")
+                .indexOf(tens) +
+            Math.max(
+              0,
+              "zero one two three four five six seven eight nine"
+                .split(" ")
+                .indexOf(unit),
+            ),
+        ),
+    )
     .replace(/\b(?:a )?quarter (?:of )?an hour\b/g, "15 minutes")
     .replace(/\bhalf (?:an )?hour\b/g, "30 minutes")
     .replace(
@@ -195,7 +212,23 @@ export function normalizeTurn(message: string) {
     .replace(/\bspicy nahi\b/g, "not spicy")
     .replace(/\b(?:mujhe|please)\s+(?=(?:one|two|three|four|five|\d+) )/g, "")
     .replace(/\b(?:pehla|pehli) option\b/g, "option 1")
-    .replace(/\bdusra option\b/g, "option 2");
+    .replace(/\bdusra option\b/g, "option 2")
+    .replace(/\bnew delhi\b/g, "delhi")
+    .replace(
+      /\bfor (?:the )?(two|three|four|five|six|\d+) of us\b/g,
+      "for $1 people",
+    )
+    .replace(/\b(?:dho?sa|dosai)\b/g, "dosa")
+    .replace(/\b(?:panir|paneeer)\b/g, "paneer")
+    .replace(/\bbir[iy]y?ani(s?)\b/g, "biryani$1")
+    .replace(
+      /^(?:actually,? )?(?:(?:please |(?:could|can|would) you (?:please )?))?(?:change (?:it|that) to|make (?:it|that)) (?:just )?(one|two|three|four|five|six|seven|eight|nine|ten|\d+)(?: portions?| plates?)?(?: please)?(?=$|,? (?:under|below|within|without|avoid|no|up to|at most) )/,
+      (_, n) => "make it " + n,
+    )
+    .replace(
+      /^((?:the )?(?:first|second|third|option [1-6])(?: one)?) please$/,
+      "$1",
+    );
   return { t, hindi, unknown: /[\u0900-\u097f]/.test(t) };
 }
 export function orderBy(t: string) {

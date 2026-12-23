@@ -30,6 +30,9 @@ try {
     if (width === 1280) {
       await tap("Eval");
       await p.getByText(/\d+\/40 passed/).waitFor();
+      await p.getByText("Why five requests stayed incomplete").waitFor();
+      await p.getByText(/Case 5 · Pune · 0 of 500 matching/).click();
+      await p.getByText(/Hyderabad.*Paneer Biryani.*two approvals/).waitFor();
       if (process.env.BASE?.includes(".up.railway.app"))
         await p
           .getByText("Recorded evaluation · Railway · Singapore")
@@ -222,6 +225,31 @@ try {
     );
     await context.close();
   }
+  // Fresh browser session, no saved cart or assumptions about prior results.
+  const language = await b.newPage({ viewport: { width: 390, height: 840 } });
+  await language.goto(process.env.BASE || "http://127.0.0.1:4317");
+  const clickAction = async (name) =>
+    language.getByRole("button", { name, exact: true }).click();
+  const ask = async (text) => {
+    await language.waitForSelector("button[aria-label=Send]:enabled");
+    await language.getByLabel("Message Genie").fill(text);
+    await clickAction("Send");
+  };
+  await clickAction("Try the demo");
+  await ask("I am craving steamed rice cakes with lentil soup");
+  await language.getByText(/Did you mean idli sambar/).waitFor();
+  assert.equal(await language.getByText("Yes, confirm").count(), 0);
+  await clickAction("idli sambar");
+  await language.locator("article").last().locator(".dish").first().waitFor();
+  await ask("one idli and one dosa under 500");
+  await clickAction("Both together");
+  await language.getByText(/cheapest combination|couldn't find both/).waitFor();
+  assert.equal(await language.getByText("Yes, confirm").count(), 0);
+  await clickAction("No");
+  await language.close();
+  console.log(
+    "PASS mobile food description, confirmed interpretation and blocked over-budget pair",
+  );
   const host = await b.newPage({ viewport: { width: 1280, height: 860 } });
   const guest = await b.newPage({ viewport: { width: 390, height: 850 } });
   const tap = (page, name) =>

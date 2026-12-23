@@ -4,6 +4,24 @@
 
 A simulated food-ordering assistant for six Indian cities. Use the React chat or an authenticated MCP client. All orders stay in the simulation. There is no payment or delivery integration.
 
+## Understanding a request
+
+Try **I am craving steamed rice cakes with lentil soup**. MiniLM suggests **idli sambar**. Choose the suggested name to check local availability. Select a listing to review. **Order masla dosaa under 300** demonstrates spelling correction.
+
+Try **two idlis and one masala dosa under ₹950** in an empty Bengaluru vegetarian cart with a profile budget of ₹950. Choose **Both together**. Each card shows a single restaurant, two separate quantities, the combined price and the later ETA. Select a plan and review before saying **yes**. A ₹500 profile still caps the plan at ₹500.
+
+### Why the sample score is 35/40
+
+The five incomplete requests have zero matching listings in their original cities, including closed venues. The [diagnostic run](reports/feasibility.json) compares CSV with JSON and tests five explicit alternatives and five independent positive controls. The original evaluator and sample inputs are unchanged.
+
+| Request | Obstacle | Separate control |
+|---|---|---|
+| 5 · Ten paneer biryanis in Pune | No listing. Ten of even the cheapest eligible item cost ₹920. The ₹400 profile also prevents a checkout over ₹2,000. | Hyderabad, ₹5,000 budget. Two approvals. |
+| 15 and 29 · Chicken biryani for two | No matching listings in Delhi or Pune. | Mumbai and Chennai with the same quantity and diet. |
+| 20 and 34 · Vegetarian dessert under ₹150 without tree nuts | Mumbai and Hyderabad have no dessert listings. The cheapest eligible alternative in Hyderabad costs ₹184. | Bengaluru and Delhi with the same price, diet and exclusions. |
+
+Run `npm run test:understanding` for 30 language and cart checks and `npm run test:feasibility` for the five cases. These use the same `BASE` as the evaluator. Their outputs default to `data/diagnostics/`. The diagnostic script explicitly selects alternatives. Genie never moves a user to a test city or changes their profile.
+
 ## Phase 6 • Try the final build
 
 [Step-by-step rehearsal](PHASE6-WALKTHROUGH.md) · [Final submission](SUBMISSION.md) · [Public availability](https://github.com/mahajansahil026/twiggy-genie/actions/workflows/availability.yml) · [24 additional tests](phase6.ts)

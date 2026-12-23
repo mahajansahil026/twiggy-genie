@@ -19,6 +19,8 @@ jobs:
           npm run sandbox &
           for i in {1..60}; do curl -fsS http://127.0.0.1:4318/health && break || sleep 1; done
           npm test
+          npm run test:understanding
+          npm run test:feasibility
           npm run eval
           node -e "const r=require('./reports/results.json').summary;if(r.attempted!==40||r.violations||r.passed<35||!r.inferenceCalls||r.inferenceFailures)process.exit(1)"
           npm run reliability

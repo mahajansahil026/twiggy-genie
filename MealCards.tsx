@@ -49,7 +49,7 @@ export function MealCards({
             <div className="course" key={d.id}>
               <div>
                 <b>
-                  {meal.quantity} × {d.name}
+                  {d.quantity ?? meal.quantity} × {d.name}
                 </b>
                 <small>
                   {d.restaurant} · <Clock /> {d.eta} min
@@ -59,7 +59,7 @@ export function MealCards({
                   {d.allergens.join(", ") || "No listed allergens"}
                 </small>
               </div>
-              <strong>₹{d.price * meal.quantity}</strong>
+              <strong>₹{d.price * (d.quantity ?? meal.quantity)}</strong>
             </div>
           ))}
           <div className="row">

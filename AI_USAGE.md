@@ -1,5 +1,9 @@
 # AI usage log
 
+## Language and feasibility audit
+
+Codex helped test paraphrases, implement MiniLM clarification, compare two dishes at one venue and reproduce the five incomplete requests. An initial spelling pass suggested “peanut” from “no peanuts”. The correction now excludes the restriction clause and uses a limited dish vocabulary. A test also mistook the vegetarian rejection of an egg-tagged brownie for an app defect. Separate vegetarian and eggetarian checks now verify both outcomes. The sandbox comparisons use different cities and, only for the high-value checkout, raise an incompatible profile budget. They remain separate from the 40 original outcomes.
+
 Codex assisted with interpreting the supplied competition screenshots, auditing the dataset, planning, writing the TypeScript implementation, UI, tests, evaluation runner, CI and documentation. The entrant should personally inspect, run and explain the implementation before making the competition declaration.
 
 | Decision | AI assistance | Check performed |
