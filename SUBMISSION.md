@@ -1,6 +1,6 @@
 # Twiggy Genie • Final submission
 
-[Final rehearsal](PHASE6-WALKTHROUGH.md) · [Live health](https://twiggy-genie-production-53b1cfae.up.railway.app/health) · [Latest CI](https://github.com/mahajansahil026/twiggy-genie/actions)
+[Eight engineering decisions](AI-ENGINEERING.md) · [Timed rehearsal](PHASE6-WALKTHROUGH.md) · [Live health](https://twiggy-genie-production-53b1cfae.up.railway.app/health) · [Latest CI](https://github.com/mahajansahil026/twiggy-genie/actions)
 
 ## Copy these two links into the portal
 
@@ -16,11 +16,11 @@ Use the application root above. The remote MCP server is at the same host under 
 
 ## Three lines for the form
 
-Twiggy Genie lets people find suitable meals, edit a cart and confirm simulated orders from web chat or an MCP assistant.
-React and Express share eight authenticated tools. FLAN-T5 and MiniLM guide search. PostgreSQL transactions enforce one-time checkout and order limits.
-Next I’d compare the hosted models with a cloud interpreter on the same tasks and measure missed restrictions and false refusals.
+Twiggy Genie lets people find food, edit carts and approve simulated orders in web chat or through eight authenticated MCP tools.
+MiniLM and FLAN-T5 interpret descriptions. PostgreSQL enforces order limits and one-time approvals. A session dashboard shows decisions and timing.
+Next I’d test new human-written requests and measure when clarification helps customers choose the right dish.
 
-The text above is 403 characters including two line breaks. The form allows 600. Read it aloud and use your own wording if you prefer. Expect questions about each claim.
+The text above is 388 characters including two line breaks. The form allows 600. Read it aloud and use your own wording if you prefer. Expect questions about each claim.
 
 ## Before locking the links
 

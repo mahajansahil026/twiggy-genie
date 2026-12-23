@@ -35,7 +35,7 @@ These cases are synthetic and became development data during tuning. The supplie
 
 ### 4. Explain a recommendation
 
-[commerce.ts](commerce.ts) loads the last ten delivered personal orders only when asked. It excludes cancelled, group and split receipts. [taste.ts](taste.ts) rewards a repeat dish, similar cuisine and matching spice, giving more weight to recent receipts. Explicit sort and current restrictions win. A new user gets a general ranking. [The lifecycle test](lifecycle.mjs) checks a guest, a host and a personal history against a new spending limit.
+[commerce.ts](commerce.ts) loads the last ten delivered personal orders only when asked. It excludes cancelled, group and split receipts. [taste.ts](taste.ts) rewards a repeat dish, similar cuisine and matching spice, giving more weight to recent receipts. The best eligible match for each dish appears before duplicate sizes or venues. Explicit sort and current restrictions win. A new user gets a general ranking. [The lifecycle test](lifecycle.mjs) checks a guest, a host and a personal history against a new spending limit.
 
 ### 5. Recover from model failure
 
@@ -49,9 +49,21 @@ Run `npm run compare:models`. [The harness](model-compare.ts) compares two separ
 
 `npm run test:load` starts waves of two, four and eight fresh sessions. Each finds a dosa, selects an option, verifies the preview, explicitly approves and matches the receipt to its own basket. The harness also checks distinct order IDs and account budgets. Model warm-up and signup are excluded. Client p95 includes each chat turn and a state read. Explain why a successful small burst gives no guarantee of sustained capacity. [Local results](reports/research/load-local.json) include counts of fallback turns.
 
+The [Railway run](reports/research/load-railway.json) used [this application revision](https://github.com/mahajansahil026/twiggy-genie/commit/7f594bd323994b686d41000ca9e29092dc6de85a). Each wave ran once. A fallback turn means that at least one model was busy or unavailable and the remaining path handled the request.
+
+| Concurrent users | Completed | Median turn | p95 turn | Fallback turns |
+|---:|---:|---:|---:|---:|
+| 2 | 2/2 | 335 ms | 758 ms | 0/6 |
+| 4 | 4/4 | 413 ms | 546 ms | 0/12 |
+| 8 | 8/8 | 453 ms | 667 ms | 4/24 |
+
 ### 8. Know when to ask
 
 A high similarity score with a clear gap can support a single suggestion. A small gap can produce two choices. Very weak evidence leads to a question. Try **milk dumplings soaked in syrup**. The initial version confidently selected rasmalai. Giving gulab jamun a more informative description brought both scores close. A decoder vote was still hiding the second possibility, so very close results now keep both options. This bug and fix are a useful walkthrough example. Similarity is a ranking signal, never a calibrated probability.
+
+## A failure caught on Railway
+
+The [first hosted challenge run](reports/research/challenges-initial.json) passed 74/76. For **Dessert 150 se kam**, the server knew the cap was ₹149, yet the semantic matcher treated the price terms as part of a dessert description. For **Kuch veg tree nuts nahi**, the excluded ingredient prompted an irrelevant dish question. Both requests stalled before selection. The fix separates retrieval hints from the full text used by the filter parser. [Six regression checks](resilience.ts) verify that these variations skip dish guessing and return eligible listings. The [challenge script](challenges.ts) also checks follow-up selection and basket state.
 
 ## The checkout question judges often ask
 

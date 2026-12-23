@@ -393,6 +393,9 @@ async function interpret(t: string, emit: any) {
     } else if (
       !a.query &&
       /^(?:order|get me|mangwa|add|i want|find) /.test(t) &&
+      !/^(?:find|show) (?:me )?(?:veg|vegetarian|jain|eggetarian)$/.test(
+        t.split(/\s+(?:under|below|without|bina|within|budget|no|in)\b/)[0],
+      ) &&
       !/\b(?:something|anything|food|meals?|snacks?|lunch|dinner|breakfast|kuch|options|dishes)\b/.test(
         t,
       )

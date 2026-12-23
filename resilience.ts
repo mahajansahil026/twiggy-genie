@@ -108,6 +108,30 @@ try {
   );
   assert.equal(recovered.cart.total, 0);
   console.log("PASS encoder recovery, decoder outage, full inference restored");
+  for (const message of [
+    "veg lunch bina milk",
+    "Kuch veg dairy free",
+    "Find veg under 300, no dairy",
+    "Dessert 150 se kam",
+    "Find a dessert for 150 rupees",
+    "Kuch veg tree nuts nahi",
+  ]) {
+    const user = await fresh(p);
+    const x = await user.turn(message);
+    assert(x.choices.length && !x.preview && !x.orders.length && !x.cart.total);
+    const dessert = /dessert/i.test(message);
+    const forbidden = message.includes("tree nuts") ? "tree_nut" : "dairy";
+    assert(
+      x.choices.every((d) =>
+        dessert
+          ? d.cuisine === "Desserts" &&
+            d.price <= (message.includes("se kam") ? 149 : 150)
+          : !d.allergens.includes(forbidden),
+      ),
+    );
+    assert(!x.inference.some((e) => e.inference === "MiniLM dish"));
+  }
+  console.log("PASS prices and exclusions stay out of dish suggestions");
   process.exit(0);
 } catch (e) {
   console.error(e);

@@ -1,3 +1,4 @@
+import { removeNegativeHints } from "./restrictions.js";
 import { classify } from "./focus.js";
 import { encode, semantic } from "./rank.js";
 import { read } from "./dataset.js";
@@ -254,10 +255,13 @@ export function foodPhrase(text: string) {
       "",
     )
     .split(
-      /\b(?:within|under|below|budget|without|avoid|allerg\w*|no |at most|in \d+ min)\b|₹/,
+      /\b(?:within|under|below|budget|without|avoid|bina|except|exclude|allerg\w*|no |at most|up to|less than|(?:for |in )?\d+(?:\.\d+)?\s*(?:se kam|ke andar|tak|rupees?|rs|inr|mins?|minutes?|hrs?|hours?|budget|max))\b|₹/,
     )[0]
     .trim();
-  return vocabulary.reduce((s, [rx, term]) => s.replace(rx, term), phrase);
+  return vocabulary.reduce(
+    (s, [rx, term]) => s.replace(rx, term),
+    removeNegativeHints(phrase),
+  );
 }
 export async function shortlist(text: string) {
   const vectors = await (cached ??= (async () => {

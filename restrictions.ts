@@ -13,6 +13,24 @@ const aliases: [RegExp, string[]][] = [
   [/\bgluten\b/g, ["gluten"]],
   [/\b(?:soy|soya|soybeans?)\b/g, ["soy"]],
 ];
+// Remove recognised exclusions only from the retrieval hint. Exclusions
+// and cart eligibility are always derived from the original request.
+export function removeNegativeHints(text: string) {
+  if (!/\b(?:nahi|mat|free|allerg\w*)\b/.test(text)) return text;
+  for (const [pattern] of aliases) {
+    text = text.replace(pattern, (match, offset) =>
+      /^[\s-]*(?:nahi|mat|free|allerg\w*)\b/.test(
+        text.slice(offset + match.length),
+      )
+        ? " "
+        : match,
+    );
+  }
+  return text
+    .replace(/\b(?:nahi|mat|free)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 export function exclusions(text: string) {
   const tags = new Set<string>();
   if (/\b(?:coeliac|celiac)\b/.test(text)) tags.add("gluten");

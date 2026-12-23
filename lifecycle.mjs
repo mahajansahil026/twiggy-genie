@@ -122,7 +122,19 @@ assert.equal(
 );
 const picks = await call("search_restaurants", { personalized: true });
 assert.equal(picks.personalizedOrders, 1);
-assert.match(picks.dishes[0].reason, /You picked/);
+assert.match(
+  picks.dishes[0].reason,
+  /You picked .* in your last personal order/,
+);
+assert.equal(
+  new Set(picks.dishes.slice(0, 3).map((d) => d.name.split(" (")[0])).size,
+  3,
+);
+const sorted = await call("search_restaurants", {
+  personalized: true,
+  sort: "cheapest",
+});
+assert(sorted.dishes.every((d, i, a) => !i || a[i - 1].total <= d.total));
 const capped = await call("search_restaurants", {
   personalized: true,
   max_price: 200,

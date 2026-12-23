@@ -59,7 +59,7 @@ flowchart TD
 
 ## Personal recommendations
 
-A request with `personalized: true` retrieves up to ten completed, uncancelled, individual receipts for that user. [Preference scoring](taste.ts) gives five points for a repeat dish or two for a related cuisine, plus half a point for matching spice. Each order contributes once per feature. Divide by 1 + position / 4 with the latest receipt at position zero. Explicit sort preferences still take priority. Home city, exclusions, cap, travel time and other hard checks apply first. No model sees the receipt text.
+A request with `personalized: true` retrieves up to ten completed, uncancelled, individual receipts for that user. [Preference scoring](taste.ts) gives five points for a repeat dish or two for a related cuisine, plus half a point for matching spice. Each order contributes once per feature. Divide by 1 + position / 4 with the latest receipt at position zero. The highest-ranked option for each dish comes before additional sizes and restaurant variants. Explicit sort preferences still take priority. Home city, exclusions, cap, travel time and other hard checks apply first. No model sees the receipt text.
 
 ## Data model
 
