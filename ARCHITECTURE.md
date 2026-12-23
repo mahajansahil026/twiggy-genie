@@ -1,5 +1,13 @@
 # Twiggy Genie architecture
 
+## Phase 7 decision path
+
+`agent.ts` coordinates the MCP tools. `turn-policy.ts` proposes corrections and carries bounds between turns. `interpret.ts` resolves catalogue terms, ambiguity and filters. `intent.ts` combines explicit verbs with a trained MiniLM classifier and a bounded FLAN-T5 vote near the decision boundary. A strict schema checks the action and grounded slots. Direct staging requires a supported explicit order verb, a valid plan, an eligible dish, a fresh cart version and an empty cart. An inferred request may change the reply but cannot approve an order. `checkout.ts` handles the separate review and confirmation exchange.
+
+For an empty personal basket, certain eligible searches and choice prompts call the existing `add_to_cart` restriction operation. This writes tighter limits without adding a line. Active rules survive reloads and separate tokens for the same account until clearing or checkout. Failed searches leave the basket untouched. Their filters can follow the next request using session state, with an explicit replacement budget or ETA permitted within the persistent limits. Guest searches are read-only. Speculative swaps, meal comparisons and named-restaurant browsing do not create durable search limits.
+
+The optional desktop adapter is an MCP client and a stdio server. Each process uses a fresh evaluation profile, reads the eight remote schemas and forwards calls to the same authenticated endpoint. A normal close attempts logout. No credentials are embedded in the generated config. The web agent controls its own yes/no exchange. With an independent MCP host the host must also elicit human approval before presenting the preview ID.
+
 ## Consent and replacements
 
 Chat checks the original punctuation before using a normalized consent command. A question such as “yes?” and a refusal both use `add_to_cart` with operation `dismiss_preview`. Under the account lock this deletes the preview, including any second approval. A group host must still explicitly reopen guest edits.

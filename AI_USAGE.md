@@ -1,5 +1,9 @@
 # AI usage log
 
+## Phase 7
+
+Codex helped reproduce four failures, split the interpreter, write adversarial conversations and build a small intent classifier, desktop adapter and client tests. The initial rules and prototype model scored 30/54 on an external intent test. That aggregate result motivated training a linear head on the separate train split. Hyperparameters were selected using development loss. The retest used the same 54 examples, so the score is a comparative measurement. No test prompts were copied into rules or prompts. The decoder and classifier cannot generate a valid approval. Review the [evidence and limitations](PHASE7-WALKTHROUGH.md) before the interview.
+
 ## Consent and replacement review
 
 Codex tested ambiguous approval language, pre-cart restrictions and named swaps in the simulator. “Yes?” originally became affirmative after punctuation normalization. A request to replace paneer with dosa could match the original ingredient. A standalone milk restriction was lost after an unrelated turn. The fixes check the original message, search the replacement phrase and save order limits in the commerce layer. [Twenty regression cases](checkout-tests.ts) inspect persisted state and use an independent MCP client to test rejection. The browser suite exercises reload, approval and the replacement control. The externally supplied sample cases and grading logic were left unchanged.

@@ -23,6 +23,7 @@ jobs:
           npm run test:understanding
           npm run test:updates
           npm run test:checkout
+          npm run test:phase7
           npm run test:feasibility
           npm run eval
           node -e "const r=require('./reports/results.json').summary;if(r.attempted!==40||r.violations||r.passed<35||!r.inferenceCalls||r.inferenceFailures)process.exit(1)"
@@ -52,7 +53,7 @@ jobs:
           for i in {1..40}; do docker exec db pg_isready -h 127.0.0.1 -U postgres && break || sleep 1; done
           docker run -d --name app --memory=470m --memory-swap=470m --cpus=1 --network twiggy-test -p 127.0.0.1:4319:4317 -e DATABASE_URL="postgresql://postgres:$password@db:5432/postgres" twiggy-ci
           curl -fsS --retry 15 --retry-all-errors --retry-delay 2 "$BASE/health"
-      - run: npm test && npm run test:inspector && npm run release:check
+      - run: npm test && npm run test:inspector:journey && npm run test:desktop && npm run release:check
       - name: Browser journeys
         run: |
           npx playwright install --with-deps chromium

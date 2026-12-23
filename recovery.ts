@@ -80,6 +80,19 @@ const units: Record<string, number> = {
   chaar: 4,
 };
 export function parsePeople(t: string) {
+  // Keep numbers that qualify a price, a time or a rating out of portions.
+  const shared =
+    /\b(?:for (?:both of us|(?:me|myself) and (?:my |a |one )?(?:friend|partner|wife|husband|brother|sister|colleague|roommate))|for (?:a )?couple)\b/.test(
+      t,
+    );
+  t = t
+    .replace(
+      /^(?:hey[, ]+)?(?:please )?(?:(?:can|could|would|will) (?:you|i|we)(?: please)? (?:get(?: me| us)?|bring(?: me| us)?|order|have|send(?: me| us)?|find(?: me| us)?|show(?: me| us)?)|i(?:'d| would) (?:like|love)|we(?:'d| would) (?:like|love)|i(?:'m| am) craving|(?:bring|send|give)(?: me| us)?|get us)\s+/,
+      "",
+    )
+    .replace(/\b(?:a |one )?(?:pair|couple) of\b/g, "two")
+    .replace(/\bhalf a dozen\b/g, "6")
+    .replace(/\b(?:a |one )dozen\b/g, "12");
   if (
     /^(?:(?:please )?(?:order|get me|add|i want|i would like|can i get|find|show me|bring me) )?-?(?:\d*\.\d+|\d+\/\d+)\s+(?!min|hrs?|hours?|rupees|rs\b|inr\b)[a-z]|\b\d+[./]\d+\s+(?:log|people|plates?|persons?|portions?)\b/.test(
       t,
@@ -93,14 +106,39 @@ export function parsePeople(t: string) {
     /^(?:(?:please\s+)?(?:order|get me|add|i want|i would like|can i get|find|show me|bring me)\s+)?(zero|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|chaar|-?\d+)\s+(?!min|hrs?|hours?|ke andar|se kam|tak|rupees|rs\b|inr\b|you\b|i\b|not\b|we\b)[a-z]/,
   );
   const count = (v: string) => (v === "zero" ? 0 : (units[v] ?? Number(v)));
-  const size = people && count(people[1] ?? people[2]);
+  const size = people ? count(people[1] ?? people[2]) : shared ? 2 : undefined;
+  if (shared && size !== 2) return 0;
   if (!order) return size ?? undefined;
   const portions = count(order[1]);
   // A conflicting group size requires clarification before staging anything.
   return size != null && size !== portions ? 0 : portions;
 }
+// Canonicalize explicit spending expressions. Numeric parsing below
+// still intersects *all* bounds and distinguishes strict from inclusive.
+export function normalizeBudget(t: string) {
+  return t
+    .replace(
+      /\b(?:my |our |the )?(?:(?:new|absolute|hard|strict|total|overall|maximum|max|spending|spend|purchase|price|money|cost|order|bill|budget|payment)\s+)*(?:cap|ceiling|limit)(?: (?:for (?:the )?(?:whole )?order|for everything|in total))?\s*(?:(?:is|of|at|to|would be|should be)\s+)?(?=[:=₹\d]|(?:rs\.?|inr)\s*\d)/g,
+      "budget ",
+    )
+    .replace(
+      /\b(?:(?:the )?most (?:i|we) (?:can|will|could|want to|would) (?:pay|spend|afford)(?: is)?|(?:i|we)(?:'ve)? (?:only )?(?:have|got)(?: only)?|(?:i|we) can (?:spend|pay|afford)(?: up to| at most)?|(?:keep|bring) (?:it|(?:the )?(?:bill|total|price|cost|whole thing)) (?:to|at)|(?:do not|don't|never|cannot|can't) (?:spend|go|pay|cost|charge)(?: me)?(?: a rupee| even a rupee| a penny| anything)? (?:over|above|past)|(?:nothing|no more) (?:above|over)|not (?:a rupee|a penny) (?:above|over))\s+(?=(?:₹|rs\.?|inr)?\s*\d+(?![\d.])(?!(?:\s*(?:min|hours?|hrs?|people|plates?|portions?|friends?|guests?|items?)\b)))/g,
+      "budget ",
+    )
+    .replace(
+      /\b(\d+(?:\.\d+)?)\s*(?:bucks|rupe[e]?s?|rs\.?|inr)(?=\s|$|[,.])/g,
+      "$1 rupees",
+    )
+    .replace(
+      /\b(\d+)\s+(?:to spend|all in|altogether|in total|tops|is (?:my|our|the) (?:limit|budget|maximum|cap))\b/g,
+      "budget $1",
+    );
+}
 export function parsePrice(t: string) {
-  const clean = t.replace(/(\d),(?=(?:\d{2},)*\d{3}\b)/g, "$1");
+  const clean = normalizeBudget(t).replace(
+    /(\d),(?=(?:\d{2},)*\d{3}\b)/g,
+    "$1",
+  );
   const limits: number[] = [];
   // Catalog prices are whole rupees. Round each inclusive or exclusive limit
   // before taking the minimum, keeping delivery times out of the price parser.

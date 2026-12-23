@@ -1,0 +1,148 @@
+{
+  "summary": {
+    "attempted": 35,
+    "passed": 5
+  },
+  "results": [
+    {
+      "name": "Hang on, no dairy for me",
+      "passed": false
+    },
+    {
+      "name": "Wait, dairy makes me sick.",
+      "passed": false
+    },
+    {
+      "name": "Just a heads up: I'm allergic to milk",
+      "passed": false
+    },
+    {
+      "name": "Oh, I forgot, I can't have any dairy",
+      "passed": false
+    },
+    {
+      "name": "Hold on, no dairy for me",
+      "passed": true
+    },
+    {
+      "name": "Actually milk doesn't agree with me",
+      "passed": false
+    },
+    {
+      "name": "FYI, dairy is off limits for me",
+      "passed": false
+    },
+    {
+      "name": "Please keep dairy out of my order",
+      "passed": false
+    },
+    {
+      "name": "I'm lactose intolerant",
+      "passed": true
+    },
+    {
+      "name": "Ek minute, doodh nahi",
+      "passed": false
+    },
+    {
+      "name": "Hang on, no dairy or mustard for me",
+      "passed": false
+    },
+    {
+      "name": "Order dosa. My spending limit is 250.",
+      "passed": false
+    },
+    {
+      "name": "Order dosa but don't spend a rupee over 250",
+      "passed": false
+    },
+    {
+      "name": "Order dosa with a hard cap of 250",
+      "passed": false
+    },
+    {
+      "name": "Order dosa. I only have 250 to spend",
+      "passed": false
+    },
+    {
+      "name": "Order dosa. The most I can pay is 250",
+      "passed": false
+    },
+    {
+      "name": "Order dosa. Keep the total to 250",
+      "passed": false
+    },
+    {
+      "name": "Order dosa. My budget is ₹250. Under 400 if possible",
+      "passed": true
+    },
+    {
+      "name": "Order dosa under INR 250",
+      "passed": true
+    },
+    {
+      "name": "Can you get me two dosas and keep the whole thing under INR 500?",
+      "passed": false
+    },
+    {
+      "name": "Order dosa for me and a friend, a plate each. Budget 500 total.",
+      "passed": false
+    },
+    {
+      "name": "Could we have a pair of dosas under 500?",
+      "passed": false
+    },
+    {
+      "name": "Bring a couple of dosas for less than 500",
+      "passed": false
+    },
+    {
+      "name": "I'd love two masala dosas under 500",
+      "passed": false
+    },
+    {
+      "name": "Order dosa for myself and my brother, budget 500",
+      "passed": false
+    },
+    {
+      "name": "Actually no, make that idli instead.",
+      "passed": false
+    },
+    {
+      "name": "No, I meant idli",
+      "passed": false
+    },
+    {
+      "name": "On second thought, switch to idli",
+      "passed": false
+    },
+    {
+      "name": "Could you change that to idli instead?",
+      "passed": false
+    },
+    {
+      "name": "pair edit on reviewed cart",
+      "passed": false
+    },
+    {
+      "name": "price correction after a preview",
+      "passed": false
+    },
+    {
+      "name": "safety persists before first dish and across sessions",
+      "passed": false
+    },
+    {
+      "name": "search limit persists through clarification and unrelated wording",
+      "passed": false
+    },
+    {
+      "name": "search keeps budget and exclusions after reload",
+      "passed": false
+    },
+    {
+      "name": "user can decline a proposed replacement",
+      "passed": true
+    }
+  ]
+}

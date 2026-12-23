@@ -1,4 +1,4 @@
-import { removeNegativeHints } from "./restrictions.js";
+import { removeNegativeHints, normalizeExclusions } from "./restrictions.js";
 import { classify } from "./focus.js";
 import { encode, semantic } from "./rank.js";
 import { read } from "./dataset.js";
@@ -246,7 +246,7 @@ const vocabulary: [RegExp, string][] = [
   [/\bmatar\b/g, "peas"],
 ];
 export function foodPhrase(text: string) {
-  const phrase = text
+  const phrase = normalizeExclusions(text)
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
@@ -257,6 +257,7 @@ export function foodPhrase(text: string) {
     .split(
       /\b(?:within|under|below|budget|without|avoid|bina|except|exclude|allerg\w*|no |at most|up to|less than|(?:for |in )?\d+(?:\.\d+)?\s*(?:se kam|ke andar|tak|rupees?|rs|inr|mins?|minutes?|hrs?|hours?|budget|max))\b|₹/,
     )[0]
+    .replace(/(?:,? (?:but|and))?\s*$/, "")
     .trim();
   return vocabulary.reduce(
     (s, [rx, term]) => s.replace(rx, term),

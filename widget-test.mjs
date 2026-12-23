@@ -22,9 +22,14 @@ try {
   page.setDefaultTimeout(12000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message.slice(0, 100)));
-  await page.exposeFunction("viewCart", async () =>
-    mcp.callTool({ name: "view_cart", arguments: {} }),
-  );
+  let interrupt = false;
+  await page.exposeFunction("viewCart", async () => {
+    if (interrupt) {
+      interrupt = false;
+      throw Error("Synthetic transport interruption");
+    }
+    return mcp.callTool({ name: "view_cart", arguments: {} });
+  });
   const tool = (await mcp.listTools()).tools.find(
     (t) => t.name === "view_cart",
   );
@@ -74,6 +79,9 @@ try {
     arguments: { dish_id: "D2114", max_price: 299, allergens: ["peanut"] },
   });
   assert(!res.isError);
+  interrupt = true;
+  await f.getByText("Refresh cart").click();
+  await f.getByText(/Cart unavailable.*try again/).waitFor();
   await f.getByText("Refresh cart").click();
   await f.getByText(/1 × Mysore Masala Dosa/).waitFor();
   const total = await f.locator("strong").innerText();

@@ -19,6 +19,7 @@ const { token } = await created.json();
 const headers = { Authorization: "Bearer " + token };
 const dir = mkdtempSync(join(tmpdir(), "twiggy-inspector-"));
 const config = join(dir, "test.json");
+let step = "discovery";
 try {
   writeFileSync(
     config,
@@ -62,12 +63,64 @@ try {
   assert.equal(cart.lines.length, 0);
   assert.equal(cart.total, 0);
   console.log("PASS Inspector CLI • eight tools and empty authenticated cart");
+  if (process.argv.includes("--journey")) {
+    const call = (name, args = {}) => {
+      step = name;
+      const v = invoke(
+        "tools/call",
+        "--tool-name",
+        name,
+        "--tool-args-json",
+        JSON.stringify(args),
+      );
+      assert(!v.isError);
+      return v.structuredContent ?? JSON.parse(v.content[0].text);
+    };
+    const limits = {
+      query: "dosa",
+      max_price: 299,
+      max_eta_minutes: 30,
+      allergens: ["peanut"],
+    };
+    const matches = call("search_restaurants", limits);
+    const dish = matches.dishes[0];
+    assert(
+      dish.price < 300 &&
+        dish.eta <= 30 &&
+        dish.veg_type === "veg" &&
+        !dish.allergens.includes("peanut"),
+    );
+    const menu = call("get_menu", {
+      ...limits,
+      restaurant_id: dish.restaurant_id,
+    });
+    assert(menu.dishes.some((d) => d.id === dish.id));
+    call("add_to_cart", {
+      ...limits,
+      dish_id: dish.id,
+      expected_version: matches.version,
+    });
+    assert.equal(call("view_cart").lines[0].id, dish.id);
+    const quote = call("preview_order");
+    assert(quote.confirmation_id && quote.total === dish.price);
+    // Scripted approval by the synthetic test customer after checking the preview.
+    const receipt = call("place_order", {
+      confirmation_id: quote.confirmation_id,
+    });
+    assert.equal(receipt.total, quote.total);
+    const id = { order_id: receipt.order_id };
+    assert.equal(call("track_order", id).status, "PLACED");
+    assert.equal(call("cancel_order", id).status, "CANCELLED");
+    assert.equal(call("view_cart").total, 0);
+    console.log(
+      "PASS Inspector CLI • searched, checked menu, added, reviewed, placed, tracked and cancelled",
+      dish.name,
+      quote.total,
+    );
+  }
 } catch (e) {
-  console.error(
-    String(e.stderr || e.message)
-      .replaceAll(token, "[redacted]")
-      .slice(0, 320),
-  );
+  // Never print raw child commands or response payloads.
+  console.error("Inspector failed during", step, e.status ?? e.name);
   process.exitCode = 1;
 } finally {
   await fetch(base + "/api/logout", { method: "POST", headers }).catch(

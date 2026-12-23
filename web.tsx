@@ -561,6 +561,7 @@ function App() {
           (x) => {
             if (x.done) complete = true;
             if (x.tool) msg.tools.push(x);
+            if (x.intent?.action) msg.intent = x.intent;
             if (x.inference) (msg.models ??= []).push(x);
             if (x.text) msg.answer += x.text;
             if (x.actions) msg.actions = x.actions;
@@ -887,6 +888,41 @@ function App() {
                         {m.tools.length === 1 ? "tool call" : "tool calls"}
                         {m.models?.length ? " · AI details" : ""}
                       </summary>
+                      {m.intent && (
+                        <small className="parsed-intent">
+                          {[
+                            m.intent.action === "order"
+                              ? "Order request"
+                              : m.intent.action === "query"
+                                ? "Browsing"
+                                : "Intent unclear",
+                            (
+                              {
+                                explicit: "Explicit wording",
+                                agreement: "MiniLM and FLAN-T5 agree",
+                                encoder: "MiniLM estimate",
+                                decoder: "FLAN-T5 estimate",
+                                abstain: "No model decision",
+                              } as Record<string, string>
+                            )[m.intent.source],
+                            m.intent.dish,
+                            m.intent.quantity +
+                              (m.intent.quantity === 1
+                                ? " portion"
+                                : " portions"),
+                            m.intent.cap && "Up to ₹" + m.intent.cap,
+                            m.intent.minutes &&
+                              "Within " + m.intent.minutes + " min",
+                            m.intent.diet,
+                            ...m.intent.exclusions.map(
+                              (tag: string) => "No " + tag,
+                            ),
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                          <br />
+                        </small>
+                      )}
                       {m.models?.map((x: any, j: number) => (
                         <small key={j}>
                           {x.inference} · {x.ms} ms{" "}
@@ -900,7 +936,8 @@ function App() {
                                 x.level +
                                 " · gap " +
                                 x.margin
-                              : x.inference === "FLAN-T5 choice"
+                              : x.inference === "FLAN-T5 choice" ||
+                                  x.inference === "FLAN-T5 intent"
                                 ? " · " + (x.suggestion ?? "No supported label")
                                 : x.inference === "MiniLM preference"
                                   ? (x.sort

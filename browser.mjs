@@ -122,7 +122,17 @@ try {
     await p.getByText("Item removed.").waitFor();
     await ready();
     assert.equal(await p.getByText("Yes, confirm").count(), 0);
-    if (width < 800) await p.locator(".mobile").click();
+    if (width < 800) {
+      // Unlike the desktop flow below, mobile has no second tab to clear
+      // the retained ETA before the next independent scenario.
+      if (!(await p.locator("aside.shown").count()))
+        await p.locator(".mobile").click();
+      await p.getByText(/Limits kept for your next dish.*min/).waitFor();
+      await tap("Reset order limits");
+      await p.getByText("Cart cleared.", { exact: true }).waitFor();
+      if (!(await p.locator("aside.shown").count()))
+        await p.locator(".mobile").click();
+    }
     await p.getByText("Your cart is empty", { exact: true }).waitFor();
     if (width === 1280) {
       // Simulate a dropped response immediately after a preview event.
@@ -262,7 +272,12 @@ try {
   await tapGuard("Try the demo");
   await chatGuard("order paneer under 500");
   await guard.getByText("Yes, confirm").waitFor();
-  await chatGuard("I am allergic to dairy");
+  const explanation = guard.locator(".parsed-intent").last();
+  assert.match(
+    await explanation.textContent(),
+    /Order request.*1 portion.*499/,
+  );
+  await chatGuard("Hang on, no dairy for me");
   await guard.locator(".checkout-hold").waitFor();
   await guard.reload();
   await guard.locator(".checkout-hold").waitFor();

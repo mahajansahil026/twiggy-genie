@@ -1,25 +1,43 @@
-import { exclusions } from "./restrictions.js";
-import { parseMinutes, parsePrice } from "./recovery.js";
+import { exclusions, normalizeExclusions } from "./restrictions.js";
+import { normalizeBudget, parseMinutes, parsePrice } from "./recovery.js";
 
 // Only explicit changes to an order. A comparison like “show milder options
 // without dairy” is a search and must not mutate an existing basket.
 export function changeLimits(t: string) {
-  const text = t
+  // Quantity + limits are handled together by the versioned line edit.
+  if (
+    /^make it (?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)(?:,? (?:under|below|within|without|avoid|no|up to|at most) .+)?$/.test(
+      t,
+    )
+  )
+    return;
+  const text = normalizeBudget(normalizeExclusions(t))
     .replace(
-      /^(?:(?:yes|no),? (?:but |only if )|(?:wait|hold on|by the way|(?:i )?(?:just remembered|forgot to mention)|actually|also|please|and|only(?: if)?|keep it|remember(?: that)?|make it)[,!]? )+/,
+      /^(?:(?:yes|no),? (?:but |only if )|(?:hang on|hold up|ek minute|one more thing|oh|hey|oops|fyi|btw|important|just a heads up|quick note|just remembered|i forgot|wait|hold on|by the way|(?:i )?(?:just remembered|forgot to mention)|actually|also|please|and|only(?: if)?|keep it|remember(?: that)?|make it)[,!:.-]? )+/,
       "",
     )
     .replace(
       /^(?:my |the )?(?:new )?budget (?:is )?(?:now |only )?/,
       "budget ",
     );
+  const personal =
+    /\b(?:allerg\w*|intoleran\w*|(?:i|we) (?:cannot|can’t|can't|need to avoid|must avoid|have to avoid))\b/.test(
+      t,
+    ) || /^(?:no |avoid |exclude |leave out )/.test(text);
   // Requests can name a class of food without naming a catalogue dish.
   // Don't turn those searches into a request to change the active order.
   if (
     /\b(?:find|show|order me|looking for|craving|would like|want|food|options?|dishes|meals?|snacks?|breakfast|lunch|dinner|something|anything|kuch)\b/.test(
       text,
     ) &&
-    !/\b(?:allerg\w*|intoleran(?:t|ce))\b/.test(text)
+    !personal
+  )
+    return;
+  if (
+    /^(?:less spicy|kam teekha|milder|swap|replace|change|switch|option|choose|pick|add|try|meal|plan)\b/.test(
+      text,
+    ) &&
+    !personal
   )
     return;
   const direct =
@@ -33,8 +51,23 @@ export function changeLimits(t: string) {
     /^(?:₹|under |below |at most |within |up to |budget |less than |no more than |max(?:imum)? |cap (?:it )?at |\d+ (?:minutes?|mins?|rupees|rs|tak|se kam))/.test(
       text,
     );
-  if (!direct && !numeric) return;
   const { tags, unknown } = exclusions(text);
+  // Recognise disclosures anywhere in the turn, including unanticipated
+  // conversational prefixes. Do not turn a proposed edit into an update.
+  const warning =
+    /\b(?:allerg\w*|intoleran\w*|no |avoid |without |free|bina |nahi|exclude |leave out )/.test(
+      text,
+    );
+  if (!direct && !numeric && !warning) return;
+  if (
+    !direct &&
+    !numeric &&
+    /^(?:make it |swap |replace |change |switch |option |choose |pick |add |try |get me |order |meal )/.test(
+      text,
+    ) &&
+    !personal
+  )
+    return;
   const diet = /\bjain\b/.test(text)
     ? "jain"
     : /\beggetarian\b/.test(text)

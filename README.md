@@ -4,6 +4,14 @@
 
 A simulated food-ordering assistant for six Indian cities. Use the React chat or an authenticated MCP client. All orders stay in the simulation. There is no payment or delivery integration.
 
+## Phase 7 • Intent, edits and checkout
+
+[Rehearse the eight changes](PHASE7-WALKTHROUGH.md) and try **Order paneer** followed by **Hang on, no dairy for me**. Reload the page. Checkout must remain paused. Reset the cart before trying a separate order. Expand the chat tool trace to see which phrases, constraints and models shaped a search.
+
+- The original [35 conversation checks](reports/phase7/baseline.json) went from 5 to 35 passes. [Five additional probes](reports/phase7/candidate.json) bring that local suite to 40/40. The competition tasks are a separate suite.
+- On [SLURP English takeaway requests](https://github.com/pswietojanski/slurp), order versus enquiry classification rose from [30/54](reports/phase7/initial-holdout.json) to [47/54](reports/phase7/holdout.json), including two abstentions counted as misses. This measures one decision in the interpreter. The training script uses 255 training examples and selects regularization by loss on 44 development examples. The [development report](reports/phase7/development.json) covers the linear classifier alone.
+- After model setup, run `npm run train:intent` to regenerate the committed weights, then `npm run test:holdout` to measure them. Against an isolated sandbox run `npm run test:phase7`, `npm run test:desktop` and, after `npm run inspector:install`, `npm run test:inspector:journey`. For a Claude Desktop or Cursor demo, `npm run --silent desktop:config` prints a local configuration fragment. Use the [setup and sample conversation](PHASE7-WALKTHROUGH.md#7-test-an-external-client). Never commit your machine-specific config.
+
 ## Agent evaluation and personal recommendations
 
 Start with the [eight-step interview guide](AI-ENGINEERING.md). Ask **What are the white steamed rounds served in lentil broth?** Choose a suggested dish and check availability. Open **Eval → Activity** for this session's timings and decisions. **Eval → Experiments** compares the first revision with a tuned rerun, model choices and concurrent checkouts. The [raw measurements](reports/research) include synthetic prompts that were used in development. Treat those results as regression coverage.

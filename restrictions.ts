@@ -31,7 +31,31 @@ export function removeNegativeHints(text: string) {
     .replace(/\s+/g, " ")
     .trim();
 }
+export function normalizeExclusions(t: string) {
+  return t
+    .replace(
+      /\b(?:keep|leave) (?:the |any )?([a-z -]{2,35}?) (?:out of|off|away from) (?:my|the|our) (?:order|dish|food|plate|meal|cart)\b/g,
+      "avoid $1",
+    )
+    .replace(
+      /\b(?:i|we) (?:get (?:really )?sick (?:from|after eating)|react (?:badly )?to|(?:cannot|can't|can’t|can not|don't|do not) (?:tolerate|handle|digest|eat|have|consume|take)|need to avoid|have to avoid|must avoid|stay away from)(?: any)?\s+/g,
+      "avoid ",
+    )
+    .replace(
+      /\b(?:makes? (?:me|us) (?:sick|ill|unwell)|(?:doesn't|does not|doesn’t|doesnt) agree with (?:me|us)|(?:is |are )?off[- ]limits(?: for (?:me|us))?|(?:gives? (?:me|us) (?:hives|a reaction)))\b/g,
+      "allergy",
+    )
+    .replace(
+      /\b(?:strictly |absolutely )?no (?:trace of |traces of |amount of |any )/g,
+      "no ",
+    )
+    .replace(
+      /\b(?:allergic to|allergy to|avoid|without) (?:any |all |even a little )/g,
+      "avoid ",
+    );
+}
 export function exclusions(text: string) {
+  text = normalizeExclusions(text);
   const tags = new Set<string>();
   if (/\b(?:coeliac|celiac)\b/.test(text)) tags.add("gluten");
   if (/\blactose[- ]intoleran(?:ce|t)\b/.test(text)) tags.add("dairy");

@@ -40,6 +40,7 @@ export async function classify(
   labels: string[],
   emit: (event: any) => void,
   descriptions: Record<string, string[]> = {},
+  intent = false,
 ) {
   if (!generative || !labels.length) return;
   const start = Date.now();
@@ -56,14 +57,18 @@ export async function classify(
         (descriptions[name]?.[0] ?? name),
     )
     .join(" ");
-  const prompt =
-    "Which Indian dish matches this description? " +
-    text.slice(0, 220) +
-    "\nOptions: " +
-    context +
-    "\nAnswer with the letter.";
+  const prompt = intent
+    ? "Does the customer want to order food, or ask a question about food or delivery? Customer: " +
+      text.slice(0, 400) +
+      " Options: (A) order (B) query. Answer with the letter."
+    : "Which Indian dish matches this description? " +
+      text.slice(0, 220) +
+      "\nOptions: " +
+      context +
+      "\nAnswer with the letter.";
+  const label = intent ? "FLAN-T5 intent" : "FLAN-T5 choice";
   if (active >= 4) {
-    emit({ inference: "FLAN-T5 choice", ok: false, ms: 0 });
+    emit({ inference: label, ok: false, ms: 0 });
     return;
   }
   active++;
@@ -82,14 +87,14 @@ export async function classify(
       : labels.indexOf(raw.toLowerCase().replace(/[.!]+$/, ""));
     const name = index >= 0 ? labels[index] : undefined;
     emit({
-      inference: "FLAN-T5 choice",
+      inference: label,
       ok: true,
       ms: Date.now() - start,
       suggestion: name ?? null,
     });
     return name;
   } catch {
-    emit({ inference: "FLAN-T5 choice", ok: false, ms: Date.now() - start });
+    emit({ inference: label, ok: false, ms: Date.now() - start });
   } finally {
     active--;
   }

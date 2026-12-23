@@ -1,0 +1,346 @@
+{
+  "source": "https://raw.githubusercontent.com/pswietojanski/slurp/8eb16545762be97ace75334109d73824217311f1/dataset/slurp/test.jsonl",
+  "sha256": "fe3449af69b42fda7163345482556066c35a80f7e552a6d67e212a0e2f0783cc",
+  "task": "SLURP English test, order vs enquiry only",
+  "summary": {
+    "attempted": 54,
+    "correct": 47,
+    "abstained": 2,
+    "counts": {
+      "order": {
+        "attempted": 22,
+        "correct": 19
+      },
+      "query": {
+        "attempted": 32,
+        "correct": 28
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": 3276,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 2684,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 1830,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 2447,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 4934,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 1247,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 3671,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 89,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 3835,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 2414,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 2850,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 5488,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 2432,
+      "expected": "query",
+      "actual": "uncertain",
+      "passed": false
+    },
+    {
+      "id": 1043,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 1831,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 4048,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 4137,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 4224,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 668,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 525,
+      "expected": "query",
+      "actual": "order",
+      "passed": false
+    },
+    {
+      "id": 3021,
+      "expected": "query",
+      "actual": "order",
+      "passed": false
+    },
+    {
+      "id": 3080,
+      "expected": "order",
+      "actual": "query",
+      "passed": false
+    },
+    {
+      "id": 3295,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 2480,
+      "expected": "order",
+      "actual": "uncertain",
+      "passed": false
+    },
+    {
+      "id": 5600,
+      "expected": "query",
+      "actual": "order",
+      "passed": false
+    },
+    {
+      "id": 967,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 5966,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 4461,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 2164,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 4125,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 3413,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 132,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 6072,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 6112,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 5570,
+      "expected": "order",
+      "actual": "query",
+      "passed": false
+    },
+    {
+      "id": 3020,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 1516,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 2338,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 5406,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 2336,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 4544,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 2035,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 2773,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 2610,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 1379,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 1042,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 168,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 5552,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 5840,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 2908,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 2255,
+      "expected": "order",
+      "actual": "order",
+      "passed": true
+    },
+    {
+      "id": 2165,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 2163,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    },
+    {
+      "id": 5324,
+      "expected": "query",
+      "actual": "query",
+      "passed": true
+    }
+  ]
+}
