@@ -1224,6 +1224,18 @@ aside .line .resolve-line {
   margin: 6px 0;
   font-weight: 600;
 }
+.line .replacement-action {
+  display: block;
+  margin: 10px 0 3px;
+  min-height: 40px;
+  padding: 8px 14px;
+  background: #164733;
+  color: white;
+  font-weight: 600;
+}
+.line .replacement-action:hover {
+  background: #0c3224;
+}
 .ideas .caption {
   line-height: 1.4;
 }

@@ -4,6 +4,18 @@
 
 A simulated food-ordering assistant for six Indian cities. Use the React chat or an authenticated MCP client. All orders stay in the simulation. There is no payment or delivery integration.
 
+## Three checks to try before checkout
+
+| In the Bengaluru demo | What to look for |
+|---|---|
+| **I'm allergic to milk** → reload → **Order paneer** | The empty basket retains the order restriction. Paneer is excluded. Use **Reset order limits** for a fresh order. |
+| **Order paneer under ₹500** → **I’m dairy intolerant** → **Find a replacement** | The old dish stays in place while you compare validated alternatives. Select a swap, check the new total and approve separately. |
+| **Order dosa** → **yes?** → **yes** | The question cancels the preview. Both attempts leave the basket unplaced. Review again to authorize a purchase. |
+
+**Replace paneer with dosa** searches by the requested replacement. If no eligible match exists at the current restaurant, Genie can show a venue change for one personal line. The user explicitly chooses the replacement. Shared and multi-line carts stay at their original venue.
+
+Run `npm run test:checkout` against the same `BASE` as the other tests for 20 consent, restriction and swap scenarios. The Eval panel identifies the measured revision. A deployment containing only refreshed reports can have a different commit ID from the measured application.
+
 ## Change an order safely
 
 Try **Order paneer under 500** in the Bengaluru demo, then **Wait, I have a milk intolerance**. The cart marks the conflicting dish and disables review. Reload the page to see that the hold persists. Remove the dish, find a replacement, review and approve it. **Clear cart** or **Reset order limits** ends these temporary limits. Edit your profile to save ongoing restrictions.
@@ -40,7 +52,7 @@ Run `npm run test:understanding` for 30 language and cart checks and `npm run te
 2. Say **make it two**. The cart keeps the permitted quantity. Review the order and explicitly approve it. After delivery, **find my usual** searches for the exact first dish of the latest eligible personal receipt. The result still needs a selection and a fresh preview. The corresponding MCP call is `search_restaurants` with `{"usual":true}`.
 3. Try **डोसा तीन सौ रुपये तक बिना मूंगफली** in a fresh cart. Other supported inputs include **within 15m**, **in a quarter of an hour**, and **I cannot eat peanuts or sesame**. The last example asks for a different request because sesame is unverified.
 
-Run `npm run test:phase6` against the sandbox. The extended lifecycle test observes separate personal and shared orders. Run `npm run check:live` to verify the public frontend, database health, model configuration and recorded evaluation without placing an order. [GitHub Actions](.github/workflows/availability.yml) requests a daily sample at approximately 09:17 IST through 31 January 2027. A successful sample cannot establish continuous uptime. The Eval panel remains a versioned Phase 5 benchmark.
+Run `npm run test:phase6` against the sandbox. The extended lifecycle test observes separate personal and shared orders. Run `npm run check:live` to verify the public frontend, database health, model configuration and recorded evaluation without placing an order. [GitHub Actions](.github/workflows/availability.yml) requests a daily sample at approximately 09:17 IST through 31 January 2027. A successful sample cannot establish continuous uptime. The Eval panel labels the recorded benchmark separately from the current deployment.
 
 ## Phase 5 • Release review
 
@@ -50,7 +62,7 @@ Open **Try the demo** in a private window. Ask **Order dosa or pizza under ₹12
 
 [30 new regression cases](phase5.ts) exercise mixed exclusions, quantity conflicts, budget wording, clarification, restaurant filters and checkout consent. All 30 passed on Railway. The same suite passed 4 of 30 on the previous local build. These cases deliberately target known problems. The organizers' private tests are unavailable.
 
-### Recorded measurements on Railway and Neon
+### Archived Phase 5 measurements on Railway and Neon
 
 | Run | Exact passes | Detected violations | Calls per case | Mean | p95 | Model API cost |
 |---|---:|---:|---:|---:|---:|---:|

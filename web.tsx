@@ -93,15 +93,46 @@ async function lines(r: Response, cb: (x: any) => void) {
 }
 function Report() {
   const [result, set] = useState<any>();
+  const [attempt, retry] = useState(0);
   useEffect(() => {
-    json("/api/report").then(set);
-  }, []);
-  if (!result?.summary) return <p>No report loaded.</p>;
+    let active = true;
+    json("/api/report")
+      .then((data) => {
+        if (active) set(data);
+      })
+      .catch(() => {
+        if (active) set(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
+  if (result === undefined)
+    return <p role="status">Loading the recorded evaluation…</p>;
+  if (!result?.summary)
+    return (
+      <p>
+        Report unavailable.{" "}
+        <button
+          onClick={() => {
+            set(undefined);
+            retry((n) => n + 1);
+          }}
+        >
+          Retry
+        </button>
+      </p>
+    );
   const s = result.summary;
   return (
     <>
       <small>Recorded evaluation · {result.source}</small>
-      {result.revision && <small> · Build {result.revision}</small>}
+      {result.revision && <small> · Tested build {result.revision}</small>}
+      {result.runningRevision && result.runningRevision !== result.revision && (
+        <p>
+          <small>Current deployment · {result.runningRevision}</small>
+        </p>
+      )}
       <h3>
         {s.passed}/{s.attempted} passed · {s.mode}
       </h3>
@@ -112,15 +143,36 @@ function Report() {
           ? "Cost unavailable"
           : "USD " + s.costUSD + " API cost"}
       </p>
+      {result.checkout && (
+        <section className="reliability" aria-label="Checkout checks">
+          <b>Checkout checks</b>
+          <p>
+            Separate tests of explicit approval, saved restrictions and
+            replacements.
+          </p>
+          <details>
+            <summary>
+              {result.checkout.passed}/{result.checkout.attempted} passed · View
+              checks
+            </summary>
+            {result.checkout.results.map((x: any) => (
+              <div className="row" key={x.name}>
+                <span>{x.name}</span>
+                <b>{x.passed ? "Pass" : "Fail"}</b>
+              </div>
+            ))}
+          </details>
+        </section>
+      )}
       <Reliability data={result.repeated} extended={result.extended} />
       {result.diagnostics?.length > 0 && (
         <section className="reliability">
           <b>Why five requests stayed incomplete</b>
           <p>
-            The original cities had no matching listings. These separate sandbox
-            tests compare the CSV and JSON, then try a user-approved alternative
-            and a fresh profile where the dish exists. Neither changes the score
-            above.
+            No matching listings existed in the requested cities. Each test
+            checks both catalogue formats and then tries an explicitly selected
+            alternative and a separate profile where the dish exists. Both
+            results stay outside the original score.
           </p>
           {result.diagnostics.map((r: any) => (
             <details className="line" key={r.id}>
@@ -1135,6 +1187,21 @@ function App() {
                 {c.lines.map((d: any) => (
                   <div className="line" key={d.id}>
                     <b>{d.name}</b>
+                    {c.hold?.can_replace && (
+                      <button
+                        type="button"
+                        className="replacement-action"
+                        disabled={busy}
+                        onClick={() =>
+                          send(
+                            "find a replacement",
+                            "Find a replacement for " + d.name,
+                          )
+                        }
+                      >
+                        Find a replacement
+                      </button>
+                    )}
                     {c.hold?.dish_ids.includes(d.id) && (
                       <button
                         type="button"

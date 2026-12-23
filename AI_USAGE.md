@@ -1,5 +1,9 @@
 # AI usage log
 
+## Consent and replacement review
+
+Codex tested ambiguous approval language, pre-cart restrictions and named swaps in the simulator. “Yes?” originally became affirmative after punctuation normalization. A request to replace paneer with dosa could match the original ingredient. A standalone milk restriction was lost after an unrelated turn. The fixes check the original message, search the replacement phrase and save order limits in the commerce layer. [Twenty regression cases](checkout-tests.ts) inspect persisted state and use an independent MCP client to test rejection. The browser suite exercises reload, approval and the replacement control. The externally supplied sample cases and grading logic were left unchanged.
+
 ## Follow-up and checkout audit
 
 Codex reproduced a stale checkout path after a new allergy disclosure, proposed a server-side hold, implemented the UI and MCP changes, and wrote regression tests. The initial parser also misclassified a broad Jain food search as an update. The full sample run caught five regressions. The corrected branch treats general food requests as searches and has a dedicated test. The supplied evaluator and catalogue stayed unchanged.

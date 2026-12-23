@@ -45,24 +45,37 @@ const hostedReport =
   !!process.env.RAILWAY_SERVICE_ID &&
   existsSync("reports/railway/results.json");
 const reportDir = hostedReport ? "reports/railway/" : "reports/";
-function report(name: "results" | "repeated" | "challenges") {
+const runningRevision =
+  (process.env.RAILWAY_GIT_COMMIT_SHA || process.env.APP_REVISION)?.match(
+    /^[a-f0-9]{7,12}/i,
+  )?.[0] || null;
+function report(
+  name: "results" | "repeated" | "challenges" | "feasibility" | "checkout",
+) {
   const path = reportDir + name + ".json";
   return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
 }
 // Only the bundled production reports are immutable for a release.
 let snapshot: string | undefined;
 app.get("/api/report", (_, res) => {
-  const json =
-    snapshot ??
-    JSON.stringify({
-      ...(report("results") ?? { rows: [] }),
-      source: hostedReport ? "Railway · Singapore" : "Local benchmark",
-      repeated: report("repeated")?.summary ?? null,
-      extended: report("challenges")?.summary ?? null,
-      diagnostics: existsSync("reports/feasibility.json")
-        ? JSON.parse(readFileSync("reports/feasibility.json", "utf8")).rows
-        : [],
-    });
+  if (snapshot) return res.type("json").send(snapshot);
+  const sample = report("results") ?? { rows: [] };
+  const checks = report("checkout");
+  const feasibility = report("feasibility");
+  const json = JSON.stringify({
+    ...sample,
+    runningRevision,
+    checkout: checks && checks.revision === sample.revision ? checks : null,
+    source: hostedReport ? "Railway · Singapore" : "Local benchmark",
+    repeated: report("repeated")?.summary ?? null,
+    extended: report("challenges")?.summary ?? null,
+    diagnostics:
+      feasibility?.revision === sample.revision && feasibility?.rows
+        ? feasibility.rows
+        : existsSync("reports/feasibility.json")
+          ? JSON.parse(readFileSync("reports/feasibility.json", "utf8")).rows
+          : [],
+  });
   if (hostedReport) snapshot = json;
   res.type("json").send(json);
 });
@@ -75,10 +88,7 @@ app.get("/health", async (_, res) => {
   res.json({
     database: databaseKind,
     ranking: semantic ? "MiniLM" : "structured",
-    revision:
-      (process.env.RAILWAY_GIT_COMMIT_SHA || process.env.APP_REVISION)?.match(
-        /^[a-f0-9]{7,12}/i,
-      )?.[0] || null,
+    revision: runningRevision,
     ok: true,
     cities,
     cloud: !!process.env.OPENAI_API_KEY,
@@ -164,7 +174,11 @@ const basket = {
     .optional(),
   retained_limits: z.boolean().optional(),
   hold: z
-    .object({ message: z.string(), dish_ids: z.array(z.string()) })
+    .object({
+      message: z.string(),
+      dish_ids: z.array(z.string()),
+      can_replace: z.boolean().optional(),
+    })
     .optional(),
   groupLocked: z.boolean().optional(),
   sharing: z.boolean().optional(),
@@ -215,8 +229,16 @@ const outputs: any = {
       )
       .optional(),
     explanation: z.string().optional(),
+    meal_stats: z
+      .object({
+        cap: z.number(),
+        pairs: z.number(),
+        minimum: z.number().nullable(),
+      })
+      .passthrough()
+      .optional(),
   },
-  get_menu: listing,
+  get_menu: { ...listing, version: z.number().optional() },
   add_to_cart: basket,
   view_cart: basket,
   preview_order: {

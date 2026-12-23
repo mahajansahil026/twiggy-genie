@@ -47,11 +47,15 @@ export const specs: any = {
     }),
   ],
   get_menu: [
-    "List eligible dishes. Pass replace_dish_id to compare hypothetical cart totals and ETAs. Use returned version as expected_version on swap.",
-    filters.extend({ restaurant_id: id, replace_dish_id: id.optional() }),
+    "List eligible dishes. Pass replace_dish_id to compare hypothetical cart totals and ETAs. For a named replacement or a hold with can_replace, set allow_restaurant_change to include other venues only in a single-line personal cart. Show any venue change before selection. Use returned version as expected_version on swap.",
+    filters.extend({
+      restaurant_id: id,
+      replace_dish_id: id.optional(),
+      allow_restaurant_change: z.boolean().optional(),
+    }),
   ],
   add_to_cart: [
-    "Add one item or set quantity, remove, clear or swap. Supply request restrictions on adds. For a new cart-wide limit or exclusion use operation restrict. This invalidates previews. Read hold before reviewing. Only reduce quantities, remove items or clear a blocked basket. For swap specify replace_dish_id. For a quoted pair use operation pair with dish_id, quantity, companion_id, companion_quantity, expected_version and restrictions. For a quoted meal send operation meal, meal type, main dish_id, companion_id, quantity, expected_version and restrictions. After a split main is placed, use continue_meal for a second preview only on request.",
+    "Add one item or set quantity, remove, clear or swap. Supply request restrictions on adds. For a new cart-wide limit or exclusion use operation restrict. This invalidates previews. Read hold before reviewing. On refusal, dismiss_preview revokes all approval IDs without clearing the cart. On a hold reduce quantities, remove or clear. If can_replace is true you may also swap after a get_menu quote using its version and the same quantity. The new basket must pass every check. For swap specify replace_dish_id. For a quoted pair use operation pair with dish_id, quantity, companion_id, companion_quantity, expected_version and restrictions. For a quoted meal send operation meal, meal type, main dish_id, companion_id, quantity, expected_version and restrictions. After a split main is placed, use continue_meal for a second preview only on request.",
     rules.extend({
       dish_id: id.optional(),
       quantity: num.max(100).optional(),
@@ -71,6 +75,7 @@ export const specs: any = {
           "pair",
           "continue_meal",
           "dismiss_meal",
+          "dismiss_preview",
         ])
         .optional(),
       replace_dish_id: id.optional(),
@@ -349,6 +354,16 @@ function tighten(current: any, request: any, profile: any) {
     ),
   };
 }
+function canReplaceHeldLine(s: any) {
+  return !!(
+    s.paused &&
+    !s.unverified &&
+    !s.split &&
+    !s.sharing &&
+    !members(s).length &&
+    Object.keys(s.cart).length === 1
+  );
+}
 export function cart(s: any) {
   // Only a later restriction can leave a previously accepted line in conflict.
   // Keep these lines readable so a user can review and remove them.
@@ -397,7 +412,9 @@ export function cart(s: any) {
     issues.push(
       "Your new restrictions rule out " +
         names +
-        ". Remove the affected items or clear the cart.",
+        (canReplaceHeldLine(s)
+          ? ". Choose a replacement or remove the dish."
+          : ". Remove the affected items or clear the cart."),
     );
   }
   if (remaining < 0)
@@ -414,7 +431,13 @@ export function cart(s: any) {
     );
   return {
     ...(issues.length
-      ? { hold: { message: issues.join(" "), dish_ids: [...conflicts] } }
+      ? {
+          hold: {
+            message: issues.join(" "),
+            dish_ids: [...conflicts],
+            can_replace: canReplaceHeldLine(s),
+          },
+        }
       : {}),
     lines,
     total,
@@ -455,6 +478,12 @@ export function edit(s: any, a: any) {
   const op = a.operation || "add",
     key = a.dish_id,
     n = a.quantity ?? 1;
+  if (op === "dismiss_preview") {
+    // A refusal applies to both approval stages and to every client for this
+    // account. Keep group edits locked until the host explicitly reopens.
+    delete s.preview;
+    return cart(s);
+  }
   if (op === "restrict") {
     demand(
       a.diet ||
@@ -484,9 +513,18 @@ export function edit(s: any, a: any) {
     if (!result.hold) delete s.paused;
     return result;
   }
+  const resolving =
+    op === "swap" &&
+    canReplaceHeldLine(s) &&
+    a.expected_version !== undefined &&
+    s.cart[a.replace_dish_id] === n &&
+    key !== a.replace_dish_id;
   if (s.paused)
     demand(
-      op === "clear" || op === "remove" || (op === "set" && n < s.cart[key]),
+      resolving ||
+        op === "clear" ||
+        op === "remove" ||
+        (op === "set" && n < s.cart[key]),
       "CHECKOUT_PAUSED",
     );
   if (op === "dismiss_meal") {
@@ -608,6 +646,9 @@ export function edit(s: any, a: any) {
   s.version++;
   delete s.preview;
   const result = cart(s);
+  // A replacement can only commit if it resolves the entire hold.
+  // Throwing here rolls back the transaction or discards the quote copy.
+  if (resolving) demand(!result.hold, "CHECKOUT_PAUSED");
   if (!result.hold) delete s.paused;
   return result;
 }
@@ -616,24 +657,51 @@ export async function run(owner: string, name: string, args: any) {
 
   if (name === "get_menu" && a.replace_dish_id) {
     const s = await stateFor(owner);
-    demand(!s.paused, "CHECKOUT_PAUSED");
+    demand(!s.paused || canReplaceHeldLine(s), "CHECKOUT_PAUSED");
     const original = cart(s).lines.find((x) => x.id === a.replace_dish_id);
     demand(
       original && original.restaurant_id === a.restaurant_id,
       "MISSING_ORIGINAL",
     );
-    const menu = await search(s.profile, {
+    // Price the full replacement in a copy. Keep the current venue first.
+    // Never offer to move the other lines, guest portions or split meals.
+    const across = !!(
+      a.allow_restaurant_change &&
+      (a.query?.trim() || canReplaceHeldLine(s)) &&
+      Object.keys(s.cart).length === 1 &&
+      !s.sharing &&
+      !members(s).length &&
+      !s.split
+    );
+    const options = await search(s.profile, {
       ...a,
+      restaurant_id: across ? undefined : a.restaurant_id,
+      ...tighten(s.rules, a, s.profile),
       quantity: original.quantity,
-      limit: 25,
+      offset: 0,
+      limit: across ? menu.length : 25,
     });
+    if (across)
+      options.dishes.sort(
+        (x, y) =>
+          Number(x.restaurant_id !== original.restaurant_id) -
+          Number(y.restaurant_id !== original.restaurant_id),
+      );
     const dishes: any[] = [];
-    for (const d of menu.dishes) {
+    for (const d of options.dishes) {
       if (d.id === original.id) continue;
+      if (
+        across &&
+        dishes.length &&
+        d.restaurant_id !== original.restaurant_id &&
+        dishes[0].restaurant_id === original.restaurant_id
+      )
+        break;
       try {
         const proposal = edit(structuredClone(s), {
           ...a,
           operation: "swap",
+          expected_version: s.version,
           replace_dish_id: original.id,
           dish_id: d.id,
           quantity: original.quantity,
@@ -643,9 +711,10 @@ export async function run(owner: string, name: string, args: any) {
           cart_total: proposal.total,
           cart_eta: proposal.eta,
         });
+        if (across && dishes.length >= (a.limit ?? 25)) break;
       } catch (e: any) {
         if (
-          !/^(DIET_CONFLICT|ALLERGEN_CONFLICT|BUDGET_EXCEEDED|ETA_EXCEEDED|QUANTITY_LIMIT)$/.test(
+          !/^(DIET_CONFLICT|ALLERGEN_CONFLICT|BUDGET_EXCEEDED|ETA_EXCEEDED|QUANTITY_LIMIT|CHECKOUT_PAUSED)$/.test(
             e.message,
           )
         )
@@ -660,6 +729,7 @@ export async function run(owner: string, name: string, args: any) {
   }
   if (["search_restaurants", "get_menu"].includes(name)) {
     const s = await stateFor(owner);
+    if (s.unverified && a.for_cart) throw Error("CHECKOUT_PAUSED");
     if (a.pair) {
       demand(!a.meal && !a.usual && !a.query, "INVALID_SEARCH");
       demand(!Object.keys(s.cart).length, "MEAL_REQUIRES_EMPTY_CART");

@@ -24,7 +24,8 @@ export function exclusions(text: string) {
       "avoid",
     )
     .replace(/\bintolerance (?:to|of)\b/g, "avoid")
-    .replace(/\bintolerance\b/g, "allergy")
+    .replace(/\bintoleran(?:t|ce)\b/g, "allergy")
+    .replace(/\b(?:severe(?:ly)?|highly|very) (allerg\w*)/g, "$1")
     .replace(/\bse allergy(?: hai)?\b/g, "allergy")
     .replace(/\bno more than\b/g, "at most")
     .replace(

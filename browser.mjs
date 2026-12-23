@@ -275,6 +275,45 @@ try {
   await guard.getByText(/Limits kept for your next dish.*no dairy/).waitFor();
   await tapGuard("Reset order limits");
   await guard.getByText("Cart cleared.", { exact: true }).waitFor();
+  // A fresh declaration has to survive a reload before any cart line exists.
+  await chatGuard("I'm allergic to milk");
+  await guard.getByText(/Limits kept for your next dish.*no dairy/).waitFor();
+  await guard.reload();
+  await guard.getByText(/Limits kept for your next dish.*no dairy/).waitFor();
+  await chatGuard("order paneer");
+  await guard
+    .locator("article")
+    .last()
+    .getByText(/alternatives/i)
+    .first()
+    .waitFor();
+  assert.equal(await guard.getByText("Yes, confirm").count(), 0);
+  await tapGuard("Reset order limits");
+  await guard.getByText("Cart cleared.", { exact: true }).last().waitFor();
+  await chatGuard("order paneer under 500");
+  await guard.getByText("Yes, confirm").waitFor();
+  await chatGuard("yes?");
+  await guard.getByText(/That sounded like a question/).waitFor();
+  assert.equal(await guard.getByText("Yes, confirm").count(), 0);
+  await chatGuard("I am dairy intolerant");
+  await tapGuard("Find a replacement");
+  const option = guard
+    .locator("article")
+    .last()
+    .getByRole("button", { name: "Swap", exact: true })
+    .first();
+  await option.waitFor();
+  assert(
+    await guard.getByRole("button", { name: /Review order/ }).isDisabled(),
+  );
+  await option.click();
+  await guard.getByText("Yes, confirm").waitFor();
+  assert.equal(await guard.locator(".checkout-hold").count(), 0);
+  assert.match(await guard.locator(".cart-limits").innerText(), /no dairy/);
+  assert(await guard.getByRole("button", { name: /Review order/ }).isEnabled());
+  console.log(
+    "PASS pre-cart exclusion after reload, uncertain reply and validated replacement",
+  );
   await guard.close();
   console.log(
     "PASS checkout hold survives reload, removal keeps restrictions until explicit reset",

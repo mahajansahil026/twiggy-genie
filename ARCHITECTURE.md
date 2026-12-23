@@ -1,5 +1,13 @@
 # Twiggy Genie architecture
 
+## Consent and replacements
+
+Chat checks the original punctuation before using a normalized consent command. A question such as “yes?” and a refusal both use `add_to_cart` with operation `dismiss_preview`. Under the account lock this deletes the preview, including any second approval. A group host must still explicitly reopen guest edits.
+
+Standalone food restrictions apply before a cart has lines. They live in the account's current order state, so another conversation, a reload or an MCP connection sees the same limits. A comparison search alone does not edit the basket.
+
+For a named swap, `get_menu` takes the original dish and restaurant IDs, the new query and optional `allow_restaurant_change`. The server prices possible replacements on isolated copies of the basket. It tries the original restaurant first. It can offer a different venue for one personal line. Shared and split plans never transfer. For a paused cart, `hold.can_replace` enables a swap only when one personal line can be evaluated with known restrictions. The server requires the observed version and original quantity, then rechecks the whole basket under the lock. Any remaining conflict aborts the write. Selection triggers a new review.
+
 ## Order changes and approval invalidation
 
 The agent separates broad searches from explicit changes to an active basket. For example, “Jain food, gluten free” searches the menu. “I am Jain” with a cart triggers the existing `add_to_cart` tool with operation `restrict`. The agent passes the version it read. A stale version fails before any edit.

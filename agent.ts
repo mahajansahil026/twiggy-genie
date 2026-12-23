@@ -415,7 +415,10 @@ export async function chat(
     const consent = /^(yes|confirm|haan|han|ha|place order|yes please)$/.test(
       t,
     );
-    if (!consent) pending.delete(session);
+    // normalizeTurn strips punctuation for search. An uncertain question
+    // must never turn into a purchase, including at the second approval.
+    const uncertain = consent && /[?？؟…]|\.\s*\./.test(message);
+    if (!consent || uncertain) pending.delete(session);
     if (
       guestSearch &&
       (consent ||
@@ -426,18 +429,45 @@ export async function chat(
       pending.delete(session);
       return "Use + on a dish to add one portion to the shared cart. Leave guest mode for your own checkout.";
     }
+    const decline =
+      /^(?:no|stop|cancel|nahi|no thanks|none|neither|no thank you|cancel checkout|stop checkout|not now|don't order|do not order)$/.test(
+        t,
+      );
+    if (!guestSearch && (uncertain || (decline && !previous?.dessert))) {
+      swaps.delete(session);
+      await call("add_to_cart", { operation: "dismiss_preview" });
+      if (uncertain) {
+        emit({ actions: ["Review"] });
+        return hi
+          ? "अभी कोई ऑर्डर नहीं हुआ। पुष्टि से पहले फिर से समीक्षा करें।"
+          : "No order placed. That sounded like a question. Review the cart again before confirming.";
+      }
+      return previous
+        ? "Selection dismissed. Your cart is unchanged."
+        : "Checkout stopped. Your cart is unchanged.";
+    }
     const limits = changeLimits(t);
     const disclosure =
       limits &&
-      (!catalogueQuery(t) || /\b(?:allerg\w*|intoleran(?:t|ce))\b/.test(t)) &&
-      !/^(?:no|no thanks|no thank you|no more|nahi|no dessert|no sweets?)$/.test(
-        t,
-      );
+      !decline &&
+      (!catalogueQuery(t) ||
+        /\b(?:allerg\w*|intoleran(?:t|ce))\b/.test(t) ||
+        /^(?:avoid|exclude|no|without|leave out) /.test(t)) &&
+      !/^(?:no more|no dessert|no sweets?)$/.test(t);
     if (disclosure && !guestSearch) {
       if ((limits.max_price ?? 1) < 1 || (limits.max_eta_minutes ?? 1) < 1)
         return "What positive budget and delivery time should I use?";
       const current = await call("view_cart");
-      if (current.lines.length || current.next || current.retained_limits) {
+      // A standalone food restriction belongs to the order, even before
+      // a dish is chosen. A numeric refinement of a list stays a search.
+      const foodLimit =
+        limits.diet || limits.allergens.length || limits.unverified_exclusion;
+      const standalone = !catalogueQuery(t) || limits.unverified_exclusion;
+      if (
+        current.lines.length ||
+        current.next ||
+        (standalone && (foodLimit || !previous))
+      ) {
         swaps.delete(session);
         const updated = await call("add_to_cart", {
           operation: "restrict",
@@ -447,23 +477,21 @@ export async function chat(
         if (updated.hold) return "Checkout paused. " + updated.hold.message;
         if (current.next)
           return "I dismissed the unapproved dessert. Please search again with your updated restrictions.";
-        if (!current.lines.length)
-          return "I kept those limits for your next dish. What would you like?";
-        emit({ actions: ["Review", "Clear cart"] });
-        return (
-          "I rechecked the cart against your updated limits. Review the ₹" +
-          updated.total +
-          " total before confirming."
-        );
-      }
-      if (!previous && !catalogueQuery(t) && !limits.unverified_exclusion) {
-        candidates.set(session, {
-          awaitingDish: true,
-          version: current.version,
-          args: { ...limits, quantity: 1 },
-          meaning: t,
-        });
-        return "I'll apply those limits to this search. Which dish or cuisine would you like?";
+        if (current.lines.length) {
+          emit({ actions: ["Review", "Clear cart"] });
+          return (
+            "I rechecked the cart against your updated limits. Review the ₹" +
+            updated.total +
+            " total before confirming."
+          );
+        }
+        if (!previous) {
+          return "I'll keep these order limits until checkout or a cart reset. Which dish or cuisine would you like?";
+        }
+        // Only carry forward the list that this update actually started from.
+        if (previous.version !== current.version)
+          return "I kept the new limits. The cart changed, so please search again.";
+        previous.version = updated.version;
       }
     }
     // A clarification or replacement is still the same search. Parse any
@@ -683,7 +711,9 @@ export async function chat(
     }
     const proposal = swaps.get(session);
     swaps.delete(session);
-    const select = t.match(/^swap (d[0-9]{4}|[123])$/);
+    const select =
+      t.match(/^swap (d[0-9]{4}|[123])$/) ??
+      (proposal ? t.match(/^(?:option|choose|pick) ([123])$/) : null);
     if (select) {
       const key =
         select[1].length === 1
@@ -776,14 +806,11 @@ export async function chat(
       );
       return "Order " + order_id + " · " + result.status.replaceAll("_", " ");
     }
-    if (
-      previous?.dessert &&
-      /^(no|stop|cancel|nahi|no thanks|none|neither|no thank you)$/.test(t)
-    ) {
+    if (previous?.dessert && decline) {
       await call("add_to_cart", { operation: "dismiss_meal" });
       return "Dessert dismissed. Your first order is unchanged.";
     }
-    if (/^(no|stop|cancel|nahi|no thanks|none|neither|no thank you)$/.test(t))
+    if (decline)
       return previous
         ? "Selection dismissed. Your cart is unchanged."
         : "Checkout stopped. Your cart is unchanged.";
@@ -825,6 +852,7 @@ export async function chat(
     const m = t
       .replace(/^yes,? (but )?/, "")
       .replace(/^do kar do$/, "make it two")
+      .replace(/^(?:set (?:the )?)?quantity (?:to )?(\d+)$/, "make it $1")
       .match(
         /^make it (two|one|three|four|five|six|seven|eight|nine|ten|\d+)(?:,? ((?:under|below|within|without|avoid|no|up to|at most) .+))?$|^quantity (d\d{4}) (\d+)$/,
       );
@@ -881,27 +909,23 @@ export async function chat(
     const milderEdit =
       /less spicy|kam teekha/.test(t) &&
       !/^(?:please )?(?:order|get me|find|show me|i want|mangwa|add) /.test(t);
-    if (!retry && (m || milderEdit)) {
-      const cart = await call("view_cart");
-      const target = t.match(
-        /^(?:swap|replace) (?:the )?(.+?) (?:for|with) /,
-      )?.[1];
-      const specific = target && !/^(?:it|this|that|my dish)$/.test(target);
-      const named = cart.lines.filter((x: any) =>
-        specific
-          ? x.name.toLowerCase().includes(target)
-          : x.name
-              .toLowerCase()
-              .split(" ")
-              .some((w) => w.length >= 4 && t.includes(w)),
+    const swapRequest = t.match(
+      /^(?:please )?(?:swap|replace|switch|change) (?:the |my )?(.+?) (?:for|with|to) (?:the |an? )?(.+)$/,
+    );
+    const resolveHold =
+      /^(?:find (?:a )?replacement|replace it|show replacements|suggest a replacement)$/.test(
+        t,
       );
+    if (!retry && (m || milderEdit || swapRequest || resolveHold)) {
+      const cart = await call("view_cart");
+      const target = swapRequest?.[1];
       const line = m?.[3]
         ? cart.lines.find((x: any) => x.id === m[3].toUpperCase())
-        : named.length === 1
-          ? named[0]
-          : !specific && cart.lines.length === 1
+        : target
+          ? findLine(cart.lines, target)
+          : cart.lines.length === 1
             ? cart.lines[0]
-            : null;
+            : undefined;
       if (!line) return "Which item should I change?";
       if (m) {
         const quantity = m[4]
@@ -919,11 +943,29 @@ export async function chat(
         if (changed.hold) return "Checkout paused. " + changed.hold.message;
         if (!quantity) return "Item removed.";
       } else {
-        if (line.spice_level === 0)
+        if (milderEdit && line.spice_level === 0)
           return "This is already at the lowest spice level.";
-
-        // Preserve the new limits through quoting, selection and later edits.
-        const delta = await interpret(t, emit);
+        const request = swapRequest?.[2] ?? t;
+        const query = swapRequest && catalogueQuery(request);
+        if (resolveHold && !cart.hold?.can_replace)
+          return "Which dish should I look for instead? Your cart is unchanged.";
+        if (!resolveHold && !milderEdit && !query)
+          return "Which replacement dish should I look for? Your cart is unchanged.";
+        if (cart.split)
+          return "This meal includes a separate dessert. Clear it to start a different meal, or review the current plan.";
+        if (
+          /\bfrom\b/.test(request) ||
+          (/\b(?:and|or)\b/.test(request) &&
+            request.split(/\b(?:and|or)\b/).filter((x) => catalogueQuery(x))
+              .length > 1)
+        )
+          return "Which single replacement dish should I check? I'll show the restaurant before you choose.";
+        const requestedCount = parsePeople(request);
+        if (requestedCount != null && requestedCount !== line.quantity)
+          return "A swap keeps the same number of portions. Would you like to change the quantity first?";
+        const delta = resolveHold
+          ? { filters: {}, blocked: undefined }
+          : await interpret(request, emit);
         if (delta.blocked) return delta.blocked;
         const {
           diet,
@@ -941,10 +983,17 @@ export async function chat(
           allergens,
           max_price,
           max_eta_minutes,
-          max_spice: max_spice === 0 ? 0 : line.spice_level - 1,
+          min_spice: delta.filters.min_spice,
+          max_spice: milderEdit
+            ? max_spice === 0
+              ? 0
+              : line.spice_level - 1
+            : max_spice,
         };
         const choices = await call("get_menu", {
           ...limits,
+          query: query || undefined,
+          allow_restaurant_change: !!query || resolveHold,
           min_rating,
           city,
           restaurant_id: line.restaurant_id,
@@ -953,8 +1002,14 @@ export async function chat(
         });
         if (choices.version !== cart.version)
           return "Cart changed. Please ask again.";
+        if (!choices.count && resolveHold)
+          return "I couldn't find a replacement that meets every limit. The order is still paused. Remove the dish or clear the cart.";
         if (!choices.count)
-          return "No eligible milder choice here. Your cart is unchanged.";
+          return query
+            ? "No eligible " +
+                query +
+                " fits this cart. Your cart is unchanged."
+            : "No eligible milder choice here. Your cart is unchanged.";
         swaps.set(session, {
           limits,
           version: cart.version,
@@ -963,7 +1018,15 @@ export async function chat(
           ids: choices.dishes.map((d) => d.id),
         });
         emit({ dishes: choices.dishes, swap: true });
+        const differentVenue = choices.dishes.some(
+          (d) => d.restaurant_id !== line.restaurant_id,
+        );
         return (
+          (differentVenue
+            ? "This replacement changes the restaurant. Check the venue, total and ETA before choosing. "
+            : resolveHold
+              ? "These options meet your updated limits at the same restaurant. "
+              : "") +
           "Replace " +
           line.quantity +
           " × " +

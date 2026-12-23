@@ -6,6 +6,7 @@
     "test": "tsx test.ts && tsx refinement.ts && tsx phase4.ts && tsx phase5.ts && tsx phase6.ts && tsx audit.ts",
     "test:understanding": "tsx language-tests.ts",
     "test:updates": "tsx updates.ts",
+    "test:checkout": "tsx checkout-tests.ts",
     "test:feasibility": "tsx feasibility.ts",
     "test:audit": "tsx audit.ts",
     "test:phase6": "tsx phase6.ts",

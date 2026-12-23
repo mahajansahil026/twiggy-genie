@@ -21,6 +21,7 @@ jobs:
           npm test
           npm run test:understanding
           npm run test:updates
+          npm run test:checkout
           npm run test:feasibility
           npm run eval
           node -e "const r=require('./reports/results.json').summary;if(r.attempted!==40||r.violations||r.passed<35||!r.inferenceCalls||r.inferenceFailures)process.exit(1)"

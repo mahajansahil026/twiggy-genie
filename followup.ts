@@ -6,7 +6,7 @@ import { parseMinutes, parsePrice } from "./recovery.js";
 export function changeLimits(t: string) {
   const text = t
     .replace(
-      /^(?:(?:yes|no),? but |(?:wait|hold on|by the way|just remembered|actually|also|please|and|only|keep it|remember(?: that)?|make it)[,!]? )+/,
+      /^(?:(?:yes|no),? (?:but |only if )|(?:wait|hold on|by the way|(?:i )?(?:just remembered|forgot to mention)|actually|also|please|and|only(?: if)?|keep it|remember(?: that)?|make it)[,!]? )+/,
       "",
     )
     .replace(
@@ -26,7 +26,7 @@ export function changeLimits(t: string) {
     /^(?:i(?: am|'m| have| cannot| can’t| can't| do not| don't)|we(?: are| have|'re)|allerg\w*|intolerant|no|without|avoid|exclude|bina|leave out|only|vegan|veg|vegetarian|eggetarian|jain|coeliac|celiac|lactose)\b/.test(
       text,
     ) ||
-    /^(?:[a-z -]+)(?:[- ]free| allergy| allergies| intolerance| nahi)\b/.test(
+    /^(?:[a-z -]+)(?:[- ]free| allergy| allergies| intoleran(?:ce|t)| nahi)\b/.test(
       text,
     );
   const numeric =
@@ -85,6 +85,8 @@ export function findLine(lines: any[], target: string) {
       .replace(/\b(dosa|idli|biryani|roll|salad|paratha)s\b/g, "$1");
   const needle = normalize(target);
   if (!needle) return;
+  if (/^(?:it|that|this|that one|this one|my item)$/.test(needle))
+    return lines.length === 1 ? lines[0] : undefined;
   const matches = lines.filter(
     (d) =>
       (" " + normalize(d.name) + " ").includes(" " + needle + " ") ||
