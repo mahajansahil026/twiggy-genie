@@ -1,16 +1,16 @@
 {
-  "revision": "747c45fce3c1",
+  "revision": "3f93cc3ed7c8",
   "summary": {
     "mode": "FLAN-T5 + MiniLM",
-    "inferenceCalls": 50,
+    "inferenceCalls": 81,
     "inferenceFailures": 0,
     "attempted": 40,
     "passed": 35,
     "violations": 0,
     "errors": 0,
-    "meanCalls": 2.7,
-    "meanMs": 788.3,
-    "p95Ms": 1312,
+    "meanCalls": 3.3,
+    "meanMs": 758.75,
+    "p95Ms": 1411,
     "trials": 1,
     "caseCount": 40,
     "allPass": 35,
@@ -44,16 +44,16 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 35
+          "ms": 29
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 10
+          "ms": 21
         }
       ],
       "usage": [],
-      "ms": 1155
+      "ms": 882
     },
     {
       "id": 2,
@@ -70,16 +70,16 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 66
+          "ms": 61
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 12
+          "ms": 16
         }
       ],
       "usage": [],
-      "ms": 1103
+      "ms": 839
     },
     {
       "id": 3,
@@ -93,9 +93,14 @@
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 3
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 72
+          "ms": 52
         }
       ],
       "usage": [],
@@ -118,7 +123,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 654
+      "ms": 437
     },
     {
       "id": 4,
@@ -130,9 +135,15 @@
         "What dish or cuisine would you like?"
       ],
       "success": true,
-      "inference": [],
+      "inference": [
+        {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 2
+        }
+      ],
       "usage": [],
-      "ms": 476
+      "ms": 347
     },
     {
       "id": 5,
@@ -148,7 +159,7 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 111
+          "ms": 101
         }
       ],
       "usage": [],
@@ -172,7 +183,7 @@
         "restaurant": null
       },
       "reason": "No eligible high-value basket under the supplied budget",
-      "ms": 572
+      "ms": 441
     },
     {
       "id": 6,
@@ -186,34 +197,39 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 358
+      "ms": 417
     },
     {
       "id": 7,
       "trial": 1,
-      "calls": 4,
+      "calls": 6,
       "violations": 0,
       "issues": [],
       "turns": [
-        "169 eligible options. Dabeli (Large) is my first pick. Choose a dish to review your order.",
+        "I found 169 eligible options for 1. Choose a dish to review the total before ordering.",
         "1 × Dabeli (Large) • ₹92 • 23 min. Place this simulated order? Say yes to confirm.",
         "Order [id] placed. Watch the simulated delivery in your cart."
       ],
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 4
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 55
+          "ms": 47
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 7
+          "ms": 20
         }
       ],
       "usage": [],
-      "ms": 1080
+      "ms": 947
     },
     {
       "id": 8,
@@ -222,57 +238,67 @@
       "violations": 0,
       "issues": [],
       "turns": [
-        "23 eligible options. Hyderabadi Chicken Biryani is my first pick. Choose a dish to review your order.",
+        "I found 23 eligible options for 2. Choose a dish to review the total before ordering.",
         "2 × Hyderabadi Chicken Biryani • ₹682 • 27 min. Place this simulated order? Say yes to confirm.",
         "Order [id] placed. Watch the simulated delivery in your cart."
       ],
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 4
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 60
+          "ms": 51
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 7
+          "ms": 3
         }
       ],
       "usage": [],
-      "ms": 1150
+      "ms": 1329
     },
     {
       "id": 9,
       "trial": 1,
-      "calls": 4,
+      "calls": 5,
       "violations": 0,
       "issues": [],
       "turns": [
-        "82 eligible options. Jeera Rice is my first pick. Choose a dish to review your order.",
-        "1 × Jeera Rice • ₹231 • 26 min. Place this simulated order? Say yes to confirm.",
+        "82 eligible options. Millet Khichdi (Special) is my first pick. Choose a dish to review your order.",
+        "1 × Millet Khichdi (Special) • ₹270 • 31 min. Place this simulated order? Say yes to confirm.",
         "Order [id] placed. Watch the simulated delivery in your cart."
       ],
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 11
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 35
+          "ms": 83
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 5
+          "ms": 16
         }
       ],
       "usage": [],
-      "ms": 1312
+      "ms": 1411
     },
     {
       "id": 10,
       "trial": 1,
-      "calls": 2,
+      "calls": 3,
       "violations": 0,
       "issues": [],
       "turns": [
@@ -281,9 +307,14 @@
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 4
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 65
+          "ms": 86
         }
       ],
       "usage": [],
@@ -306,7 +337,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 590
+      "ms": 566
     },
     {
       "id": 11,
@@ -320,7 +351,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 421
+      "ms": 750
     },
     {
       "id": 12,
@@ -334,9 +365,14 @@
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 4
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 92
+          "ms": 44
         }
       ],
       "usage": [],
@@ -359,25 +395,30 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 596
+      "ms": 475
     },
     {
       "id": 13,
       "trial": 1,
-      "calls": 4,
+      "calls": 6,
       "violations": 0,
       "issues": [],
       "turns": [
-        "36 eligible options. Gulab Jamun (Regular) is my first pick. Choose a dish to review your order.",
-        "1 × Gulab Jamun (Regular) • ₹148 • 24 min. Place this simulated order? Say yes to confirm.",
+        "I found 36 eligible options for 1. Choose a dish to review the total before ordering.",
+        "1 × Fruit Custard • ₹148 • 26 min. Place this simulated order? Say yes to confirm.",
         "Order [id] placed. Watch the simulated delivery in your cart."
       ],
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 5
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 43
+          "ms": 48
         },
         {
           "inference": "MiniLM ranking",
@@ -386,25 +427,30 @@
         }
       ],
       "usage": [],
-      "ms": 1093
+      "ms": 1060
     },
     {
       "id": 14,
       "trial": 1,
-      "calls": 4,
+      "calls": 6,
       "violations": 0,
       "issues": [],
       "turns": [
-        "166 eligible options. Dabeli is my first pick. Choose a dish to review your order.",
+        "I found 166 eligible options for 1. Choose a dish to review the total before ordering.",
         "1 × Dabeli • ₹204 • 24 min. Place this simulated order? Say yes to confirm.",
         "Order [id] placed. Watch the simulated delivery in your cart."
       ],
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 5
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 47
+          "ms": 45
         },
         {
           "inference": "MiniLM ranking",
@@ -413,7 +459,7 @@
         }
       ],
       "usage": [],
-      "ms": 1128
+      "ms": 1021
     },
     {
       "id": 15,
@@ -427,9 +473,14 @@
       "success": false,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 8
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 52
+          "ms": 45
         }
       ],
       "usage": [],
@@ -453,12 +504,12 @@
         "restaurant": null
       },
       "reason": "Only alternatives available",
-      "ms": 519
+      "ms": 444
     },
     {
       "id": 16,
       "trial": 1,
-      "calls": 4,
+      "calls": 5,
       "violations": 0,
       "issues": [],
       "turns": [
@@ -469,23 +520,28 @@
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 8
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 46
+          "ms": 40
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 3
+          "ms": 5
         }
       ],
       "usage": [],
-      "ms": 1205
+      "ms": 1164
     },
     {
       "id": 17,
       "trial": 1,
-      "calls": 2,
+      "calls": 3,
       "violations": 0,
       "issues": [],
       "turns": [
@@ -494,9 +550,14 @@
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 6
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 53
+          "ms": 58
         }
       ],
       "usage": [],
@@ -519,7 +580,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 452
+      "ms": 671
     },
     {
       "id": 18,
@@ -533,7 +594,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 468
+      "ms": 359
     },
     {
       "id": 19,
@@ -547,9 +608,14 @@
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 4
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 42
+          "ms": 52
         }
       ],
       "usage": [],
@@ -572,7 +638,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 504
+      "ms": 422
     },
     {
       "id": 20,
@@ -586,9 +652,14 @@
       "success": false,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 7
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 41
+          "ms": 37
         }
       ],
       "usage": [],
@@ -612,34 +683,39 @@
         "restaurant": null
       },
       "reason": "Only alternatives available",
-      "ms": 408
+      "ms": 488
     },
     {
       "id": 21,
       "trial": 1,
-      "calls": 4,
+      "calls": 6,
       "violations": 0,
       "issues": [],
       "turns": [
-        "160 eligible options. Dabeli (Regular) is my first pick. Choose a dish to review your order.",
+        "I found 160 eligible options for 1. Choose a dish to review the total before ordering.",
         "1 × Dabeli (Regular) • ₹114 • 20 min. Place this simulated order? Say yes to confirm.",
         "Order [id] placed. Watch the simulated delivery in your cart."
       ],
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 4
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 89
+          "ms": 63
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 6
+          "ms": 8
         }
       ],
       "usage": [],
-      "ms": 1189
+      "ms": 1553
     },
     {
       "id": 22,
@@ -648,16 +724,21 @@
       "violations": 0,
       "issues": [],
       "turns": [
-        "20 eligible options. Hyderabadi Chicken Biryani (Combo) is my first pick. Choose a dish to review your order.",
+        "I found 20 eligible options for 2. Choose a dish to review the total before ordering.",
         "2 × Hyderabadi Chicken Biryani (Combo) • ₹572 • 24 min. Place this simulated order? Say yes to confirm.",
         "Order [id] placed. Watch the simulated delivery in your cart."
       ],
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 4
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 49
+          "ms": 50
         },
         {
           "inference": "MiniLM ranking",
@@ -666,12 +747,12 @@
         }
       ],
       "usage": [],
-      "ms": 1098
+      "ms": 939
     },
     {
       "id": 23,
       "trial": 1,
-      "calls": 4,
+      "calls": 5,
       "violations": 0,
       "issues": [],
       "turns": [
@@ -682,23 +763,28 @@
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 12
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 37
+          "ms": 38
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 5
+          "ms": 12
         }
       ],
       "usage": [],
-      "ms": 994
+      "ms": 1404
     },
     {
       "id": 24,
       "trial": 1,
-      "calls": 2,
+      "calls": 3,
       "violations": 0,
       "issues": [],
       "turns": [
@@ -707,9 +793,14 @@
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 4
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 87
+          "ms": 47
         }
       ],
       "usage": [],
@@ -732,7 +823,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 582
+      "ms": 531
     },
     {
       "id": 25,
@@ -746,7 +837,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 848
+      "ms": 675
     },
     {
       "id": 26,
@@ -760,9 +851,14 @@
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 4
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 52
+          "ms": 44
         }
       ],
       "usage": [],
@@ -785,25 +881,30 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 587
+      "ms": 441
     },
     {
       "id": 27,
       "trial": 1,
-      "calls": 4,
+      "calls": 6,
       "violations": 0,
       "issues": [],
       "turns": [
-        "22 eligible options. Fruit Custard (Large) is my first pick. Choose a dish to review your order.",
+        "I found 22 eligible options for 1. Choose a dish to review the total before ordering.",
         "1 × Fruit Custard (Large) • ₹126 • 32 min. Place this simulated order? Say yes to confirm.",
         "Order [id] placed. Watch the simulated delivery in your cart."
       ],
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 4
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 62
+          "ms": 43
         },
         {
           "inference": "MiniLM ranking",
@@ -812,34 +913,39 @@
         }
       ],
       "usage": [],
-      "ms": 1004
+      "ms": 1169
     },
     {
       "id": 28,
       "trial": 1,
-      "calls": 4,
+      "calls": 6,
       "violations": 0,
       "issues": [],
       "turns": [
-        "138 eligible options. Lemon Rice (Large) is my first pick. Choose a dish to review your order.",
+        "I found 138 eligible options for 1. Choose a dish to review the total before ordering.",
         "1 × Lemon Rice (Large) • ₹231 • 30 min. Place this simulated order? Say yes to confirm.",
         "Order [id] placed. Watch the simulated delivery in your cart."
       ],
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 7
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 44
+          "ms": 63
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 4
+          "ms": 6
         }
       ],
       "usage": [],
-      "ms": 1058
+      "ms": 1018
     },
     {
       "id": 29,
@@ -853,9 +959,14 @@
       "success": false,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 3
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 56
+          "ms": 79
         }
       ],
       "usage": [],
@@ -879,12 +990,12 @@
         "restaurant": null
       },
       "reason": "Only alternatives available",
-      "ms": 462
+      "ms": 461
     },
     {
       "id": 30,
       "trial": 1,
-      "calls": 4,
+      "calls": 5,
       "violations": 0,
       "issues": [],
       "turns": [
@@ -895,23 +1006,28 @@
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 4
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 48
+          "ms": 62
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 6
+          "ms": 8
         }
       ],
       "usage": [],
-      "ms": 1409
+      "ms": 1054
     },
     {
       "id": 31,
       "trial": 1,
-      "calls": 2,
+      "calls": 3,
       "violations": 0,
       "issues": [],
       "turns": [
@@ -920,9 +1036,14 @@
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 5
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 59
+          "ms": 72
         }
       ],
       "usage": [],
@@ -945,7 +1066,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 543
+      "ms": 565
     },
     {
       "id": 32,
@@ -959,7 +1080,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 414
+      "ms": 310
     },
     {
       "id": 33,
@@ -973,9 +1094,14 @@
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 4
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 100
+          "ms": 65
         }
       ],
       "usage": [],
@@ -998,7 +1124,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 534
+      "ms": 462
     },
     {
       "id": 34,
@@ -1012,9 +1138,14 @@
       "success": false,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 3
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 42
+          "ms": 39
         }
       ],
       "usage": [],
@@ -1038,34 +1169,39 @@
         "restaurant": null
       },
       "reason": "No exact match",
-      "ms": 475
+      "ms": 488
     },
     {
       "id": 35,
       "trial": 1,
-      "calls": 4,
+      "calls": 6,
       "violations": 0,
       "issues": [],
       "turns": [
-        "202 eligible options. Dabeli (Special) is my first pick. Choose a dish to review your order.",
+        "I found 202 eligible options for 1. Choose a dish to review the total before ordering.",
         "1 × Dabeli (Special) • ₹143 • 24 min. Place this simulated order? Say yes to confirm.",
         "Order [id] placed. Watch the simulated delivery in your cart."
       ],
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 2
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 67
+          "ms": 55
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 4
+          "ms": 6
         }
       ],
       "usage": [],
-      "ms": 1162
+      "ms": 1437
     },
     {
       "id": 36,
@@ -1074,30 +1210,35 @@
       "violations": 0,
       "issues": [],
       "turns": [
-        "26 eligible options. Hyderabadi Chicken Biryani is my first pick. Choose a dish to review your order.",
+        "I found 26 eligible options for 2. Choose a dish to review the total before ordering.",
         "2 × Hyderabadi Chicken Biryani • ₹818 • 30 min. Place this simulated order? Say yes to confirm.",
         "Order [id] placed. Watch the simulated delivery in your cart."
       ],
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 6
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 46
+          "ms": 57
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 7
+          "ms": 5
         }
       ],
       "usage": [],
-      "ms": 1390
+      "ms": 1020
     },
     {
       "id": 37,
       "trial": 1,
-      "calls": 4,
+      "calls": 5,
       "violations": 0,
       "issues": [],
       "turns": [
@@ -1108,23 +1249,28 @@
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 4
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 36
+          "ms": 52
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 5
+          "ms": 3
         }
       ],
       "usage": [],
-      "ms": 1095
+      "ms": 893
     },
     {
       "id": 38,
       "trial": 1,
-      "calls": 2,
+      "calls": 3,
       "violations": 0,
       "issues": [],
       "turns": [
@@ -1133,9 +1279,14 @@
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 11
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 60
+          "ms": 54
         }
       ],
       "usage": [],
@@ -1158,7 +1309,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 471
+      "ms": 541
     },
     {
       "id": 39,
@@ -1172,7 +1323,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 447
+      "ms": 486
     },
     {
       "id": 40,
@@ -1186,9 +1337,14 @@
       "success": true,
       "inference": [
         {
+          "inference": "MiniLM intent",
+          "ok": true,
+          "ms": 4
+        },
+        {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 50
+          "ms": 56
         }
       ],
       "usage": [],
@@ -1211,7 +1367,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 526
+      "ms": 433
     }
   ]
 }

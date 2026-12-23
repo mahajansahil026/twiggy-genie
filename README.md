@@ -78,18 +78,19 @@ Open **Try the demo** in a private window. Ask **Order dosa or pizza under ₹12
 
 [30 new regression cases](phase5.ts) exercise mixed exclusions, quantity conflicts, budget wording, clarification, restaurant filters and checkout consent. All 30 passed on Railway. The same suite passed 4 of 30 on the previous local build. These cases deliberately target known problems. The organizers' private tests are unavailable.
 
-### Railway and Neon measurements for the new interpreter
+### Railway and Neon measurements for Phase 7
 
 | Run | Exact passes | Detected violations | Calls per case | Mean | p95 | Model API cost |
 |---|---:|---:|---:|---:|---:|---:|
-| [40 sample tasks](reports/railway/results.json) | 35/40 | 0 | 2.7 | 788.3 ms | 1312 ms | $0 |
-| [Three trials](reports/railway/repeated.json) | 105/120 | 0 | 2.7 | 689.54 ms | 1093 ms | $0 |
+| [40 sample tasks](reports/railway/results.json) | 35/40 | 0 | 3.3 | 758.75 ms | 1411 ms | $0 |
+| [Three trials](reports/railway/repeated.json) | 105/120 | 0 | 3.3 | 669.69 ms | 1147 ms | $0 |
 
-The [measured code](https://github.com/mahajansahil026/twiggy-genie/commit/747c45fce3c12eebf19b0aec3a9346789695b3d4) ran with FLAN-T5 and MiniLM on Railway. The 35 exact successes repeated in all three trials. The repeat harness completed 9/9 explicit alternative checkouts separately. Zero runner and inference errors were recorded. Server and database costs are separate. Times include network requests and state checks under concurrent load.
+The [measured code](https://github.com/mahajansahil026/twiggy-genie/commit/3f93cc3ed7c8b15764488a7fdcb9647454be9b33) ran with FLAN-T5 and MiniLM on Railway. The 35 exact successes repeated in all three trials. The repeat harness completed 9/9 explicit alternative checkouts separately. Zero runner and inference errors were recorded. Server and database costs are separate. Times include network requests and state checks under concurrent load.
 
 - [20/20 consent and replacement tests](reports/railway/checkout.json), [17/17 order changes](reports/railway/updates.json), [30/30 language cases](reports/railway/understanding.json) and [76/76 challenges](reports/railway/challenges.json).
 - [Five unavailable requests](reports/railway/feasibility.json) were checked independently against CSV and JSON. Positive controls use new profiles with matching inventory. These checks do not change the official sample results.
-- [Build and production tests](https://github.com/mahajansahil026/twiggy-genie/actions/runs/51375716285) cover the code used to collect the reports. This snapshot is bundled with the application in a subsequent evidence update. Visitors can inspect the data without triggering orders.
+- [40/40 Phase 7 conversations](reports/railway/phase7.json) include all four reported failures. In [three concurrent waves](reports/railway/load.json) all 14 test customers completed checkout. With eight simultaneous users, four of 24 turns used a model fallback. No checkout failed in that run.
+- [Build and production tests](https://github.com/mahajansahil026/twiggy-genie/actions/workflows/check.yml) cover the code used to collect the reports. The first release check expected FLAN-T5 to run first. The updated test checks each required model event by name and verifies the structured quantity and cap. This evidence update changes the tests and documentation while leaving the deployed application logic unchanged. Visitors can inspect the data without triggering orders.
 - [Earlier Phase 5 benchmark](https://github.com/mahajansahil026/twiggy-genie/tree/a974a5d9aa69dc709479193b75a8251cc2f490fb/reports/railway).
 
 To reproduce, run `npm run test:phase5` against the sandbox or set `BASE` to the app origin. See [verification](#verification) for setup. Use `REPORT_DIR=data/rehearsal` to keep new measurements separate from archived results.

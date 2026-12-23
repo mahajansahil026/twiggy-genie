@@ -16,20 +16,34 @@ jobs:
       - run: npm run typecheck && npm run model && npm run build
       - run: npm run policy
       - run: npm run test:resilience
-      - run: |
-          npm run sandbox &
-          for i in {1..60}; do curl -fsS http://127.0.0.1:4318/health && break || sleep 1; done
+      - name: Check conversations, sample tasks and synthetic requests on isolated databases
+        run: |
+          set -euo pipefail
+          for port in 4318 4320 4321; do
+            SANDBOX_PORT="$port" npm run sandbox &
+          done
+          for port in 4318 4320 4321; do
+            curl -fsS --retry 20 --retry-all-errors --retry-delay 1 "http://127.0.0.1:$port/health" >/dev/null
+          done
+          BASE=http://127.0.0.1:4321 npm run test:blind &
+          blind=$!
+          (
+            set -e
+            export BASE=http://127.0.0.1:4320
+            npm run eval
+            npm run reliability
+            npm run challenges
+          ) &
+          samples=$!
           npm test
           npm run test:understanding
           npm run test:updates
           npm run test:checkout
           npm run test:phase7
           npm run test:feasibility
-          npm run eval
+          wait "$samples"
+          wait "$blind"
           node -e "const r=require('./reports/results.json').summary;if(r.attempted!==40||r.violations||r.passed<35||!r.inferenceCalls||r.inferenceFailures)process.exit(1)"
-          npm run reliability
-          npm run challenges
-          npm run test:blind
           node -e "const s=require('./reports/repeated.json').summary;if(s.attempted!==120||s.errors||s.violations||s.allPass<35||s.recovery.passed!==s.recovery.offered)process.exit(1)"
   production:
     runs-on: ubuntu-latest

@@ -108,10 +108,20 @@ try {
     })
   ).token;
   const search = await chat("I would like masala dosa under 500 rupees");
-  const evidence = search.find((x) => x.inference);
-  assert(evidence?.ok, "No successful inference or a fallback occurred");
+  // Intent classification now precedes dish focus. Verify each stage by
+  // name so an extra trace event cannot be mistaken for a failed model.
+  const modelEvents = search.filter((x) => x.inference);
+  assert(modelEvents.every((x) => x.ok), "A model stage fell back");
+  const evidence = modelEvents.find((x) =>
+    health.cloud ? x.usage?.inputTokens > 0 : x.inference === "FLAN-T5",
+  );
+  assert(evidence?.ok, "Missing successful dish inference");
   if (health.cloud) assert(evidence.usage?.inputTokens > 0);
   else {
+    assert(modelEvents.some((x) => x.inference === "MiniLM intent"));
+    assert(modelEvents.some((x) => x.inference === "MiniLM ranking"));
+    const plan = search.find((x) => x.intent?.action)?.intent;
+    assert(plan && plan.quantity === 1 && plan.cap === 499);
     assert.equal(evidence.inference, "FLAN-T5");
     assert(evidence.focus?.includes("dosa"));
   }
