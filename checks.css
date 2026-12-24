@@ -1,0 +1,82 @@
+.genie-checks,
+.taste-controls {
+  margin: 12px 0;
+  padding: 12px 15px;
+  border: 1px solid #c7dfd6;
+  border-radius: 15px;
+  background: #f3faf7;
+  color: #173f33;
+  font-size: 13px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.genie-checks > div,
+.genie-checks > header,
+.taste-controls > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+  line-height: 1.4;
+}
+.genie-checks > div + div {
+  border-top: 1px solid #dcece6;
+}
+.genie-checks > div b {
+  flex-shrink: 0;
+}
+.genie-checks > summary,
+.taste-controls > summary,
+.genie-checks > header {
+  font-weight: 700;
+  color: #205b47;
+  cursor: pointer;
+}
+.genie-checks > header {
+  background: transparent;
+  border: 0;
+  position: static;
+  height: auto;
+  padding: 4px 0;
+  cursor: default;
+}
+.genie-checks > header span {
+  font-weight: 500;
+  font-size: 12px;
+}
+.genie-checks small,
+.taste-controls small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 7px 0;
+  color: #35594b;
+}
+.taste-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.taste-actions button,
+.taste-controls button {
+  width: auto;
+  height: auto;
+  padding: 6px 10px;
+  line-height: 1.25;
+  border: 1px solid #bad5ca;
+  border-radius: 14px;
+  color: #215c47;
+  background: white;
+  font-size: 12px;
+}
+.dish .taste-actions button[aria-pressed="true"],
+.dish .taste-actions button[aria-pressed="true"]:hover {
+  background: #205b47;
+  color: white;
+}
+.taste-actions button:hover,
+.taste-controls button:hover {
+  box-shadow: 0 0 0 2px #bddbd0;
+}

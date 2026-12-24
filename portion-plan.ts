@@ -15,6 +15,7 @@ const schema = z
       "undo",
     ]),
     value: z.number().int().min(0).max(100).optional(),
+    statedTotal: z.number().int().min(0).max(100).optional(),
     rejected: z.number().int().optional(),
     target: z.string().max(80).optional(),
     suffix: z.string().max(160).optional(),
@@ -53,6 +54,52 @@ function plan(text: string): Plan | undefined {
       return { operation: "clarify" };
     return p.data;
   };
+  // An independent total is a cross-check, not a second edit.
+  const both = core.match(
+    new RegExp(
+      "^(?:add |give me |get me )?" +
+        amount +
+        " (?:more|extra)(?: portions?)?,? (?:so |making |for )?(?:a total of )?" +
+        amount +
+        " (?:in )?total$",
+    ),
+  );
+  if (both) {
+    const proposal = schema.safeParse({
+      operation: "increase",
+      value: numeral(both[1]),
+      statedTotal: numeral(both[2]),
+      suffix,
+    });
+    return proposal.success ? proposal.data : make("clarify");
+  }
+  const amended = core.match(
+    new RegExp(
+      "^" +
+        amount +
+        " more[, .]+(?:wait|sorry|actually)[, ]+(?:just )?" +
+        amount +
+        " (?:in )?total$",
+    ),
+  );
+  if (amended) return make("set", numeral(amended[2]));
+  const conditionalEdit = core.match(
+    new RegExp("^make (?:it|that) " + amount + "(?: first)?$"),
+  );
+  if (conditionalEdit) return make("set", numeral(conditionalEdit[1]));
+  if (
+    new RegExp(
+      "^(?:should i get |make it )?" +
+        amount +
+        "[,]? (?:or |or maybe |maybe )" +
+        amount +
+        "(?: portions?)?$",
+    ).test(core) ||
+    /^(?:not sure how many portions|(?:can i |please )?(?:adjust|set|increase|change) the quantity|(?:(?:some|a few) )?more portions|more of the same)$/.test(
+      core,
+    )
+  )
+    return make("clarify");
   const explicit = core.match(
     new RegExp("^(?:set |change )?(?:the )?quantity (?:to )?" + amount + "$"),
   );
@@ -301,6 +348,11 @@ export async function portionEdit(
         : p.operation === "multiply"
           ? line.quantity * p.value
           : p.value;
+  if (p.statedTotal != null && p.statedTotal !== n)
+    return clarify(
+      "Those counts disagree. How many portions should I keep in total?",
+      { operation: "clarify" },
+    );
   if (n < 0 || n > 100)
     return clarify("How many portions should I keep (0–100)?", {
       operation: "clarify",

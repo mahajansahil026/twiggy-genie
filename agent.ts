@@ -1,3 +1,5 @@
+import { quotePlan, quote } from "./simulation.js";
+import { uncertainBudget } from "./spending.js";
 import { interpret, catalogueQuery, venues } from "./interpret.js";
 export { model } from "./interpret.js";
 import { extractIntent, editIntent } from "./intent.js";
@@ -11,7 +13,7 @@ import { changeLimits } from "./followup.js";
 import { suggestedSort } from "./rank.js";
 import { normalizeTurn, orderBy, refine, comparison } from "./dialogue.js";
 import { focus } from "./focus.js";
-import { changeSearch, explain, parsePeople } from "./recovery.js";
+import { parsePrice, changeSearch, explain, parsePeople } from "./recovery.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 export const port = process.env.PORT || "4317";
@@ -96,7 +98,28 @@ export async function chat(
       ...(problem && /^[A-Z_]{1,55}$/.test(problem) ? { code: problem } : {}),
     });
     if (problem) throw Error(problem);
-    return result.structuredContent as any;
+    const data = result.structuredContent as any;
+    if (
+      name === "preview_order" ||
+      (name === "add_to_cart" && args.operation === "restrict")
+    ) {
+      const { total, limits, eta, lines, hold, split, version } = data;
+      emit({
+        verification: {
+          total: split?.combined ?? total,
+          cap: limits?.cap,
+          diet: limits?.diet,
+          minutes: limits?.minutes,
+          eta: Math.max(eta, split?.eta ?? 0),
+          lines: lines.map((l) => ({ name: l.name, quantity: l.quantity })),
+          version,
+          blocked: !!hold,
+          preview: name === "preview_order",
+          split: !!split,
+        },
+      });
+    }
+    return data;
   };
   const { review, approve } = checkout(
     session,
@@ -138,6 +161,24 @@ export async function chat(
       return groups.length
         ? "I treated the first diner as the host. Your profile applies to every dish. Here are whole-meal comparisons. Nothing was added."
         : "No single restaurant meets all the limits. Your host profile applies to everyone. Which requirement would you like to review?";
+    }
+    const estimate =
+      !guestSearch &&
+      !/\b(?:avoid|without|no |skip|allerg\w*|exclude|intoleran\w*|bina|nahi|only if|provided)\b/.test(
+        t,
+      ) &&
+      !(/^(?:can|could) (?:i|we) get /.test(t) && catalogueQuery(t)) &&
+      quotePlan(t);
+    if (estimate) {
+      pending.delete(session);
+      candidates.delete(session);
+      swaps.delete(session);
+      const named = catalogueQuery(t);
+      return quote(
+        await call("view_cart"),
+        named && !estimate.target ? { ...estimate, target: named } : estimate,
+        emit,
+      );
     }
     const correctionPlan = correction(t);
     if (!guestSearch && correctionPlan?.edit) t = correctionPlan.edit;
@@ -211,14 +252,22 @@ export async function chat(
         ? "Selection dismissed. Your cart is unchanged."
         : "Checkout stopped. Your cart is unchanged.";
     }
-    if (!guestSearch && !consent) {
+    if (
+      !guestSearch &&
+      !consent &&
+      !(previous?.ids?.length && /^make it /.test(t))
+    ) {
       const outcome = await portionEdit(
         t,
         session,
         call,
         emit,
         review,
-        /[?？]/.test(message) && !/^can (?:we|you) |^could you /.test(t),
+        /[?？]/.test(message) &&
+          !/^(?:can|could|would) you (?:please )?(?:make|change|set|add|remove|increase|decrease)\b/.test(
+            message.trim().toLowerCase(),
+          ) &&
+          !/^can (?:we|you) |^could you /.test(t),
       );
       if (outcome !== undefined) {
         swaps.delete(session);
@@ -226,14 +275,18 @@ export async function chat(
       }
     }
     const limits = changeLimits(t);
+    const unclearSpend =
+      !guestSearch &&
+      (await uncertainBudget(t, limits?.max_price ?? parsePrice(t), emit));
     const conditional =
       /^(?:(?:yes|confirm|ok|okay|go ahead|place (?:the )?order)[, ]+(?:but )?)?(?:provided (?:that )?|as long as |(?:only )?if )/.test(
         t,
       );
     if (
       !guestSearch &&
-      conditional &&
-      (!limits ||
+      (conditional || unclearSpend) &&
+      (unclearSpend ||
+        !limits ||
         (limits.max_price ?? 1) < 1 ||
         (limits.max_eta_minutes ?? 1) < 1 ||
         /\b(?:unless|except|or|otherwise)\b/.test(t) ||
@@ -242,6 +295,10 @@ export async function chat(
           (!limits.max_price || !limits.max_eta_minutes)))
     ) {
       const snapshot = await call("view_cart");
+      if (!snapshot.lines.length && unclearSpend) {
+        emit({ decision: "clarify" });
+        return "What positive amount in rupees should I use as the total budget?";
+      }
       if (snapshot.lines.length) {
         swaps.delete(session);
         await call("add_to_cart", {
@@ -258,7 +315,9 @@ export async function chat(
       !decline &&
       (conditional ||
         !catalogueQuery(t) ||
-        /\b(?:allerg\w*|intoleran(?:t|ce))\b/.test(t) ||
+        /\b(?:(?:i|we) (?:need|require|must have)\b.*\b(?:free|without|no|exclude|avoid|skip|vegan|jain|vegetarian)|need to avoid|have to avoid|must avoid|allerg\w*|intoleran(?:t|ce))\b/.test(
+          t,
+        ) ||
         /^(?:avoid|exclude|no|without|leave out) /.test(t) ||
         (/\b(?:skip|omit)\b/.test(t) &&
           !/\b(?:find|show|order|search)\b/.test(t))) &&
@@ -1095,7 +1154,8 @@ export async function chat(
               ? " delivered personal order. "
               : " delivered personal orders. ") +
             results.dishes[0].reason
-          : "No eligible personal history yet. Here are matches ranked by relevance, rating and delivery time.") +
+          : results.dishes[0].reason ||
+            "No eligible personal history yet. Here are matches ranked by relevance, rating and delivery time.") +
         " Choose a dish to review."
       );
     if (args.usual)

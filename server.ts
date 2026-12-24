@@ -1,3 +1,4 @@
+import { remember } from "./taste.js";
 import { clearTraces, readTraces, traceTurn } from "./traces.js";
 import { focusStats, generative } from "./focus.js";
 import { RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
@@ -12,6 +13,7 @@ import {
   sql,
   databaseKind,
   inviteOwner,
+  items,
   change,
   session,
   profile,
@@ -74,6 +76,9 @@ app.get("/api/report", (_, res) => {
   const json = JSON.stringify({
     ...sample,
     runningRevision,
+    phase10: existsSync("reports/phase10/summary.json")
+      ? JSON.parse(readFileSync("reports/phase10/summary.json", "utf8"))
+      : undefined,
     phase9: existsSync("reports/phase9/summary.json")
       ? JSON.parse(readFileSync("reports/phase9/summary.json", "utf8"))
       : undefined,
@@ -403,6 +408,34 @@ app.delete("/api/token", async (_, res) => {
 app.post("/api/token", async (_, res) =>
   res.json(await session(res.locals.owner)),
 );
+// Explicit preferences only re-rank eligible dishes, never change checkout rules.
+app.post("/api/taste", async (req, res) => {
+  const input = z
+    .discriminatedUnion("vote", [
+      z.object({ vote: z.literal("reset") }).strict(),
+      z
+        .object({
+          vote: z.enum(["like", "less", "remove"]),
+          id: z.string().regex(/^D\d{4}$/),
+        })
+        .strict(),
+    ])
+    .parse(req.body);
+  await change(res.locals.owner, async (s) => {
+    if (input.vote === "reset") {
+      s.ratings = [];
+      s.tasteSince = Date.now();
+    } else {
+      const dish = items[input.id];
+      if (!dish?.restaurant_id) throw Error("UNKNOWN_DISH");
+      const name = dish.name.split(" (")[0];
+      s.ratings = remember(s.ratings, name, input.vote).map((x) =>
+        x.name === name ? { ...x, id: input.id } : x,
+      );
+    }
+  });
+  res.json({ ok: true });
+});
 app.post("/api/profile", async (req, res) => {
   const p = profile.parse(req.body);
   await change(res.locals.owner, async (s) => {
@@ -431,6 +464,8 @@ async function accountSnapshot(owner: string, key: string) {
   if (!row) return;
   return {
     profile: row.state.profile,
+    ratings: row.state.ratings ?? [],
+    tasteSince: row.state.tasteSince ?? 0,
     freshness: currentPreview(key, row.state.preview, hash),
     cart: cart(row.state),
     orders: (row.receipts ?? []).map(order),

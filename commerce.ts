@@ -320,7 +320,7 @@ export async function search(
       a.id.localeCompare(b.id),
   );
   const ranking = await rank(a.meaning, results);
-  if (a.personalized) personalize(results, history);
+  if (a.personalized) personalize(results, history, state?.ratings);
   // Optional fallback ordering only, after every hard filter. Prefer the
   // same kind of food, then promote one example of each distinct dish.
   if (a.alternative_for && !a.sort) {
@@ -845,8 +845,8 @@ export async function run(owner: string, name: string, args: any) {
     if (a.personalized) {
       demand(!a.usual && !a.meal, "INVALID_SEARCH");
       const receipts = await sql(
-        "select receipt->'lines' as lines from purchases where owner=$1 and cancelled=false and placed<=$2 and receipt->'shares' is null and receipt->'split' is null order by placed desc, id limit 10",
-        [owner, Date.now() - 60000],
+        "select receipt->'lines' as lines from purchases where owner=$1 and cancelled=false and placed<=$2 and placed>$3 and receipt->'shares' is null and receipt->'split' is null order by placed desc, id limit 10",
+        [owner, Date.now() - 60000, s.tasteSince ?? 0],
       );
       return search(
         s.profile,
@@ -860,8 +860,8 @@ export async function run(owner: string, name: string, args: any) {
     if (a.usual) {
       demand(!a.meal, "INVALID_SEARCH");
       const [last] = await sql(
-        "select receipt->'lines'->0->>'id' as dish from purchases where owner=$1 and cancelled=false and placed<=$2 and receipt->'shares' is null and receipt->'split' is null order by placed desc, id limit 1",
-        [owner, Date.now() - 60000],
+        "select receipt->'lines'->0->>'id' as dish from purchases where owner=$1 and cancelled=false and placed<=$2 and placed>$3 and receipt->'shares' is null and receipt->'split' is null order by placed desc, id limit 1",
+        [owner, Date.now() - 60000, s.tasteSince ?? 0],
       );
       return search(s.profile, a, s, last?.dish);
     }

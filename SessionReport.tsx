@@ -289,14 +289,49 @@ export function Experiments({
   data,
   phase8,
   phase9,
+  phase10,
 }: {
   data: any;
   phase8?: any;
   phase9?: any;
+  phase10?: any;
 }) {
   if (!data) return <p>No recorded experiments for this build.</p>;
   return (
     <div className="observations">
+      {phase10 && (
+        <section aria-label="Phase 10 results">
+          <h3>Phase 10 · Prices and corrections</h3>
+          <small>
+            Synthetic conversations · {phase10.source} · {phase10.revision}
+          </small>
+          <div className="trace-matrix">
+            <b>Split</b>
+            <b>First run</b>
+            <b>Replay</b>
+            {["development", "reserved"].map((k) => (
+              <React.Fragment key={k}>
+                <span>{k === "development" ? "Development" : "Reserved"}</span>
+                <span>
+                  {phase10.before[k].passed}/{phase10.before[k].cases}
+                </span>
+                <strong>
+                  {phase10.after[k].passed}/{phase10.after[k].cases}
+                </strong>
+              </React.Fragment>
+            ))}
+          </div>
+          <p>
+            The first reserved run missed “I need dairy free food”. A new test
+            now checks that review and confirmation remain blocked. Replays
+            include that fix.
+          </p>
+          <small>
+            First runs were local. Both sets are now regression cases. The 40
+            organizer tasks are scored separately.
+          </small>
+        </section>
+      )}
       {phase9 && <ContextResults run={phase9} />}
       {phase8 && <LanguageResults run={phase8} />}
       <h3>Additional evaluation</h3>

@@ -54,7 +54,7 @@ try {
       .getByText(/tool calls? · AI details/)
       .first()
       .waitFor();
-    await p.locator(".dish button").first().click();
+    await p.locator(".dish > button").first().click();
     await p.getByText("Yes, confirm").waitFor();
     const limits = p.locator(".cart-limits");
     await limits.waitFor({ state: "attached" });
@@ -119,7 +119,7 @@ try {
     await type("order dosa or pizza under ₹500");
     await p.getByText(/Which would you prefer/).waitFor();
     await tap("dosa");
-    await p.locator("article").last().locator(".dish button").first().click();
+    await p.locator("article").last().locator(".dish > button").first().click();
     await p.getByText("Yes, confirm").waitFor();
     await ready();
     if (width < 800) await p.locator(".mobile").click();
@@ -378,12 +378,12 @@ try {
   await tap(guest, "Try the demo");
   await guest.getByLabel("Guest name").fill("Riya");
   await tap(guest, "Spicy under ₹300");
-  await guest.locator(".dish button").first().click();
+  await guest.locator(".dish > button").first().click();
   await guest.getByText(/Added to the host/).waitFor();
   await host.getByText("Riya", { exact: true }).waitFor();
   await host.getByRole("button", { name: /Review order/ }).click();
   await host.getByText("Review locked").waitFor();
-  await guest.locator(".dish button").first().click();
+  await guest.locator(".dish > button").first().click();
   await guest.getByText(/host is reviewing/).waitFor();
   await tap(host, "Reopen guest edits");
   await host.getByText(/no longer current/).waitFor();
@@ -408,7 +408,7 @@ try {
   await tap(host, "Fastest");
   await tap(host, "Compare 1 and 2");
   await host.getByText(/किसे चुनें/).waitFor();
-  await host.locator("article").last().locator(".dish button").first().click();
+  await host.locator("article").last().locator(".dish > button").first().click();
   await host.getByText(/पुष्टि के लिए/).waitFor();
   await tap(host, "No");
   await ready(host);

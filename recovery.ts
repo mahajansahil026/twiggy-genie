@@ -116,7 +116,51 @@ export function parsePeople(t: string) {
 }
 // Canonicalize explicit spending expressions. Numeric parsing below
 // still intersects *all* bounds and distinguishes strict from inclusive.
+export function reserveCap(t: string) {
+  // Match complete reserve instructions before scanning for simple bounds.
+  // Do not treat the amount to reserve as another cap.
+  const money = "(?:₹|rs\\.? |inr )?([0-9]{1,7})(?: rupees?)?";
+  const reserve = t.replace(/\ba hundred\b/g, "100");
+  const first = reserve.match(
+    new RegExp(
+      "^(?:keep|set|put|save) " +
+        money +
+        " aside (?:from|out of) (?:my |our )?" +
+        money +
+        "(?: budget)?$",
+    ),
+  );
+  const last = reserve.match(
+    new RegExp(
+      "^(?:i have|we have|my budget is) " +
+        money +
+        ",? (?:but |and )?(?:save|reserve|keep) " +
+        money +
+        "(?: aside| for later)?$",
+    ),
+  );
+  return first
+    ? Number(first[2]) - Number(first[1])
+    : last
+      ? Number(last[1]) - Number(last[2])
+      : undefined;
+}
 export function normalizeBudget(t: string) {
+  const reserve = reserveCap(t);
+  if (reserve != null) return "budget " + reserve;
+  t = t
+    .replace(
+      /\b(?:rupaye|rupay|rupeye|rs)\b(?= (?:hain?|bache|hi|left))/g,
+      "rupees",
+    )
+    .replace(
+      /\b(?:my wallet (?:only )?(?:has|contains)|(?:we|i)(?:'ve)? (?:can (?:only |just )?(?:spare|spend|pay|afford)|(?:only |just )?(?:have|got) (?:just|only))|(?:don't|do not|never) let (?:the |my )?(?:bill|price|total) (?:cross|exceed)|(?:mere|hamare) paa?ss?(?: bas| sirf| only)?|(?:mera )?budget (?:bas|sirf))\s+(?=(?:₹|rs\.? |inr )?\d+(?!\d)(?! (?:minutes?|mins?|people|portions?|items?|hours?)\b))/g,
+      "budget ",
+    )
+    .replace(
+      /^(?:bas|sirf|just|only) (?=\d+ (?:rupees?|max|tak|bache|hi\b))/,
+      "budget ",
+    );
   return (
     t
       .replace(/’/g, "'")

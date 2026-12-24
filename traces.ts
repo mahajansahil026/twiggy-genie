@@ -112,6 +112,7 @@ export function traceTurn(key: string) {
           (
             {
               clarify: "Clarification",
+              quote: "Price simulation",
               search: "Search",
               personalize: "Recommendations",
               plan: "Meal plan",

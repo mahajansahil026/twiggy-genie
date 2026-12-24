@@ -52,7 +52,7 @@ export function finalCount(text: string) {
 // No normalization here produces consent. These rewrites can only
 // request a price check, a proposed replacement or a quantity change.
 export function correction(t: string) {
-  const amended = finalCount(t);
+  const amended = finalCount(t.replace(/^(?:actually|sorry|wait)[, ]+/, ""));
   if (amended) return { edit: amended };
   const sentence = t
     .replace(

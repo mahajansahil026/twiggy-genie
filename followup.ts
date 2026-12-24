@@ -29,11 +29,11 @@ export function changeLimits(t: string) {
     !/\b(?:order me|option|first|second|third|pick|select|choose|menu of|list|add|replace|find|show|search|compare|what|which|price of|instead|cheaper|more options|suggest|how much|how long|portion|portions)\b/.test(
       text,
     ) &&
-    /\b(?:below|under|less than|within|no more than|up to|at most|budget|total|price|bill|costs?|pay|afford|se kam|tak|minutes?|mins?)\b/.test(
+    /\b(?:below|under|less than|within|no more than|up to|at most|budget|total|price|bill|costs?|pay|afford|rupees?|spend|wallet|cash|max(?:imum)?|se kam|tak|minutes?|mins?)\b/.test(
       text,
     );
   const personal =
-    /^(?:i|we) (?:need|require|must have)\b.*\b(?:free (?:of|from)|without|no|exclude|avoid|skip)\b/.test(
+    /^(?:i|we) (?:need|require|must have)\b.*\b(?:free|without|no|exclude|avoid|skip|vegan|jain|vegetarian)\b/.test(
       t,
     ) ||
     /\b(?:allerg\w*|intoleran\w*|(?:i|we) (?:cannot|can’t|can't|need to avoid|must avoid|have to avoid))\b/.test(
@@ -50,7 +50,8 @@ export function changeLimits(t: string) {
     /\b(?:find|show|order me|looking for|craving|would like|want|food|options?|dishes|meals?|snacks?|breakfast|lunch|dinner|something|anything|kuch)\b/.test(
       text,
     ) &&
-    !personal
+    !personal &&
+    !(bound && /^budget /.test(text))
   )
     return;
   if (

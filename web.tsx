@@ -1,3 +1,4 @@
+import { Checks } from "./Checks.js";
 import { SessionReport, Experiments } from "./SessionReport.js";
 import { MealCards, Breakdown, Reliability } from "./MealCards.js";
 import React, { useState, useEffect, useRef } from "react";
@@ -151,6 +152,7 @@ function Report() {
           data={result.experiments}
           phase8={result.phase8}
           phase9={result.phase9}
+          phase10={result.phase10}
         />
       ) : (
         <>
@@ -659,6 +661,8 @@ function App() {
           (x) => {
             if (x.done) complete = true;
             if (x.tool) msg.tools.push(x);
+            if (x.verification) msg.verification = x.verification;
+            if (x.estimate) msg.estimate = x.estimate;
             if (x.intent?.action) msg.intent = x.intent;
             if (x.inference) (msg.models ??= []).push(x);
             if (x.text) msg.answer += x.text;
@@ -695,6 +699,7 @@ function App() {
         }
         await refresh();
       } catch (e) {
+        msg.verification = msg.estimate = undefined;
         msg.preview = false;
         msg.dishes = msg.actions = msg.meals = msg.refinements = undefined;
         msg.answer =
@@ -717,11 +722,20 @@ function App() {
         setBusy(false);
       }
     });
+  const rateDish = (vote: string, id?: string) =>
+    act(async () => {
+      await json("/api/taste", { vote, id });
+      await refresh();
+    });
   const p = me?.profile || initial,
     c = me?.cart,
     o = me?.orders[0],
     usual = me?.orders.find(
-      (x: any) => x.status === "DELIVERED" && !x.shares && !x.split,
+      (x: any) =>
+        x.placed > (me.tasteSince ?? 0) &&
+        x.status === "DELIVERED" &&
+        !x.shares &&
+        !x.split,
     );
   const profileForm = (
     <form
@@ -820,6 +834,53 @@ function App() {
             Catalogue tags cannot guarantee absence of cross-contact. ETA uses
             the city average unless coordinates are set.
           </small>
+          {me && (
+            <details className="taste-controls">
+              <summary>
+                Recommendation memory · {me.ratings?.length || 0} ratings
+              </summary>
+              <small>
+                Choose Favourite or Less often on a suggestion. Recommend for me
+                uses those choices and recent personal deliveries. Changes here
+                save immediately.
+              </small>
+              {me.ratings?.map((r) => (
+                <div key={r.id}>
+                  <span>
+                    {r.name} · {r.vote === "like" ? "Favourite" : "Less often"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => rateDish("remove", r.id)}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+              <small>
+                Reset forgets ratings and excludes earlier orders from
+                suggestions and your usual. Receipts stay in Orders.
+              </small>
+              <button
+                type="button"
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      "Forget ratings and stop using earlier orders?",
+                    )
+                  )
+                    rateDish("reset");
+                }}
+              >
+                Reset recommendation memory
+              </button>
+              {me.tasteSince > 0 && (
+                <small>
+                  Using orders after {new Date(me.tasteSince).toLocaleString()}
+                </small>
+              )}
+            </details>
+          )}
         </>
       )}
       <button className="primary">
@@ -1078,6 +1139,7 @@ function App() {
                     <p className="response" aria-live={busy ? "off" : "polite"}>
                       {m.answer || (hi ? "देख रहा हूँ…" : "Checking…")}
                     </p>
+                    <Checks snapshot={m.verification} estimate={m.estimate} />
                     {m.groups?.length > 0 && <GroupResults plans={m.groups} />}
                     {m.criteria && (
                       <div className="limits">
@@ -1134,6 +1196,37 @@ function App() {
                               {d.rating} · {d.prep_minutes} + {d.travel} min ·{" "}
                               {d.allergens.join(", ") || "No listed allergens"}
                             </small>
+                            {!invite &&
+                              !m.swap &&
+                              i === messages.length - 1 && (
+                                <div className="taste-actions">
+                                  {["like", "less"].map((v) => {
+                                    const selected =
+                                      me.ratings?.some(
+                                        (r) =>
+                                          r.name === d.name.split(" (")[0] &&
+                                          r.vote === v,
+                                      ) ?? false;
+                                    return (
+                                      <button
+                                        key={v}
+                                        disabled={busy}
+                                        aria-pressed={selected}
+                                        onClick={() =>
+                                          rateDish(
+                                            selected ? "remove" : v,
+                                            d.id,
+                                          )
+                                        }
+                                      >
+                                        {v === "like"
+                                          ? "Favourite"
+                                          : "Less often"}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
                           </div>
                           <strong>
                             {m.swap ? (

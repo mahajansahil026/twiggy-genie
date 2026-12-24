@@ -46,6 +46,7 @@ const commands: Record<string, string> = {
   "sabse sasta": "cheapest",
   "sabse jaldi": "fastest",
   "dono compare karo": "compare 1 and 2",
+  "do kar do": "make it two",
   "ek kar do": "make it one",
   "teen kar do": "make it three",
   "cart dikhao": "view cart",
