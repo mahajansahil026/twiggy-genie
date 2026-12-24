@@ -1,5 +1,28 @@
 # Twiggy Genie architecture
 
+## Phase 10 · Who can change an order?
+
+```mermaid
+flowchart LR
+  U[Authenticated chat] --> S[Ingredient and language checks]
+  S --> Q{Proposed action}
+  Q -->|Estimate| R[Read cart via MCP]
+  R --> P[Calculate price and ETA in memory]
+  Q -->|Change| E[Validate quantities and version]
+  Q -->|Limit| L[Parse explicit constraints or hold]
+  E --> M[Authenticated MCP tools]
+  L --> M
+  M --> B[PostgreSQL transaction]
+  B --> C[Preview snapshot]
+  C --> H[Explicit user approval]
+  H --> V[Recheck before placement]
+  A[External MCP client] --> M
+```
+
+[Simulation](simulation.ts) validates a read-only plan with Zod and computes the hypothetical price from the current lines. A cart with conflicting restrictions, split courses or shared membership is excluded. The agent drops pending chat consent when answering a quote. A previously issued external approval for an unchanged cart follows its usual lifetime. [Portion plans](portion-plan.ts) compare any stated final count to the relative change, reject conflicts and bind clarification and undo to version and session. [Budget normalization](recovery.ts) resolves explicit reserve arithmetic before applying strict and inclusive bounds. [MiniLM spending warnings](spending.ts) can request clarification or pause checkout. Only commerce code can set or tighten a real cap.
+
+The `POST /api/taste` account setting accepts a catalogue dish ID and one of like, less or remove, or a reset with no ID. It is an authenticated UI setting outside the eight commerce tools. Under the account row lock, the server stores up to 40 distinct base names with their latest explicit vote. Reset clears votes and sets a receipt cutoff. Personalized search and usual-order lookup enforce the cutoff in SQL. [Ranking](taste.ts) uses recent delivered personal orders only after all hard catalogue filters. No raw conversation is needed. The client displays a point-in-time [check summary](Checks.tsx) from a successful restrict or preview response. The server never includes approval secrets in this panel.
+
 ## Phase 9 · Constraints across turns
 
 ```mermaid

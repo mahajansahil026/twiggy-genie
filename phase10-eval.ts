@@ -39,9 +39,17 @@ async function run({ group, turns, expected: e }, id: number) {
     const first = await ask(
       e === "hold" && group !== "context" ? "Order paneer" : "Order dosa",
     );
+    // The ranking can return another eligible paneer dish. This fixture
+    // requires listed dairy. Dosa arithmetic still uses its exact unit price.
+    const line = first.cart.lines[0];
     if (
       !first.preview ||
-      first.cart.total !== (e === "hold" && group !== "context" ? 409 : 272)
+      first.cart.lines.length !== 1 ||
+      line.quantity !== 1 ||
+      first.cart.total !== line.price ||
+      (e === "hold" && group !== "context"
+        ? !/paneer/i.test(line.name) || !line.allergens.includes("dairy")
+        : !/dosa/i.test(line.name) || line.price !== 272)
     )
       throw Error("fixture");
     let x = first;

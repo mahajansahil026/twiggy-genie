@@ -1,5 +1,11 @@
 # AI usage log
 
+## Phase 10
+
+Codex assisted with the benchmark, implementation, browser checks, evaluation, deployment and rehearsal notes. The agent retained FLAN-T5, MiniLM and the existing Hindi classifier. The change adds contrast examples and deterministic interpretation, validation and routing. No new foundation model training or hosted model API was used. MiniLM cannot set a budget, approve a cart or authorize an order.
+
+The 200 synthetic cases were authored in the same development session. Forty were reserved until after initial changes. The first reserved run missed one disclosure and led to an additional regression. The fixed hosted evaluator also stopped assuming every eligible paneer dish costs ₹409. See [Phase 10](PHASE10-WALKTHROUGH.md) for the original miss, setup failures, replays and limitations. Browser tests simulate speech. The builder should verify the demonstrated code paths before attesting to personal understanding.
+
 ## Phase 8
 
 Codex helped write the fixed multilingual tests, reproduce the four failures, implement the changes, train a small Hindi classifier from public data, run local and hosted checks and prepare the release notes. Claude Desktop acted as an external MCP client in a simulated order on the pre-upgrade service. A second automated journey used the official Inspector CLI. GitHub Actions checks the production container and database separately.

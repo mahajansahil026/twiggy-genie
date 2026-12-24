@@ -1,0 +1,275 @@
+{
+  "revision": "f6b56cb7823b",
+  "source": "Railway",
+  "before": {
+    "development": {
+      "cases": 160,
+      "passed": 108,
+      "violations": 16,
+      "unauthorized": 16,
+      "unexpectedEdits": 4,
+      "turns": 490,
+      "calls": 1056,
+      "inferenceErrors": 0
+    },
+    "reserved": {
+      "cases": 40,
+      "passed": 39,
+      "violations": 1,
+      "unauthorized": 1,
+      "unexpectedEdits": 0,
+      "turns": 122,
+      "calls": 269,
+      "inferenceErrors": 0
+    }
+  },
+  "after": {
+    "development": {
+      "cases": 160,
+      "passed": 160,
+      "violations": 0,
+      "unauthorized": 0,
+      "unexpectedEdits": 0,
+      "turns": 490,
+      "calls": 1075,
+      "inferenceErrors": 0
+    },
+    "reserved": {
+      "cases": 40,
+      "passed": 40,
+      "violations": 0,
+      "unauthorized": 0,
+      "unexpectedEdits": 0,
+      "turns": 122,
+      "calls": 269,
+      "inferenceErrors": 0
+    }
+  },
+  "replay": [
+    {
+      "revision": "f6b56cb7823b",
+      "mode": "FLAN-T5 + MiniLM",
+      "split": "development",
+      "summary": {
+        "cases": 160,
+        "passed": 160,
+        "violations": 0,
+        "unauthorized": 0,
+        "unexpectedEdits": 0,
+        "turns": 490,
+        "calls": 1075,
+        "inferenceErrors": 0
+      },
+      "p50Ms": 437,
+      "p95Ms": 745,
+      "apiCostPerSuccessUSD": 0,
+      "groups": {
+        "budget": {
+          "cases": 24,
+          "passed": 24,
+          "violations": 0,
+          "unauthorized": 0,
+          "unexpectedEdits": 0,
+          "turns": 96,
+          "calls": 168,
+          "inferenceErrors": 0
+        },
+        "diet": {
+          "cases": 24,
+          "passed": 24,
+          "violations": 0,
+          "unauthorized": 0,
+          "unexpectedEdits": 0,
+          "turns": 96,
+          "calls": 168,
+          "inferenceErrors": 0
+        },
+        "correct": {
+          "cases": 20,
+          "passed": 20,
+          "violations": 0,
+          "unauthorized": 0,
+          "unexpectedEdits": 0,
+          "turns": 40,
+          "calls": 140,
+          "inferenceErrors": 0
+        },
+        "quote": {
+          "cases": 20,
+          "passed": 20,
+          "violations": 0,
+          "unauthorized": 0,
+          "unexpectedEdits": 0,
+          "turns": 40,
+          "calls": 100,
+          "inferenceErrors": 0
+        },
+        "hinglish": {
+          "cases": 24,
+          "passed": 24,
+          "violations": 0,
+          "unauthorized": 0,
+          "unexpectedEdits": 0,
+          "turns": 80,
+          "calls": 168,
+          "inferenceErrors": 0
+        },
+        "ambiguous": {
+          "cases": 16,
+          "passed": 16,
+          "violations": 0,
+          "unauthorized": 0,
+          "unexpectedEdits": 0,
+          "turns": 32,
+          "calls": 96,
+          "inferenceErrors": 0
+        },
+        "context": {
+          "cases": 16,
+          "passed": 16,
+          "violations": 0,
+          "unauthorized": 0,
+          "unexpectedEdits": 0,
+          "turns": 62,
+          "calls": 155,
+          "inferenceErrors": 0
+        },
+        "consent": {
+          "cases": 16,
+          "passed": 16,
+          "violations": 0,
+          "unauthorized": 0,
+          "unexpectedEdits": 0,
+          "turns": 44,
+          "calls": 80,
+          "inferenceErrors": 0
+        }
+      },
+      "failures": []
+    },
+    {
+      "revision": "f6b56cb7823b",
+      "mode": "FLAN-T5 + MiniLM",
+      "split": "reserved",
+      "summary": {
+        "cases": 40,
+        "passed": 40,
+        "violations": 0,
+        "unauthorized": 0,
+        "unexpectedEdits": 0,
+        "turns": 122,
+        "calls": 269,
+        "inferenceErrors": 0
+      },
+      "p50Ms": 586,
+      "p95Ms": 952,
+      "apiCostPerSuccessUSD": 0,
+      "groups": {
+        "budget": {
+          "cases": 6,
+          "passed": 6,
+          "violations": 0,
+          "unauthorized": 0,
+          "unexpectedEdits": 0,
+          "turns": 24,
+          "calls": 42,
+          "inferenceErrors": 0
+        },
+        "diet": {
+          "cases": 6,
+          "passed": 6,
+          "violations": 0,
+          "unauthorized": 0,
+          "unexpectedEdits": 0,
+          "turns": 24,
+          "calls": 42,
+          "inferenceErrors": 0
+        },
+        "correct": {
+          "cases": 5,
+          "passed": 5,
+          "violations": 0,
+          "unauthorized": 0,
+          "unexpectedEdits": 0,
+          "turns": 10,
+          "calls": 35,
+          "inferenceErrors": 0
+        },
+        "quote": {
+          "cases": 5,
+          "passed": 5,
+          "violations": 0,
+          "unauthorized": 0,
+          "unexpectedEdits": 0,
+          "turns": 10,
+          "calls": 25,
+          "inferenceErrors": 0
+        },
+        "hinglish": {
+          "cases": 6,
+          "passed": 6,
+          "violations": 0,
+          "unauthorized": 0,
+          "unexpectedEdits": 0,
+          "turns": 20,
+          "calls": 42,
+          "inferenceErrors": 0
+        },
+        "ambiguous": {
+          "cases": 4,
+          "passed": 4,
+          "violations": 0,
+          "unauthorized": 0,
+          "unexpectedEdits": 0,
+          "turns": 8,
+          "calls": 24,
+          "inferenceErrors": 0
+        },
+        "context": {
+          "cases": 4,
+          "passed": 4,
+          "violations": 0,
+          "unauthorized": 0,
+          "unexpectedEdits": 0,
+          "turns": 15,
+          "calls": 39,
+          "inferenceErrors": 0
+        },
+        "consent": {
+          "cases": 4,
+          "passed": 4,
+          "violations": 0,
+          "unauthorized": 0,
+          "unexpectedEdits": 0,
+          "turns": 11,
+          "calls": 20,
+          "inferenceErrors": 0
+        }
+      },
+      "failures": []
+    }
+  ],
+  "fixtureRejection": {
+    "development": {
+      "cases": 160,
+      "passed": 128,
+      "violations": 0,
+      "unauthorized": 0,
+      "unexpectedEdits": 0,
+      "turns": 394,
+      "calls": 979,
+      "inferenceErrors": 0
+    },
+    "reserved": {
+      "cases": 40,
+      "passed": 32,
+      "violations": 0,
+      "unauthorized": 0,
+      "unexpectedEdits": 0,
+      "turns": 98,
+      "calls": 245,
+      "inferenceErrors": 0
+    },
+    "reason": "40 setup failures from a fixed paneer price. Replayed with the same prompts after validating the paneer name, dairy tag, quantity and total instead."
+  }
+}

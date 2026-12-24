@@ -1,0 +1,43 @@
+{
+  "mode": "FLAN-T5 + MiniLM",
+  "revision": "f6b56cb7823b",
+  "unit": "Chat turn including state read, in milliseconds",
+  "levels": [
+    {
+      "users": 2,
+      "completed": 2,
+      "attempted": 2,
+      "turns": 6,
+      "p50Ms": 453,
+      "p95Ms": 725,
+      "elapsedMs": 1896,
+      "flowsPerSecond": 1.05,
+      "fallbackTurns": 0,
+      "errors": 0
+    },
+    {
+      "users": 4,
+      "completed": 4,
+      "attempted": 4,
+      "turns": 12,
+      "p50Ms": 453,
+      "p95Ms": 664,
+      "elapsedMs": 1724,
+      "flowsPerSecond": 2.32,
+      "fallbackTurns": 0,
+      "errors": 0
+    },
+    {
+      "users": 8,
+      "completed": 8,
+      "attempted": 8,
+      "turns": 24,
+      "p50Ms": 597,
+      "p95Ms": 763,
+      "elapsedMs": 2194,
+      "flowsPerSecond": 3.65,
+      "fallbackTurns": 0,
+      "errors": 0
+    }
+  ]
+}

@@ -4,6 +4,22 @@
 
 A simulated food-ordering assistant for six Indian cities. Use the React chat or an authenticated MCP client. All orders stay in the simulation. There is no payment or delivery integration.
 
+## Phase 10 · Try a question, an edit and a constraint
+
+[15-minute interview walkthrough](PHASE10-WALKTHROUGH.md) · [Tests and outcomes](reports/phase10/summary.json) · [Measured application](https://github.com/mahajansahil026/twiggy-genie/tree/f6b56cb7823b559696ca6579134ffa189937a092)
+
+1. Start a fresh Bengaluru demo, set the budget to ₹1,000 and send **Order dosa**. Expand **How this order was checked**.
+2. Ask **How much for two?**. Check that **What if?** shows ₹544 while the cart stays at ₹272. The estimate calls only `view_cart`.
+3. Send **Add two more, so three in total** and then **Actually, make that three. Wait, just two.** Expect ₹816 and then ₹544. Each change needs a new review.
+4. Send **I can only spend 250 rupees**, then **Review** and **yes**. The order stays paused. Clear before trying a different meal.
+5. Try **Find dosa**, vote **Favourite** or **Less often**, then ask **Recommend for me**. Edit or reset rankings in Profile. Votes group size variants by base dish name. The reset excludes past orders from subsequent recommendations and usual-order lookup. It keeps receipts.
+
+The [200 conversations](phase10-cases.json) were authored with AI, including 40 reserved until after initial changes. The [development baseline](reports/phase10/baseline.json) was 108/160. The [first reserved run](reports/phase10/first-reserved.json) was 39/40. A personal dairy disclosure was mistaken for a search. After correction the [Railway replay](reports/phase10/outcomes.json) passed 160/160 and 40/40 over 612 turns, with no flagged violations, unauthorized orders or unexpected edits. In the first hosted run, 40 of 200 setup checks failed because of one hard-coded paneer price. The evaluator now verifies that a single paneer line actually lists dairy and that its line price matches the basket total.
+
+On the replay, per-turn median and p95 were 437 and 745 ms for development and 586 and 952 ms for reserved. The ambiguity group passed 20/20. The replays used 1,344 tool calls, with zero observed inference errors and $0 external inference cost. Hosting is billed separately. These are synthetic regression results. They do not estimate performance on unseen speakers. An initial hosted load attempt lost its network connection during the four-user wave. [The completed retry](reports/phase10/load.json) handled 14/14 flows with a p95 of 763 ms at eight users. The small sample cannot predict sustained capacity.
+
+Run `npm run test:phase10`, `npm run browser:phase10`, `npm run eval:phase10` and `npm run eval:phase10 -- --final` after sandbox setup. Set BASE for the browser. Reports go to REPORT_DIR or data/phase10. See [the walkthrough](PHASE10-WALKTHROUGH.md) for exact Windows commands and failure interpretation.
+
 ## Phase 9 · Conditional approval and group meals
 
 [15-minute walkthrough](PHASE9-WALKTHROUGH.md) · [Four regression tests](phase9-regression.ts) · [500 generated scenarios](reports/phase9/summary.json) · [Group and context checks](context-test.ts)
@@ -97,14 +113,14 @@ Open **Try the demo** in a private window. Ask **Order dosa or pizza under ₹12
 
 [30 new regression cases](phase5.ts) exercise mixed exclusions, quantity conflicts, budget wording, clarification, restaurant filters and checkout consent. All 30 passed on Railway. The same suite passed 4 of 30 on the previous local build. These cases deliberately target known problems. The organizers' private tests are unavailable.
 
-### Phase 9 Railway measurements
+### Phase 10 Railway measurements
 
 | Run | Exact passes | Detected violations | Tool calls per case | Mean | p95 | External inference cost |
 |---|---:|---:|---:|---:|---:|---:|
-| [Supplied tasks](reports/railway/results.json) | 35/40 | 0 | 3.3 | 1,790.55 ms | 3,478 ms | $0 |
-| [Three repeat trials](reports/railway/repeated.json) | 105/120 | 0 | 3.3 | 904.49 ms | 1,562 ms | $0 |
+| [Supplied tasks](reports/railway/results.json) | 35/40 | 0 | 3.3 | 811.10 ms | 1,466 ms | $0 |
+| [Three repeat trials](reports/railway/repeated.json) | 105/120 | 0 | 3.3 | 1,035.63 ms | 1,990 ms | $0 |
 
-The [tested code](https://github.com/mahajansahil026/twiggy-genie/commit/2cf7a18ccaa806dd218c894734c3ea9990a5a0bf) ran on Railway with PostgreSQL, FLAN-T5 and MiniLM. All three trials reproduced the same exact successes. The repeats recorded zero inference failures and all nine separately accepted alternative purchases succeeded. The first run overlapped other checks. Wall times include networking and state reads. Hosting and database costs are separate.
+The [tested code](https://github.com/mahajansahil026/twiggy-genie/commit/f6b56cb7823b559696ca6579134ffa189937a092) ran on Railway with PostgreSQL, FLAN-T5 and MiniLM. All three trials reproduced the same exact successes. The repeats recorded zero inference failures and all nine separately accepted alternative purchases succeeded. The first run overlapped other checks. Wall times include networking and state reads. Hosting and database costs are separate.
 
 - [Phase 9 synthetic benchmark](reports/phase9/summary.json) on Railway · 500/500 scenarios across 1550 turns, 0 flagged outcomes. A pass checks the requested operation and expected state. The benchmark uses repeated templates.
 - [20/20 checkout checks](reports/railway/checkout.json), [17/17 updates](reports/railway/updates.json), [30/30 language cases](reports/railway/understanding.json) and [76/76 challenges](reports/railway/challenges.json).

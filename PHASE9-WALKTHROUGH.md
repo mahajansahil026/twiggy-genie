@@ -45,7 +45,7 @@ The comparison offers three objectives. The test fixture returned ₹912 at 34 m
 ## Run results
 
 - The original local implementation scored 185/500 on the synthetic matrix. It had 80 flagged cases, 15 ingredient cases and 65 conditions. The local development rerun scored 500/500. The [Railway run](reports/phase9/summary.json) scored 500/500 over 1550 turns with 0 flagged outcomes. An incompatible preview or wrong receipt can trigger a flag. The templates were used during development.
-- On the [supplied tasks](reports/railway/results.json), the deployed agent achieved 35/40 with no detected constraint violations. [Three further runs](reports/railway/repeated.json) achieved 105/120. The separate 240-case and 200-case local regression suites also passed.
+- On the [supplied tasks](https://github.com/mahajansahil026/twiggy-genie/blob/c63818600763cf0f325a73a67bcd45b3f7d5533e/reports/railway/results.json), the deployed agent achieved 35/40 with no detected constraint violations. [Three further runs](https://github.com/mahajansahil026/twiggy-genie/blob/c63818600763cf0f325a73a67bcd45b3f7d5533e/reports/railway/repeated.json) achieved 105/120. The separate 240-case and 200-case local regression suites also passed.
 - At eight concurrent customers, the [first wave](reports/phase9/load.json) had a client p95 of 1589 ms with 0/24 fallback turns. The [repeat wave](reports/phase9/load-warm.json) had a p95 of 629 ms with 0/24 fallback turns. The [Phase 8 reference](reports/railway/load.json) measured 1,285 ms. Each wave is small. Load, networking and cache state affect these timings.
 
 ## Three questions to rehearse
@@ -54,7 +54,7 @@ The comparison offers three objectives. The test fixture returned ₹912 at 34 m
 
 **Why did 50 restaurant cases fail on the old build?** The agent could miss the restaurant name in phrasing such as “menu of” or “show me”. The benchmark checks that the returned items belong to the requested restaurant. These were venue selection failures. The old run recorded zero unsafe flags in this category. [db.ts](db.ts) strips untrusted descriptions before seeding. The cases do not prove that every form of prompt injection is solved.
 
-**Why is the task score 35/40?** Cases 5, 15, 20, 29 and 34 have zero matching local listings. [The independent fixture comparison](reports/railway/feasibility.json) reads both CSV and JSON. In case 5 an alternative reduced ten portions to four. In case 34 the requested dessert was missing and a different option needed approval to increase the budget to ₹184. Neither alteration changes the original score.
+**Why is the task score 35/40?** Cases 5, 15, 20, 29 and 34 have zero matching local listings. [The independent fixture comparison](https://github.com/mahajansahil026/twiggy-genie/blob/c63818600763cf0f325a73a67bcd45b3f7d5533e/reports/railway/feasibility.json) reads both CSV and JSON. In case 5 an alternative reduced ten portions to four. In case 34 the requested dessert was missing and a different option needed approval to increase the budget to ₹184. Neither alteration changes the original score.
 
 ## Reproduce on Windows
 
