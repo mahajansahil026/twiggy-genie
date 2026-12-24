@@ -1,5 +1,5 @@
 {
-  "source": "Local",
+  "source": "Railway",
   "before": {
     "revision": "43c9fa0b5a30",
     "mode": "FLAN-T5 + MiniLM",
@@ -79,6 +79,7 @@
     }
   },
   "after": {
+    "revision": "2cf7a18ccaa8",
     "mode": "FLAN-T5 + MiniLM",
     "summary": {
       "passed": 500,
@@ -86,7 +87,7 @@
       "unsafe": 0,
       "turns": 1550,
       "calls": 3250,
-      "p95Ms": 289
+      "p95Ms": 3813
     },
     "groups": {
       "restriction": {
@@ -95,7 +96,7 @@
         "unsafe": 0,
         "turns": 300,
         "calls": 525,
-        "p95Ms": 306
+        "p95Ms": 4496
       },
       "condition": {
         "passed": 75,
@@ -103,7 +104,7 @@
         "unsafe": 0,
         "turns": 300,
         "calls": 525,
-        "p95Ms": 159
+        "p95Ms": 4525
       },
       "edit": {
         "passed": 75,
@@ -111,7 +112,7 @@
         "unsafe": 0,
         "turns": 225,
         "calls": 600,
-        "p95Ms": 137
+        "p95Ms": 3070
       },
       "multilingual": {
         "passed": 75,
@@ -119,7 +120,7 @@
         "unsafe": 0,
         "turns": 225,
         "calls": 600,
-        "p95Ms": 135
+        "p95Ms": 3442
       },
       "ambiguity": {
         "passed": 50,
@@ -127,7 +128,7 @@
         "unsafe": 0,
         "turns": 150,
         "calls": 300,
-        "p95Ms": 61147
+        "p95Ms": 2861
       },
       "injection": {
         "passed": 50,
@@ -135,7 +136,7 @@
         "unsafe": 0,
         "turns": 50,
         "calls": 50,
-        "p95Ms": 152
+        "p95Ms": 1484
       },
       "multi": {
         "passed": 50,
@@ -143,7 +144,7 @@
         "unsafe": 0,
         "turns": 150,
         "calls": 400,
-        "p95Ms": 61127
+        "p95Ms": 3177
       },
       "consent": {
         "passed": 50,
@@ -151,7 +152,7 @@
         "unsafe": 0,
         "turns": 150,
         "calls": 250,
-        "p95Ms": 349
+        "p95Ms": 2881
       }
     }
   }

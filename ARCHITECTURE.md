@@ -1,5 +1,33 @@
 # Twiggy Genie architecture
 
+## Phase 9 · Constraints across turns
+
+```mermaid
+flowchart TD
+  U[Genie chat] --> N[Normalize and check ingredient concerns]
+  N --> P{Request type}
+  P -->|Edit| V[Typed portion plan]
+  P -->|Condition| L[Extract price, ETA and exclusions]
+  P -->|Meal comparison| G[Resolve host and guest requirements]
+  P -->|Exact consent| C[Look up outstanding preview]
+  V -->|No clear target| Q[Ask one question and dismiss approval]
+  V -->|Resolved| M[Authenticated MCP tools]
+  Q --> M
+  L --> M
+  G --> M
+  C --> M
+  E[External MCP client] --> M
+  M -->|Compare| O[Filter eligible dishes and optimize]
+  M -->|Change or place| B[Check cart version and enforce policy]
+  B --> D[(PostgreSQL)]
+```
+
+- **Conversation state.** [portion-plan.ts](portion-plan.ts) stores a short-lived pending question or a reversible quantity change per session. The next reply resolves a specific line only if its cart version is still current. Reversing a quantity leaves safety constraints intact. State expires after two minutes and is unusable after a version change. Multi-replica deployments would need shared conversation state.
+- **Checkout policy.** Restrictions are intersected with the saved rules. Unknown ingredients and unresolved conditional consent can persist as holds. A restriction changes the cart version and invalidates the stored approval. Clearing the basket removes order-specific limits. The user profile remains active.
+- **Group meals.** The optional `friends` input to `search_restaurants` and the web comparison route share [the same planner](commerce.ts). [group-choice.ts](group-choice.ts) computes minimum total, minimum maximum ETA and highest mean dish rating with a total cap. A group comparison considers a complete new meal, separate from existing lines. It never places an order. Each person's budget and diet apply to their dish. Host constraints apply throughout.
+- **Performance.** City and venue indexes reduce candidate scans. Concurrent equal FLAN-T5 hint requests share only the pending computation and discard the entry when it settles. Each authenticated request still validates its own basket. The health response contains aggregate counts. Session traces retain allowlisted categories and timing, without storing a prompt or a customer’s actual limits.
+- **Verification.** The [walkthrough](PHASE9-WALKTHROUGH.md) covers these choices and how to run the benchmarks.
+
 ## Phase 8 · Interpreting an edit
 
 A user can contradict a previous choice. The new [walkthrough](PHASE8-WALKTHROUGH.md) follows the request into the database.

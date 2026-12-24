@@ -6,6 +6,12 @@ Codex helped write the fixed multilingual tests, reproduce the four failures, im
 
 The 200 generated cases were available during tuning. The Hindi model selected regularization on the development split. The score on the public test split counts abstentions as misses. Review the [walkthrough](PHASE8-WALKTHROUGH.md) for the scope of each score. Models assist interpretation and ranking. Server code checks catalogue eligibility, amounts, ownership, versions and confirmation.
 
+## Phase 9
+
+Codex reproduced four conversational failures and assisted with the TypeScript changes, fixture design, tests, deployment and interview exercises. The four failing tests and a 500-case synthetic matrix were committed locally before the fixes. The public release combines that work. The benchmark was reused for debugging. No new human evaluation or foundation-model training was performed in Phase 9. The 50 exhaustive group checks compare all feasible small assignments against the optimizer. The browser tests exercise editable voice input with simulated events. Physical speech quality is outside that coverage.
+
+The model can suggest a clarification, a food hint or an intent label. Application code validates fields, applies arithmetic and stores constraints. The confirmation path uses authenticated state and deterministic transactions. [Walkthrough and verification](PHASE9-WALKTHROUGH.md).
+
 ## Phase 7
 
 Codex helped reproduce four failures, split the interpreter, write adversarial conversations and build a small intent classifier, desktop adapter and client tests. The initial rules and prototype model scored 30/54 on an external intent test. That aggregate result motivated training a linear head on the separate train split. Hyperparameters were selected using development loss. The retest used the same 54 examples, so the score is a comparative measurement. No test prompts were copied into rules or prompts. The decoder and classifier cannot generate a valid approval. Review the [evidence and limitations](PHASE7-WALKTHROUGH.md) before the interview.

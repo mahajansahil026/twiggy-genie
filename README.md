@@ -4,6 +4,16 @@
 
 A simulated food-ordering assistant for six Indian cities. Use the React chat or an authenticated MCP client. All orders stay in the simulation. There is no payment or delivery integration.
 
+## Phase 9 · Conditional approval and group meals
+
+[15-minute walkthrough](PHASE9-WALKTHROUGH.md) · [Four regression tests](phase9-regression.ts) · [500 generated scenarios](reports/phase9/summary.json) · [Group and context checks](context-test.ts)
+
+- **Verify a hold.** In a fresh Bengaluru demo, say **Order paneer** and then **I need to skip dairy**. Reload and try **Review**. Clear the cart before the next exercise.
+- **Edit and confirm.** With a ₹1,000 profile, say **Order dosa**, **One more please** and **Yes, but only if the total is below 250**. The ₹544 basket exceeds the new ₹249 cap. Checkout pauses.
+- **Compare group meals.** Use **Group → Find one restaurant for everyone** to enter budgets, individual diets and a maximum ETA. The planner compares cost, speed and rating. It respects the host's constraints on every dish. See the walkthrough for a natural-language example and a four-person fixture.
+- **Inspect decisions.** In **Eval → Activity**, view recent intent categories, decisions, blocked checkouts, model times and tool times. **Experiments** shows the generated benchmark. The earlier local baseline passed 185/500 with 80 flagged scenarios. A revised local run passed 500/500 with zero flags across 1,550 turns. These tests informed development. Review the [outcomes](reports/phase9/outcomes.json) alongside the [supplied evaluation](reports/railway/results.json).
+- **Repeat the checks.** Run `npm run test:phase9`, `npm run test:context` and `npm run eval:phase9` against a fresh sandbox. Allow time for the account creation rate limit. Run `npm run browser` against the built web app. The [application CI](https://github.com/mahajansahil026/twiggy-genie/actions/runs/51568133078) checks the four regressions, group optimizer, browser and container restart. The 500-case run is separate.
+
 ## Phase 8 · Ordering across turns
 
 [Walkthrough and test commands](PHASE8-WALKTHROUGH.md) · [Four regressions](decision-tests.ts) · [Load test](reports/railway/load.json)
@@ -87,23 +97,22 @@ Open **Try the demo** in a private window. Ask **Order dosa or pizza under ₹12
 
 [30 new regression cases](phase5.ts) exercise mixed exclusions, quantity conflicts, budget wording, clarification, restaurant filters and checkout consent. All 30 passed on Railway. The same suite passed 4 of 30 on the previous local build. These cases deliberately target known problems. The organizers' private tests are unavailable.
 
-### Railway and Neon measurements for Phase 8
+### Phase 9 Railway measurements
 
-| Run | Exact passes | Detected violations | Calls per case | Mean | p95 | Model API cost |
+| Run | Exact passes | Detected violations | Tool calls per case | Mean | p95 | External inference cost |
 |---|---:|---:|---:|---:|---:|---:|
-| [40 sample tasks](reports/railway/results.json) | 35/40 | 0 | 3.3 | 916.17 ms | 1,520 ms | $0 |
-| [Three trials](reports/railway/repeated.json) | 105/120 | 0 | 3.3 | 823.11 ms | 1,401 ms | $0 |
+| [Supplied tasks](reports/railway/results.json) | 35/40 | 0 | 3.3 | 1,790.55 ms | 3,478 ms | $0 |
+| [Three repeat trials](reports/railway/repeated.json) | 105/120 | 0 | 3.3 | 904.49 ms | 1,562 ms | $0 |
 
-The [measured code](https://github.com/mahajansahil026/twiggy-genie/commit/bdc4070e0c519855c1285b8413f45b207354d75d) ran with FLAN-T5 and MiniLM on Railway. The 35 exact successes repeated in all three trials. The repeat harness completed 9/9 explicit alternative checkouts separately. Zero runner and inference errors were recorded. Server and database costs are separate. Times include network requests and state checks under concurrent load.
+The [tested code](https://github.com/mahajansahil026/twiggy-genie/commit/2cf7a18ccaa806dd218c894734c3ea9990a5a0bf) ran on Railway with PostgreSQL, FLAN-T5 and MiniLM. All three trials reproduced the same exact successes. The repeats recorded zero inference failures and all nine separately accepted alternative purchases succeeded. The first run overlapped other checks. Wall times include networking and state reads. Hosting and database costs are separate.
 
-- [200/200 Phase 8 generated conversations](reports/railway/phase8.json) covering 405 turns across seven groups. These tests include the four regression families in the [new walkthrough](PHASE8-WALKTHROUGH.md).
-- [20/20 consent and replacement tests](reports/railway/checkout.json), [17/17 order changes](reports/railway/updates.json), [30/30 language cases](reports/railway/understanding.json) and [76/76 challenges](reports/railway/challenges.json).
-- [Five unavailable requests](reports/railway/feasibility.json) were checked independently against CSV and JSON. Positive controls use new profiles with matching inventory. These checks do not change the official sample results.
-- [40/40 Phase 7 conversations](reports/railway/phase7.json) include all four reported failures. In [three concurrent waves](reports/railway/load.json) all 14 test customers completed checkout. At eight users, model fallback occurred on 0/24 turns, down from [4/24 previously](https://github.com/mahajansahil026/twiggy-genie/blob/bb13a36eb761ca7e80c8a8d7528a8c697b3b069b/reports/railway/load.json). Client turn p95 increased from 910 to 1,285 ms. These are small samples with a latency trade-off.
-- [Phase 8 continuous integration](https://github.com/mahajansahil026/twiggy-genie/actions/runs/51555504475) passed the application, Docker, PostgreSQL, browser, MCP and restart checks. Opening Eval reads bundled reports without running new orders.
-- [Earlier Phase 5 benchmark](https://github.com/mahajansahil026/twiggy-genie/tree/a974a5d9aa69dc709479193b75a8251cc2f490fb/reports/railway).
+- [Phase 9 synthetic benchmark](reports/phase9/summary.json) on Railway · 500/500 scenarios across 1550 turns, 0 flagged outcomes. A pass checks the requested operation and expected state. The benchmark uses repeated templates.
+- [20/20 checkout checks](reports/railway/checkout.json), [17/17 updates](reports/railway/updates.json), [30/30 language cases](reports/railway/understanding.json) and [76/76 challenges](reports/railway/challenges.json).
+- [Five unavailable requests](reports/railway/feasibility.json) checked independently against the CSV and JSON, with separate alternatives and positive controls.
+- At eight concurrent customers, the [first wave](reports/phase9/load.json) had a client p95 of 1589 ms with 0/24 fallback turns. The [repeat wave](reports/phase9/load-warm.json) had a p95 of 629 ms with 0/24 fallback turns. The [Phase 8 reference](reports/railway/load.json) measured 1,285 ms. Each wave is small. Load, networking and cache state affect these timings.
+- [Previous Railway release](https://github.com/mahajansahil026/twiggy-genie/tree/43c9fa0b5a30de3cbec46a3c0d16a406d51994b0/reports/railway) contains the earlier benchmarks. The 200-case Phase 8 results and the associated load test retain their earlier measured revision.
 
-To reproduce, run `npm run test:phase5` against the sandbox or set `BASE` to the app origin. See [verification](#verification) for setup. Use `REPORT_DIR=data/rehearsal` to keep new measurements separate from archived results.
+To reproduce these measurements, run `npm run eval`, `npm run reliability`, `npm run eval:phase9` and `npm run test:load` separately against the sandbox or set `BASE` to your application origin. See [verification](#verification) for setup. Use `REPORT_DIR=data/rehearsal` to keep new measurements separate from archived results.
 
 ## Phase 4 • Try the new flows
 

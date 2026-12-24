@@ -1,5 +1,5 @@
 {
-  "revision": "bdc4070e0c51",
+  "revision": "2cf7a18ccaa8",
   "summary": {
     "mode": "FLAN-T5 + MiniLM",
     "inferenceCalls": 81,
@@ -9,8 +9,8 @@
     "violations": 0,
     "errors": 0,
     "meanCalls": 3.3,
-    "meanMs": 916.17,
-    "p95Ms": 1520,
+    "meanMs": 1790.55,
+    "p95Ms": 3478,
     "trials": 1,
     "caseCount": 40,
     "allPass": 35,
@@ -44,16 +44,16 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 32
+          "ms": 50
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 4
+          "ms": 15
         }
       ],
       "usage": [],
-      "ms": 1165
+      "ms": 1789
     },
     {
       "id": 2,
@@ -70,16 +70,16 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 102
+          "ms": 105
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 28
+          "ms": 33
         }
       ],
       "usage": [],
-      "ms": 1247
+      "ms": 1702
     },
     {
       "id": 3,
@@ -95,12 +95,12 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 4
+          "ms": 5
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 66
+          "ms": 72
         }
       ],
       "usage": [],
@@ -123,7 +123,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 607
+      "ms": 1902
     },
     {
       "id": 4,
@@ -139,11 +139,11 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 3
+          "ms": 5
         }
       ],
       "usage": [],
-      "ms": 509
+      "ms": 899
     },
     {
       "id": 5,
@@ -159,7 +159,7 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 162
+          "ms": 141
         }
       ],
       "usage": [],
@@ -183,7 +183,7 @@
         "restaurant": null
       },
       "reason": "No eligible high-value basket under the supplied budget",
-      "ms": 728
+      "ms": 1016
     },
     {
       "id": 6,
@@ -197,7 +197,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 498
+      "ms": 764
     },
     {
       "id": 7,
@@ -215,21 +215,21 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 5
+          "ms": 7
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 60
+          "ms": 66
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 27
+          "ms": 19
         }
       ],
       "usage": [],
-      "ms": 1525
+      "ms": 4553
     },
     {
       "id": 8,
@@ -247,21 +247,21 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 7
+          "ms": 8
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 87
+          "ms": 106
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 3
+          "ms": 6
         }
       ],
       "usage": [],
-      "ms": 1375
+      "ms": 2744
     },
     {
       "id": 9,
@@ -279,21 +279,21 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 5
+          "ms": 24
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 66
+          "ms": 78
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 41
+          "ms": 14
         }
       ],
       "usage": [],
-      "ms": 1520
+      "ms": 3180
     },
     {
       "id": 10,
@@ -309,12 +309,12 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 4
+          "ms": 6
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 57
+          "ms": 98
         }
       ],
       "usage": [],
@@ -337,7 +337,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 699
+      "ms": 1230
     },
     {
       "id": 11,
@@ -351,7 +351,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 582
+      "ms": 749
     },
     {
       "id": 12,
@@ -367,12 +367,12 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 5
+          "ms": 7
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 107
+          "ms": 71
         }
       ],
       "usage": [],
@@ -395,7 +395,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 805
+      "ms": 1548
     },
     {
       "id": 13,
@@ -413,21 +413,21 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 4
+          "ms": 14
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 47
+          "ms": 65
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 5
+          "ms": 15
         }
       ],
       "usage": [],
-      "ms": 1285
+      "ms": 2223
     },
     {
       "id": 14,
@@ -445,21 +445,21 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 4
+          "ms": 3
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 59
+          "ms": 41
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 4
+          "ms": 6
         }
       ],
       "usage": [],
-      "ms": 1490
+      "ms": 3478
     },
     {
       "id": 15,
@@ -475,12 +475,12 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 3
+          "ms": 5
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 39
+          "ms": 47
         }
       ],
       "usage": [],
@@ -504,7 +504,7 @@
         "restaurant": null
       },
       "reason": "Only alternatives available",
-      "ms": 486
+      "ms": 1258
     },
     {
       "id": 16,
@@ -522,21 +522,21 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 5
+          "ms": 3
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 28
+          "ms": 49
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 18
+          "ms": 7
         }
       ],
       "usage": [],
-      "ms": 1276
+      "ms": 2100
     },
     {
       "id": 17,
@@ -552,12 +552,12 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 6
+          "ms": 7
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 102
+          "ms": 136
         }
       ],
       "usage": [],
@@ -580,7 +580,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 623
+      "ms": 1151
     },
     {
       "id": 18,
@@ -594,7 +594,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 448
+      "ms": 1196
     },
     {
       "id": 19,
@@ -610,12 +610,12 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 10
+          "ms": 5
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 50
+          "ms": 81
         }
       ],
       "usage": [],
@@ -638,7 +638,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 751
+      "ms": 839
     },
     {
       "id": 20,
@@ -654,12 +654,12 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 3
+          "ms": 5
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 44
+          "ms": 47
         }
       ],
       "usage": [],
@@ -683,7 +683,7 @@
         "restaurant": null
       },
       "reason": "Only alternatives available",
-      "ms": 556
+      "ms": 734
     },
     {
       "id": 21,
@@ -706,16 +706,16 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 57
+          "ms": 108
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 7
+          "ms": 15
         }
       ],
       "usage": [],
-      "ms": 1309
+      "ms": 2023
     },
     {
       "id": 22,
@@ -733,7 +733,7 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 4
+          "ms": 5
         },
         {
           "inference": "FLAN-T5",
@@ -747,7 +747,7 @@
         }
       ],
       "usage": [],
-      "ms": 1322
+      "ms": 1911
     },
     {
       "id": 23,
@@ -765,21 +765,21 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 4
+          "ms": 7
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 43
+          "ms": 59
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 4
+          "ms": 5
         }
       ],
       "usage": [],
-      "ms": 1168
+      "ms": 3278
     },
     {
       "id": 24,
@@ -795,12 +795,12 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 3
+          "ms": 6
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 62
+          "ms": 60
         }
       ],
       "usage": [],
@@ -823,7 +823,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 803
+      "ms": 1031
     },
     {
       "id": 25,
@@ -837,7 +837,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 476
+      "ms": 2590
     },
     {
       "id": 26,
@@ -853,12 +853,12 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 3
+          "ms": 4
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 59
+          "ms": 77
         }
       ],
       "usage": [],
@@ -881,7 +881,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 539
+      "ms": 820
     },
     {
       "id": 27,
@@ -899,21 +899,21 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 3
+          "ms": 4
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 44
+          "ms": 36
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 4
+          "ms": 12
         }
       ],
       "usage": [],
-      "ms": 1312
+      "ms": 2125
     },
     {
       "id": 28,
@@ -931,21 +931,21 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 6
+          "ms": 5
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 62
+          "ms": 63
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 4
+          "ms": 5
         }
       ],
       "usage": [],
-      "ms": 1423
+      "ms": 2198
     },
     {
       "id": 29,
@@ -961,12 +961,12 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 3
+          "ms": 7
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 46
+          "ms": 60
         }
       ],
       "usage": [],
@@ -990,7 +990,7 @@
         "restaurant": null
       },
       "reason": "Only alternatives available",
-      "ms": 510
+      "ms": 838
     },
     {
       "id": 30,
@@ -1008,21 +1008,21 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 6
+          "ms": 4
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 32
+          "ms": 53
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 4
+          "ms": 7
         }
       ],
       "usage": [],
-      "ms": 1309
+      "ms": 3013
     },
     {
       "id": 31,
@@ -1038,12 +1038,12 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 8
+          "ms": 5
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 77
+          "ms": 66
         }
       ],
       "usage": [],
@@ -1066,7 +1066,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 599
+      "ms": 1359
     },
     {
       "id": 32,
@@ -1080,7 +1080,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 504
+      "ms": 593
     },
     {
       "id": 33,
@@ -1101,7 +1101,7 @@
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 64
+          "ms": 137
         }
       ],
       "usage": [],
@@ -1124,7 +1124,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 572
+      "ms": 1107
     },
     {
       "id": 34,
@@ -1140,12 +1140,12 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 4
+          "ms": 3
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 49
+          "ms": 71
         }
       ],
       "usage": [],
@@ -1169,7 +1169,7 @@
         "restaurant": null
       },
       "reason": "No exact match",
-      "ms": 699
+      "ms": 1155
     },
     {
       "id": 35,
@@ -1187,21 +1187,21 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 4
+          "ms": 5
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 60
+          "ms": 66
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 6
+          "ms": 8
         }
       ],
       "usage": [],
-      "ms": 1625
+      "ms": 4356
     },
     {
       "id": 36,
@@ -1219,21 +1219,21 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 2
+          "ms": 4
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 50
+          "ms": 70
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 5
+          "ms": 4
         }
       ],
       "usage": [],
-      "ms": 1261
+      "ms": 2108
     },
     {
       "id": 37,
@@ -1251,21 +1251,21 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 4
+          "ms": 17
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 29
+          "ms": 54
         },
         {
           "inference": "MiniLM ranking",
           "ok": true,
-          "ms": 4
+          "ms": 7
         }
       ],
       "usage": [],
-      "ms": 1228
+      "ms": 3107
     },
     {
       "id": 38,
@@ -1281,12 +1281,12 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 3
+          "ms": 5
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 55
+          "ms": 61
         }
       ],
       "usage": [],
@@ -1309,7 +1309,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 688
+      "ms": 1403
     },
     {
       "id": 39,
@@ -1323,7 +1323,7 @@
       "success": true,
       "inference": [],
       "usage": [],
-      "ms": 481
+      "ms": 650
     },
     {
       "id": 40,
@@ -1339,12 +1339,12 @@
         {
           "inference": "MiniLM intent",
           "ok": true,
-          "ms": 6
+          "ms": 8
         },
         {
           "inference": "FLAN-T5",
           "ok": true,
-          "ms": 65
+          "ms": 122
         }
       ],
       "usage": [],
@@ -1367,7 +1367,7 @@
         "unknown": false,
         "restaurant": null
       },
-      "ms": 644
+      "ms": 902
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Twiggy Genie • Final submission
 
-[Phase 8 walkthrough](PHASE8-WALKTHROUGH.md) · [Phase 7 walkthrough](PHASE7-WALKTHROUGH.md) · [Eight engineering decisions](AI-ENGINEERING.md) · [Timed rehearsal](PHASE6-WALKTHROUGH.md) · [Live health](https://twiggy-genie-production-53b1cfae.up.railway.app/health) · [Latest CI](https://github.com/mahajansahil026/twiggy-genie/actions)
+[Phase 9 walkthrough](PHASE9-WALKTHROUGH.md) · [Phase 8 walkthrough](PHASE8-WALKTHROUGH.md) · [Phase 7 walkthrough](PHASE7-WALKTHROUGH.md) · [Eight engineering decisions](AI-ENGINEERING.md) · [Timed rehearsal](PHASE6-WALKTHROUGH.md) · [Live health](https://twiggy-genie-production-53b1cfae.up.railway.app/health) · [Latest CI](https://github.com/mahajansahil026/twiggy-genie/actions)
 
 ## Copy these two links into the portal
 
@@ -16,11 +16,11 @@ Use the application root above. The remote MCP server is at the same host under 
 
 ## Three lines for the form
 
-Twiggy Genie lets users find food, edit a cart and approve simulated orders in chat or via eight MCP tools.
-MiniLM, FLAN-T5 and a Hindi classifier interpret requests. Server checks enforce limits and one-time approval against PostgreSQL.
-Next I’d test ambiguous corrections with new Hindi and Hinglish speakers who opt in.
+Twiggy Genie finds meals, edits carts and tracks simulated orders in chat or through eight authenticated MCP tools.
+MiniLM, FLAN-T5 and a Hindi classifier assist interpretation. PostgreSQL stores cart limits and expiring approvals.
+Next I’d measure how often Genie asks the right question on new Hindi and Hinglish conversations.
 
-The text above is 322 characters including two line breaks. The form allows 600. Read it aloud and use your own wording if you prefer. Expect questions about each claim.
+The text above is 329 characters including two line breaks. The form allows 600. Read it aloud and use your own wording if you prefer. Expect questions about each claim.
 
 ## Before locking the links
 
