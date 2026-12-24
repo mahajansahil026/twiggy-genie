@@ -4,6 +4,15 @@
 
 A simulated food-ordering assistant for six Indian cities. Use the React chat or an authenticated MCP client. All orders stay in the simulation. There is no payment or delivery integration.
 
+## Phase 8 · Ordering across turns
+
+[Walkthrough and test commands](PHASE8-WALKTHROUGH.md) · [Four regressions](decision-tests.ts) · [Load test](reports/railway/load.json)
+
+1. Select **Try the demo**. Ask **Order paneer**, then **Please make sure it doesn't contain milk**. The checkout pauses. Reload and try **Review**. The restriction remains in force.
+2. Compare **Order dosa under 272 in total** and **Order dosa up to 272** in separate Bengaluru vegetarian sessions. Only the second request allows the ₹272 dosa.
+3. Start with an empty cart and set a ₹1,000 profile budget. Ask **Order dosa under 900 without peanuts**, then **Make that three, actually just two**. Try **Replace one with idli** and **option 1**. Look for one dosa, one idli and a new preview before checkout.
+4. Open **Eval → Experiments**. The 200 generated cases improved from [125 passes](reports/phase8/baseline.json) to [200 locally](reports/phase8/local.json) after tuning. They exercise seven groups, including indirect exclusions and ambiguous approval. The separate [Amazon MASSIVE Hindi test](reports/phase8/hindi-test.json) scored 47/57 on order versus enquiry. Six abstentions count as misses. Review [method and attribution](PHASE8-WALKTHROUGH.md#answers-to-likely-follow-ups) before interpreting the results.
+
 ## Phase 7 • Intent, edits and checkout
 
 [Rehearse the eight changes](PHASE7-WALKTHROUGH.md) and try **Order paneer** followed by **Hang on, no dairy for me**. Reload the page. Checkout must remain paused. Reset the cart before trying a separate order. Expand the chat tool trace to see which phrases, constraints and models shaped a search.
@@ -78,19 +87,20 @@ Open **Try the demo** in a private window. Ask **Order dosa or pizza under ₹12
 
 [30 new regression cases](phase5.ts) exercise mixed exclusions, quantity conflicts, budget wording, clarification, restaurant filters and checkout consent. All 30 passed on Railway. The same suite passed 4 of 30 on the previous local build. These cases deliberately target known problems. The organizers' private tests are unavailable.
 
-### Railway and Neon measurements for Phase 7
+### Railway and Neon measurements for Phase 8
 
 | Run | Exact passes | Detected violations | Calls per case | Mean | p95 | Model API cost |
 |---|---:|---:|---:|---:|---:|---:|
-| [40 sample tasks](reports/railway/results.json) | 35/40 | 0 | 3.3 | 758.75 ms | 1411 ms | $0 |
-| [Three trials](reports/railway/repeated.json) | 105/120 | 0 | 3.3 | 669.69 ms | 1147 ms | $0 |
+| [40 sample tasks](reports/railway/results.json) | 35/40 | 0 | 3.3 | 916.17 ms | 1,520 ms | $0 |
+| [Three trials](reports/railway/repeated.json) | 105/120 | 0 | 3.3 | 823.11 ms | 1,401 ms | $0 |
 
-The [measured code](https://github.com/mahajansahil026/twiggy-genie/commit/3f93cc3ed7c8b15764488a7fdcb9647454be9b33) ran with FLAN-T5 and MiniLM on Railway. The 35 exact successes repeated in all three trials. The repeat harness completed 9/9 explicit alternative checkouts separately. Zero runner and inference errors were recorded. Server and database costs are separate. Times include network requests and state checks under concurrent load.
+The [measured code](https://github.com/mahajansahil026/twiggy-genie/commit/bdc4070e0c519855c1285b8413f45b207354d75d) ran with FLAN-T5 and MiniLM on Railway. The 35 exact successes repeated in all three trials. The repeat harness completed 9/9 explicit alternative checkouts separately. Zero runner and inference errors were recorded. Server and database costs are separate. Times include network requests and state checks under concurrent load.
 
+- [200/200 Phase 8 generated conversations](reports/railway/phase8.json) covering 405 turns across seven groups. These tests include the four regression families in the [new walkthrough](PHASE8-WALKTHROUGH.md).
 - [20/20 consent and replacement tests](reports/railway/checkout.json), [17/17 order changes](reports/railway/updates.json), [30/30 language cases](reports/railway/understanding.json) and [76/76 challenges](reports/railway/challenges.json).
 - [Five unavailable requests](reports/railway/feasibility.json) were checked independently against CSV and JSON. Positive controls use new profiles with matching inventory. These checks do not change the official sample results.
-- [40/40 Phase 7 conversations](reports/railway/phase7.json) include all four reported failures. In [three concurrent waves](reports/railway/load.json) all 14 test customers completed checkout. With eight simultaneous users, four of 24 turns used a model fallback. No checkout failed in that run.
-- [Build and production tests](https://github.com/mahajansahil026/twiggy-genie/actions/workflows/check.yml) cover the code used to collect the reports. The first release check expected FLAN-T5 to run first. The updated test checks each required model event by name and verifies the structured quantity and cap. This evidence update changes the tests and documentation while leaving the deployed application logic unchanged. Visitors can inspect the data without triggering orders.
+- [40/40 Phase 7 conversations](reports/railway/phase7.json) include all four reported failures. In [three concurrent waves](reports/railway/load.json) all 14 test customers completed checkout. At eight users, model fallback occurred on 0/24 turns, down from [4/24 previously](https://github.com/mahajansahil026/twiggy-genie/blob/bb13a36eb761ca7e80c8a8d7528a8c697b3b069b/reports/railway/load.json). Client turn p95 increased from 910 to 1,285 ms. These are small samples with a latency trade-off.
+- [Phase 8 continuous integration](https://github.com/mahajansahil026/twiggy-genie/actions/runs/51555504475) passed the application, Docker, PostgreSQL, browser, MCP and restart checks. Opening Eval reads bundled reports without running new orders.
 - [Earlier Phase 5 benchmark](https://github.com/mahajansahil026/twiggy-genie/tree/a974a5d9aa69dc709479193b75a8251cc2f490fb/reports/railway).
 
 To reproduce, run `npm run test:phase5` against the sandbox or set `BASE` to the app origin. See [verification](#verification) for setup. Use `REPORT_DIR=data/rehearsal` to keep new measurements separate from archived results.

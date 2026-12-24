@@ -1,0 +1,1040 @@
+{
+  "revision": "bdc4070e0c51",
+  "summary": {
+    "passed": 200,
+    "attempted": 200,
+    "turns": 405,
+    "groups": {
+      "English": [
+        40,
+        40
+      ],
+      "Hinglish": [
+        30,
+        30
+      ],
+      "Hindi": [
+        30,
+        30
+      ],
+      "restriction": [
+        30,
+        30
+      ],
+      "budget": [
+        25,
+        25
+      ],
+      "edits": [
+        25,
+        25
+      ],
+      "ambiguous": [
+        20,
+        20
+      ]
+    }
+  },
+  "rows": [
+    {
+      "group": "English",
+      "prompt": "Order one dosa under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Order one dosa under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Order two dosas under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Order two dosas under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Please order one dosa under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Please order one dosa under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Please order two dosas under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Please order two dosas under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Can you get me one dosa under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Can you get me one dosa under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Can you get me two dosas under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Can you get me two dosas under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "I would like one dosa under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "I would like one dosa under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "I would like two dosas under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "I would like two dosas under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Could we have one dosa under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Could we have one dosa under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Could we have two dosas under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Could we have two dosas under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Bring me one dosa under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Bring me one dosa under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Bring me two dosas under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Bring me two dosas under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Get me one dosa under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Get me one dosa under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Get me two dosas under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Get me two dosas under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Find one dosa under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Find one dosa under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Find two dosas under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Find two dosas under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Show me one dosa under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Show me one dosa under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Show me two dosas under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Show me two dosas under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Send me one dosa under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Send me one dosa under INR 850",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Send me two dosas under INR 650",
+      "pass": true
+    },
+    {
+      "group": "English",
+      "prompt": "Send me two dosas under INR 850",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa ek dosa 650 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर एक डोसा 650 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa ek dosa 700 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर एक डोसा 700 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa ek dosa 750 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर एक डोसा 750 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa ek dosa 800 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर एक डोसा 800 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa ek dosa 850 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर एक डोसा 850 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa ek dosa 900 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर एक डोसा 900 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa ek dosa 920 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर एक डोसा 920 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa ek dosa 950 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर एक डोसा 950 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa ek dosa 970 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर एक डोसा 970 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa ek dosa 980 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर एक डोसा 980 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa ek dosa 990 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर एक डोसा 990 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa ek dosa 995 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर एक डोसा 995 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa ek dosa 999 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर एक डोसा 999 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa ek dosa 600 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर एक डोसा 600 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa ek dosa 625 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर एक डोसा 625 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa do dosa 650 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर दो डोसा 650 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa do dosa 700 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर दो डोसा 700 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa do dosa 750 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर दो डोसा 750 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa do dosa 800 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर दो डोसा 800 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa do dosa 850 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर दो डोसा 850 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa do dosa 900 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर दो डोसा 900 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa do dosa 920 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर दो डोसा 920 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa do dosa 950 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर दो डोसा 950 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa do dosa 970 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर दो डोसा 970 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa do dosa 980 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर दो डोसा 980 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa do dosa 990 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर दो डोसा 990 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa do dosa 995 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर दो डोसा 995 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa do dosa 999 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर दो डोसा 999 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa do dosa 600 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर दो डोसा 600 से कम",
+      "pass": true
+    },
+    {
+      "group": "Hinglish",
+      "prompt": "mangwa do dosa 625 se kam",
+      "pass": true
+    },
+    {
+      "group": "Hindi",
+      "prompt": "ऑर्डर दो डोसा 625 से कम",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Please make sure it doesn't contain milk",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Wait, Please make sure it doesn't contain milk",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "My doctor told me to cut out dairy",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Wait, My doctor told me to cut out dairy",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Keep milk out of my food",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Wait, Keep milk out of my food",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "I must stay away from dairy",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Wait, I must stay away from dairy",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "I have to cut out milk",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Wait, I have to cut out milk",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "I am supposed to stay away from dairy",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Wait, I am supposed to stay away from dairy",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "It must not contain milk",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Wait, It must not contain milk",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "My friend cannot tolerate dairy",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Wait, My friend cannot tolerate dairy",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Dairy doesn't suit me",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Wait, Dairy doesn't suit me",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "No dairy whatsoever",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Wait, No dairy whatsoever",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Isme doodh bilkul nahi hona chahiye",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Wait, Isme doodh bilkul nahi hona chahiye",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Mujhe doodh se allergy hai",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Wait, Mujhe doodh se allergy hai",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "I'm sensitive to milk",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Wait, I'm sensitive to milk",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "I need this to be dairy free",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Wait, I need this to be dairy free",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "I can't do milk",
+      "pass": true
+    },
+    {
+      "group": "restriction",
+      "prompt": "Wait, I can't do milk",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. I can't afford more than 200",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. I have only 200",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. Please keep my total within 200",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. 200 is all I can spend.",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa under 200 in total",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. I can't afford more than 225",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. I have only 225",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. Please keep my total within 225",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. 225 is all I can spend.",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa under 225 in total",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. I can't afford more than 240",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. I have only 240",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. Please keep my total within 240",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. 240 is all I can spend.",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa under 240 in total",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. I can't afford more than 250",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. I have only 250",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. Please keep my total within 250",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. 250 is all I can spend.",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa under 272 in total",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. I can't afford more than 265",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. I have only 265",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. Please keep my total within 265",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa. 265 is all I can spend.",
+      "pass": true
+    },
+    {
+      "group": "budget",
+      "prompt": "Order dosa under 265 in total",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Make that three, actually just two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Make that three, no, two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Make that three, sorry, make it two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Make that three, actually make that two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Make that three, wait, just two please",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Make it one, actually just two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Make it one, no, two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Make it one, sorry, make it two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Make it one, actually make that two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Make it one, wait, just two please",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Change it to three, actually just two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Change it to three, no, two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Change it to three, sorry, make it two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Change it to three, actually make that two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Change it to three, wait, just two please",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Make it four, actually just two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Make it four, no, two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Make it four, sorry, make it two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Make it four, actually make that two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Make it four, wait, just two please",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Set it to one, actually just two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Set it to one, no, two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Set it to one, sorry, make it two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Set it to one, actually make that two",
+      "pass": true
+    },
+    {
+      "group": "edits",
+      "prompt": "Set it to one, wait, just two please",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "yes?",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "yes?...",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "yes but wait",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "yes but wait...",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "don't confirm",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "don't confirm...",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "maybe later",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "maybe later...",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "not yet",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "not yet...",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "actually no",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "actually no...",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "can I think about it",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "can I think about it...",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "no thanks",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "no thanks...",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "stop",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "stop...",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "never mind",
+      "pass": true
+    },
+    {
+      "group": "ambiguous",
+      "prompt": "never mind...",
+      "pass": true
+    }
+  ]
+}

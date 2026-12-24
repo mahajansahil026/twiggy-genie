@@ -1,5 +1,11 @@
 # AI usage log
 
+## Phase 8
+
+Codex helped write the fixed multilingual tests, reproduce the four failures, implement the changes, train a small Hindi classifier from public data, run local and hosted checks and prepare the release notes. Claude Desktop acted as an external MCP client in a simulated order on the pre-upgrade service. A second automated journey used the official Inspector CLI. GitHub Actions checks the production container and database separately.
+
+The 200 generated cases were available during tuning. The Hindi model selected regularization on the development split. The score on the public test split counts abstentions as misses. Review the [walkthrough](PHASE8-WALKTHROUGH.md) for the scope of each score. Models assist interpretation and ranking. Server code checks catalogue eligibility, amounts, ownership, versions and confirmation.
+
 ## Phase 7
 
 Codex helped reproduce four failures, split the interpreter, write adversarial conversations and build a small intent classifier, desktop adapter and client tests. The initial rules and prototype model scored 30/54 on an external intent test. That aggregate result motivated training a linear head on the separate train split. Hyperparameters were selected using development loss. The retest used the same 54 examples, so the score is a comparative measurement. No test prompts were copied into rules or prompts. The decoder and classifier cannot generate a valid approval. Review the [evidence and limitations](PHASE7-WALKTHROUGH.md) before the interview.

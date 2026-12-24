@@ -1,5 +1,29 @@
 # Twiggy Genie architecture
 
+## Phase 8 · Interpreting an edit
+
+A user can contradict a previous choice. The new [walkthrough](PHASE8-WALKTHROUGH.md) follows the request into the database.
+
+~~~mermaid
+flowchart TD
+  T[User turn] --> N[Normalize language and corrections]
+  N --> R{Ingredient concern?}
+  R -->|Question| Q[Read tags and dismiss preview]
+  R -->|Unclear risk| H[Persist checkout hold]
+  R -->|Known rule| P[Apply constraints to existing cart or search]
+  R -->|No| A{What is changing?}
+  A -->|New request| S[Validate typed search and intent]
+  A -->|Line edit| E[Quote replacement or quantity]
+  A -->|Confirmation| C[Check outstanding preview]
+  Q & H & P & S & E & C --> M[Authenticated MCP tools]
+  M --> D[Commerce policy and PostgreSQL transaction]
+~~~
+
+- **Interpretation.** Explicit quantities, comparisons, dietary labels and exclusion phrases supply slots. The Hindi head uses hashed word and character features. The English head uses MiniLM embeddings and consults FLAN-T5 on low margins. Their outputs are advisory. Unknown words, unsupported edits and low confidence may require clarification. [safety-intent.ts](safety-intent.ts) can block ordering on a possible adverse reaction even when inference fails.
+- **State.** [cart-edits.ts](cart-edits.ts) builds a proposal from a snapshot. Optional `replace_quantity` says how many old portions to remove. `quantity` counts new portions. The menu quote evaluates a copy. Selecting a proposal invokes an existing versioned cart tool. Concurrent writes, changed constraints and invalid portions can reject it. No ninth tool is required.
+- **Capacity.** [inference-pool.ts](inference-pool.ts) gives each model four active slots and twelve queued callers. Slot acquisition times out after four seconds. The queue holds callbacks, and concurrent equal embedding requests can share work until completion. Both queues are process-local. Check `/health` for aggregate counts. Under saturation the original fallback paths still apply.
+- **Evaluation.** Only bundled aggregate results appear under Eval → Experiments. The server caches the serialized report per release. Hosted measurements have a source revision. After a report-only release the running Git SHA differs from that of the measured code. No benchmark starts on a page view.
+
 ## Phase 7 decision path
 
 `agent.ts` coordinates the MCP tools. `turn-policy.ts` proposes corrections and carries bounds between turns. `interpret.ts` resolves catalogue terms, ambiguity and filters. `intent.ts` combines explicit verbs with a trained MiniLM classifier and a bounded FLAN-T5 vote near the decision boundary. A strict schema checks the action and grounded slots. Direct staging requires a supported explicit order verb, a valid plan, an eligible dish, a fresh cart version and an empty cart. An inferred request may change the reply but cannot approve an order. `checkout.ts` handles the separate review and confirmation exchange.
