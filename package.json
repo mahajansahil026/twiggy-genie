@@ -20,6 +20,8 @@
     "test:phase11": "tsx phase11-test.ts",
     "test:phase10": "tsx phase10-test.ts",
     "eval:phase10": "tsx phase10-eval.ts",
+    "eval:conversations": "tsx conversation-eval.ts",
+    "test:conversations": "tsx --test conversation-test.ts",
     "eval:phase9": "tsx phase9-eval.ts",
     "test:phase8": "tsx phase8.ts",
     "test:phase7": "tsx phase7.ts",

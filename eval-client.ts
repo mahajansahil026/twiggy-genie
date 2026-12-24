@@ -48,6 +48,8 @@ export async function fresh(profile: any) {
     return {
       reply: events.map((x) => x.text || "").join(""),
       tools,
+      complete: events.at(-1)?.done === true,
+      clarified: events.some((e) => e.decision === "clarify"),
       inference: events
         .filter((e) => e.inference)
         .map(({ inference, ok, ms }) => ({ inference, ok, ms })),

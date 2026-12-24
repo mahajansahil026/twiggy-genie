@@ -1,0 +1,21 @@
+{
+  "source": "",
+  "conversations": [
+    {
+      "id": "",
+      "profile": {
+        "city": "",
+        "diet": "",
+        "budget": null,
+        "allergens": []
+      },
+      "turns": [
+        {
+          "script": "",
+          "message": "",
+          "expected": { "action": "", "missing_detail": null }
+        }
+      ]
+    }
+  ]
+}
