@@ -4,6 +4,8 @@ import { extractIntent, editIntent } from "./intent.js";
 import { correction, retain, carryLimits } from "./turn-policy.js";
 import { checkout } from "./checkout.js";
 import { verifySafety } from "./safety-intent.js";
+import { groupRequest } from "./group-intent.js";
+import { portionEdit, forgetEdits } from "./portion-plan.js";
 import { cartEdit } from "./cart-edits.js";
 import { changeLimits } from "./followup.js";
 import { suggestedSort } from "./rank.js";
@@ -31,6 +33,7 @@ const swaps = new Map<string, any>();
 const candidates = new Map<string, any>();
 const activity = new Map<string, number>();
 export function forgetSession(session: string) {
+  forgetEdits(session);
   activity.delete(session);
   candidates.delete(session);
   swaps.delete(session);
@@ -120,6 +123,22 @@ export async function chat(
       swaps.delete(session);
       return "मैं पूरा अनुरोध समझ नहीं पाया। कृपया डिश, बजट और परहेज़ फिर से बताएं।";
     }
+    const group = groupRequest(t);
+    if (group && !guestSearch) {
+      pending.delete(session);
+      swaps.delete(session);
+      candidates.delete(session);
+      await call("add_to_cart", { operation: "dismiss_preview" });
+      if (!group.args) {
+        emit({ decision: "clarify" });
+        return group.ask!;
+      }
+      const { groups } = await call("search_restaurants", group.args);
+      emit({ groups, decision: "plan" });
+      return groups.length
+        ? "I treated the first diner as the host. Your profile applies to every dish. Here are whole-meal comparisons. Nothing was added."
+        : "No single restaurant meets all the limits. Your host profile applies to everyone. Which requirement would you like to review?";
+    }
     const correctionPlan = correction(t);
     if (!guestSearch && correctionPlan?.edit) t = correctionPlan.edit;
     if (
@@ -192,13 +211,57 @@ export async function chat(
         ? "Selection dismissed. Your cart is unchanged."
         : "Checkout stopped. Your cart is unchanged.";
     }
+    if (!guestSearch && !consent) {
+      const outcome = await portionEdit(
+        t,
+        session,
+        call,
+        emit,
+        review,
+        /[?？]/.test(message) && !/^can (?:we|you) |^could you /.test(t),
+      );
+      if (outcome !== undefined) {
+        swaps.delete(session);
+        return outcome;
+      }
+    }
     const limits = changeLimits(t);
+    const conditional =
+      /^(?:(?:yes|confirm|ok|okay|go ahead|place (?:the )?order)[, ]+(?:but )?)?(?:provided (?:that )?|as long as |(?:only )?if )/.test(
+        t,
+      );
+    if (
+      !guestSearch &&
+      conditional &&
+      (!limits ||
+        (limits.max_price ?? 1) < 1 ||
+        (limits.max_eta_minutes ?? 1) < 1 ||
+        /\b(?:unless|except|or|otherwise)\b/.test(t) ||
+        (/\band\b/.test(t) &&
+          !limits.allergens?.length &&
+          (!limits.max_price || !limits.max_eta_minutes)))
+    ) {
+      const snapshot = await call("view_cart");
+      if (snapshot.lines.length) {
+        swaps.delete(session);
+        await call("add_to_cart", {
+          operation: "restrict",
+          unverified_condition: true,
+          expected_version: snapshot.version,
+        });
+        emit({ decision: "clarify" });
+        return "Checkout paused. I couldn't verify that condition. Clear the cart and restate the limits before ordering. Which limits should I use?";
+      }
+    }
     const disclosure =
       limits &&
       !decline &&
-      (!catalogueQuery(t) ||
+      (conditional ||
+        !catalogueQuery(t) ||
         /\b(?:allerg\w*|intoleran(?:t|ce))\b/.test(t) ||
-        /^(?:avoid|exclude|no|without|leave out) /.test(t)) &&
+        /^(?:avoid|exclude|no|without|leave out) /.test(t) ||
+        (/\b(?:skip|omit)\b/.test(t) &&
+          !/\b(?:find|show|order|search)\b/.test(t))) &&
       !/^(?:no more|no dessert|no sweets?)$/.test(t);
     if (disclosure && !guestSearch) {
       if ((limits.max_price ?? 1) < 1 || (limits.max_eta_minutes ?? 1) < 1)
@@ -394,12 +457,45 @@ export async function chat(
             (previous.failed ? "This is an alternative. " : "") +
             "Choose an option to review."
           );
+        previous.compared = [
+          Number(compare![1] ?? 1) - 1,
+          Number(compare![2] ?? 2) - 1,
+        ];
         return comparison(
           previous.dishes,
           Number(compare![1] ?? 1),
           Number(compare![2] ?? 2),
           hi,
         );
+      }
+      if (
+        !previous.failed &&
+        /^(?:(?:pick|choose|take|add) )?(?:the )?(?:cheaper|faster|higher rated) one$/.test(
+          t,
+        )
+      ) {
+        const keys = previous.compared ?? previous.dishes.map((_, i) => i);
+        const metric = (i: number) => {
+          const d = previous.dishes[i];
+          return !d
+            ? Infinity
+            : t.includes("cheaper")
+              ? d.total
+              : t.includes("faster")
+                ? d.eta
+                : -d.rating;
+        };
+        const [first, second] = [...keys].sort((a, b) => metric(a) - metric(b));
+        if (
+          second == null ||
+          !Number.isFinite(metric(second)) ||
+          metric(first) === metric(second)
+        ) {
+          candidates.set(session, previous);
+          emit({ decision: "clarify" });
+          return "Which option number should I use? I need a distinct choice.";
+        }
+        t = "option " + (first + 1);
       }
       if (!previous.failed) {
         const sort = orderBy(t);
@@ -594,7 +690,12 @@ export async function chat(
             current.total
         : "Your cart is empty.";
     }
-    const from = t.match(/from ([^,]+? \d+)\b/);
+    const namedMenu = t.match(
+      /^(?:show(?: me)?|find|list|browse|menu of|menu at) (?:the menu (?:of|at|for) )?([a-z][a-z &'’-]*? \d+)\b/,
+    );
+    const from =
+      t.match(/\bfrom ([^,]+? \d+)\b/) ??
+      (namedMenu && venues.has(namedMenu[1]) ? namedMenu : null);
     const {
       filters: args,
       remote,

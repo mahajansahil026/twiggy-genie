@@ -40,6 +40,20 @@ export function removeNegativeHints(text: string) {
     .trim();
 }
 export function normalizeExclusions(t: string) {
+  // Keep the ingredient list intact so that an unknown neighbour still blocks checkout.
+  t = t
+    .replace(
+      /\b(?:skip|omit|leave out|cut out|exclude|(?:don't|do not|never) (?:include|use|put in|add)|steer clear of|go without|keep out)(?: the| any)?\s+(?!dessert\b|checkout\b|approval\b|confirmation\b|review\b|this\b|that\b|it\b|a step\b)/g,
+      "avoid ",
+    )
+    .replace(
+      /\b(?:not allowed to|forbidden to|not supposed to) (?:have|eat|consume)\b/g,
+      "avoid",
+    )
+    .replace(
+      /\b(?:is|are) (?:strictly )?(?:forbidden|banned|a problem|out of the question)\b/g,
+      "allergy",
+    );
   return t
     .replace(/’/g, "'")
     .replace(

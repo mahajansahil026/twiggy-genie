@@ -44,6 +44,8 @@ jobs:
           npm run test:phase7
           npm run test:feasibility
           npm run test:decisions
+          npm run test:phase9
+          npm run test:context
           wait "$multilingual"
           wait "$samples"
           wait "$blind"

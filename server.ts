@@ -1,5 +1,5 @@
 import { clearTraces, readTraces, traceTurn } from "./traces.js";
-import { generative } from "./focus.js";
+import { focusStats, generative } from "./focus.js";
 import { RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { semantic } from "./rank.js";
 import { readFileSync, existsSync } from "node:fs";
@@ -23,7 +23,7 @@ import {
   order,
   cities,
 } from "./db.js";
-import { run, specs, cart, edit } from "./commerce.js";
+import { run, specs, cart, edit, compareGroup, guestList } from "./commerce.js";
 import { encoderPool, decoderPool } from "./inference-pool.js";
 import { chat, port, model, currentPreview, forgetSession } from "./agent.js";
 const app = express();
@@ -52,7 +52,14 @@ const runningRevision =
     /^[a-f0-9]{7,12}/i,
   )?.[0] || null;
 function report(
-  name: "results" | "repeated" | "challenges" | "feasibility" | "checkout" | "phase8" | "load",
+  name:
+    | "results"
+    | "repeated"
+    | "challenges"
+    | "feasibility"
+    | "checkout"
+    | "phase8"
+    | "load",
 ) {
   const path = reportDir + name + ".json";
   return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
@@ -67,6 +74,9 @@ app.get("/api/report", (_, res) => {
   const json = JSON.stringify({
     ...sample,
     runningRevision,
+    phase9: existsSync("reports/phase9/summary.json")
+      ? JSON.parse(readFileSync("reports/phase9/summary.json", "utf8"))
+      : undefined,
     phase8: existsSync("reports/phase8/local.json")
       ? {
           before: JSON.parse(
@@ -112,6 +122,7 @@ app.get("/health", async (_, res) => {
   }
   res.json({
     database: databaseKind,
+    focusSharing: focusStats(),
     inferenceQueue: {
       encoder: encoderPool.stats(),
       decoder: decoderPool.stats(),
@@ -228,6 +239,21 @@ const receipt = { ...basket, order_id: z.string(), status: z.string() };
 const outputs: any = {
   search_restaurants: {
     ...listing,
+    groups: z
+      .array(
+        z
+          .object({
+            restaurant: z.string(),
+            total: z.number(),
+            eta: z.number(),
+            remaining: z.number(),
+            rating: z.number(),
+            labels: z.array(z.string()),
+            lines: z.array(item),
+          })
+          .passthrough(),
+      )
+      .optional(),
     personalizedOrders: z.number().optional(),
     ranking: z
       .object({ method: z.string(), ok: z.boolean(), ms: z.number() })
@@ -452,20 +478,15 @@ app.post("/api/tools/:name", async (req, res) => {
   res.json(await run(res.locals.owner, req.params.name, req.body));
 });
 app.post("/api/group-plan", async (req, res) => {
-  const host = (await stateFor(res.locals.owner)).profile;
-  const friends = z
-    .array(
-      z.object({
-        diet: profile.shape.diet,
-        allergens: profile.shape.allergens,
-        budget: profile.shape.budget,
-      }),
-    )
-    .min(1)
-    .max(7)
-    .parse(req.body.friends);
-  const { groupPlan } = await import("./commerce.js");
-  res.json(groupPlan(host, friends));
+  const state = await stateFor(res.locals.owner);
+  const args = z
+    .object({
+      friends: guestList,
+      max_price: z.number().int().positive().optional(),
+      max_eta_minutes: z.number().int().positive().optional(),
+    })
+    .parse(req.body);
+  res.json(compareGroup(state, args.friends, args));
 });
 app.post("/api/invite", async (_, res) => {
   const code = secret();

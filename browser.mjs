@@ -359,6 +359,18 @@ try {
   await host.keyboard.press("Escape");
   await tap(host, "Try the demo");
   await host.getByTitle("Group order").click();
+  const planner = host.getByText("Find one restaurant for everyone", {
+    exact: true,
+  });
+  await planner.click();
+  await tap(host, "Compare");
+  const cards = host.getByRole("region", { name: "Shared meal comparisons" });
+  await cards
+    .getByText(/Lowest cost/)
+    .first()
+    .waitFor();
+  assert.match(await cards.innerText(), /Highest rated/);
+  await planner.click();
   await tap(host, "Create invite");
   const invite = await host.getByLabel("Invite URL").inputValue();
   await tap(host, "Close dialog");

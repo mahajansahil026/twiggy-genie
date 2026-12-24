@@ -20,7 +20,22 @@ export function changeLimits(t: string) {
       /^(?:my |the )?(?:new )?budget (?:is )?(?:now |only )?/,
       "budget ",
     );
+  const price = parsePrice(text),
+    minutes = parseMinutes(text);
+  // A condition on the current order can occur after an entire clause.
+  // Keep browsing, portions and comparison queries on their original paths.
+  const bound =
+    (price != null || minutes != null) &&
+    !/\b(?:order me|option|first|second|third|pick|select|choose|menu of|list|add|replace|find|show|search|compare|what|which|price of|instead|cheaper|more options|suggest|how much|how long|portion|portions)\b/.test(
+      text,
+    ) &&
+    /\b(?:below|under|less than|within|no more than|up to|at most|budget|total|price|bill|costs?|pay|afford|se kam|tak|minutes?|mins?)\b/.test(
+      text,
+    );
   const personal =
+    /^(?:i|we) (?:need|require|must have)\b.*\b(?:free (?:of|from)|without|no|exclude|avoid|skip)\b/.test(
+      t,
+    ) ||
     /\b(?:allerg\w*|intoleran\w*|(?:i|we) (?:cannot|can’t|can't|need to avoid|must avoid|have to avoid))\b/.test(
       t,
     ) ||
@@ -63,7 +78,7 @@ export function changeLimits(t: string) {
     /\b(?:allerg\w*|intoleran\w*|no |avoid |without |free|bina |nahi|exclude |leave out )/.test(
       text,
     );
-  if (!direct && !numeric && !warning) return;
+  if (!direct && !numeric && !warning && !bound) return;
   if (
     !direct &&
     !numeric &&
@@ -82,8 +97,8 @@ export function changeLimits(t: string) {
         ? "veg"
         : undefined;
   const unsupported = unknown || /\bvegan\b/.test(text);
-  const max_price = parsePrice(text),
-    max_eta_minutes = parseMinutes(text);
+  const max_price = price,
+    max_eta_minutes = minutes;
   if (
     !unsupported &&
     !tags.length &&
@@ -122,6 +137,10 @@ export function findLine(lines: any[], target: string) {
       .trim()
       .replace(/\b(dosa|idli|biryani|roll|salad|paratha)s\b/g, "$1");
   const needle = normalize(target);
+  const ordinal = needle.match(
+    /^(?:the )?(first|second|third)(?: dish| item| one)?$/,
+  );
+  if (ordinal) return lines[["first", "second", "third"].indexOf(ordinal[1])];
   if (!needle) return;
   if (/^(?:it|that|this|that one|this one|my item)$/.test(needle))
     return lines.length === 1 ? lines[0] : undefined;

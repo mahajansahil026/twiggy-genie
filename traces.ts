@@ -2,6 +2,7 @@
 // model text, tokens, receipt IDs, profile attributes or raw arguments.
 type Span = {
   kind: "model" | "tool";
+  shared?: boolean;
   name: string;
   ok: boolean;
   ms: number;
@@ -16,6 +17,9 @@ type Turn = {
   outcome: string;
   spans: Span[];
   fallback: boolean;
+  decision?: string;
+  source?: string;
+  constraints?: string[];
 };
 const sessions = new Map<string, Turn[]>();
 const windowMs = 60 * 60 * 1000;
@@ -43,6 +47,14 @@ export function readTraces(key: string) {
     rows,
     summary: {
       requests: rows.length,
+      blocked: rows.filter((r) => r.outcome === "Blocked").length,
+      shared: spans.filter((x) => x.shared).length,
+      modelMs: spans
+        .filter((x) => x.kind === "model")
+        .reduce((n, x) => n + x.ms, 0),
+      toolMs: spans
+        .filter((x) => x.kind === "tool")
+        .reduce((n, x) => n + x.ms, 0),
       p95: timings[Math.ceil(timings.length * 0.95) - 1] ?? 0,
       tools: spans.filter((x) => x.kind === "tool").length,
       rejected: spans.filter((x) => !x.ok && x.kind === "tool").length,
@@ -54,11 +66,47 @@ export function readTraces(key: string) {
 export function traceTurn(key: string) {
   const time = Date.now(),
     spans: Span[] = [];
+  let decision: string | undefined,
+    source: string | undefined,
+    constraints: string[] = [];
   let stage = "Reply",
     preview = false,
     hold = false;
   return {
     record(e: any) {
+      if (e.intent) {
+        const i = e.intent;
+        // Whitelist categories only. Values and free-form text stay out of diagnostics.
+        if (
+          [
+            "quantity",
+            "order",
+            "query",
+            "uncertain",
+            "replace",
+            "restrict",
+          ].includes(i.action)
+        )
+          decision = i.action;
+        if (
+          [
+            "hindi",
+            "explicit",
+            "encoder",
+            "decoder",
+            "agreement",
+            "abstain",
+          ].includes(i.source)
+        )
+          source = i.source;
+        constraints = [
+          i.cap != null ? "price" : "",
+          i.minutes != null ? "ETA" : "",
+          i.exclusions?.length ? "exclusions" : "",
+          i.diet ? "diet" : "",
+          i.unverified ? "unverified" : "",
+        ].filter(Boolean);
+      }
       if (e.decision)
         stage =
           (
@@ -80,6 +128,7 @@ export function traceTurn(key: string) {
             ms: e.ms,
             ok: e.ok,
             code: e.code,
+            shared: e.shared || undefined,
             level: e.level,
             similarity: e.similarity,
             margin: e.margin,
@@ -109,6 +158,9 @@ export function traceTurn(key: string) {
         ms: Date.now() - time,
         spans,
         outcome,
+        decision,
+        source,
+        constraints,
         fallback: spans.some((x) => x.kind === "model" && !x.ok),
       };
       const rows = [row, ...recent(key)].slice(0, 25);

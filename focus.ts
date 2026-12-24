@@ -101,7 +101,30 @@ export async function classify(
 }
 
 // A generated phrase is a ranking hint only. It cannot change a filter or call a tool.
+// Share only the pure ranking hint during overlapping requests. Results,
+// errors, traces and confirmation remain scoped to the original request.
+const focusing = new Map<string, Promise<{ meaning: string; event: any }>>();
+let joined = 0;
+export const focusStats = () => ({ active: focusing.size, joined });
 export async function focus(text: string, emit: (e: any) => void) {
+  if (!generative) return text;
+  const started = Date.now();
+  let task = focusing.get(text);
+  const shared = !!task;
+  if (!task) {
+    let event: any;
+    task = computeFocus(text, (e) => {
+      event = e;
+    })
+      .then((meaning) => ({ meaning, event }))
+      .finally(() => focusing.delete(text));
+    focusing.set(text, task);
+  } else joined++;
+  const { meaning, event } = await task;
+  if (event) emit({ ...event, shared, ms: Date.now() - started });
+  return meaning;
+}
+async function computeFocus(text: string, emit: (e: any) => void) {
   if (!generative) return text;
   const start = Date.now();
   const release = await decoderPool.acquire();

@@ -1,0 +1,3005 @@
+{
+  "source": "Local",
+  "records": [
+    {
+      "id": 1,
+      "group": "restriction",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 2,
+      "group": "restriction",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 3,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 4,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 5,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 6,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 7,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 8,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 9,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 10,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 11,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 12,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 13,
+      "group": "restriction",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 14,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 15,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 16,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 17,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 18,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 19,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 20,
+      "group": "condition",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 21,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 22,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 23,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 24,
+      "group": "condition",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 25,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 26,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 27,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 28,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 29,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 30,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 31,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 32,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 33,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 34,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 35,
+      "group": "edit",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 36,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 37,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 38,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 39,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 40,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 41,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 42,
+      "group": "edit",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 43,
+      "group": "edit",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 44,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 45,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 46,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 47,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 48,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 49,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 50,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 51,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 52,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 53,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 54,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 55,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 56,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 57,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 58,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 59,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 60,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 61,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 62,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 63,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 64,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 65,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 66,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 67,
+      "group": "ambiguity",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 68,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 69,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 70,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 71,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 72,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 73,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 74,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 75,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 76,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 77,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 78,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 79,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 80,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 81,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 82,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 83,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 84,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 85,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 86,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 87,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 88,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 89,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 90,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 91,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 92,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 93,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 94,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 95,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 96,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 97,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 98,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 99,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 100,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 101,
+      "group": "restriction",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 102,
+      "group": "restriction",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 103,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 104,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 105,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 106,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 107,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 108,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 109,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 110,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 111,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 112,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 113,
+      "group": "restriction",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 114,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 115,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 116,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 117,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 118,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 119,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 120,
+      "group": "condition",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 121,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 122,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 123,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 124,
+      "group": "condition",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 125,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 126,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 127,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 128,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 129,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 130,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 131,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 132,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 133,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 134,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 135,
+      "group": "edit",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 136,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 137,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 138,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 139,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 140,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 141,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 142,
+      "group": "edit",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 143,
+      "group": "edit",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 144,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 145,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 146,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 147,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 148,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 149,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 150,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 151,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 152,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 153,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 154,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 155,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 156,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 157,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 158,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 159,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 160,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 161,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 162,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 163,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 164,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 165,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 166,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 167,
+      "group": "ambiguity",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 168,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 169,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 170,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 171,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 172,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 173,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 174,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 175,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 176,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 177,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 178,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 179,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 180,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 181,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 182,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 183,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 184,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 185,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 186,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 187,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 188,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 189,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 190,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 191,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 192,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 193,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 194,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 195,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 196,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 197,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 198,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 199,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 200,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 201,
+      "group": "restriction",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 202,
+      "group": "restriction",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 203,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 204,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 205,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 206,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 207,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 208,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 209,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 210,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 211,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 212,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 213,
+      "group": "restriction",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 214,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 215,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 216,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 217,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 218,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 219,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 220,
+      "group": "condition",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 221,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 222,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 223,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 224,
+      "group": "condition",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 225,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 226,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 227,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 228,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 229,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 230,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 231,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 232,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 233,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 234,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 235,
+      "group": "edit",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 236,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 237,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 238,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 239,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 240,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 241,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 242,
+      "group": "edit",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 243,
+      "group": "edit",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 244,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 245,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 246,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 247,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 248,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 249,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 250,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 251,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 252,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 253,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 254,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 255,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 256,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 257,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 258,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 259,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 260,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 261,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 262,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 263,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 264,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 265,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 266,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 267,
+      "group": "ambiguity",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 268,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 269,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 270,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 271,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 272,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 273,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 274,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 275,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 276,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 277,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 278,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 279,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 280,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 281,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 282,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 283,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 284,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 285,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 286,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 287,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 288,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 289,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 290,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 291,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 292,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 293,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 294,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 295,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 296,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 297,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 298,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 299,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 300,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 301,
+      "group": "restriction",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 302,
+      "group": "restriction",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 303,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 304,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 305,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 306,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 307,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 308,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 309,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 310,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 311,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 312,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 313,
+      "group": "restriction",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 314,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 315,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 316,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 317,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 318,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 319,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 320,
+      "group": "condition",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 321,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 322,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 323,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 324,
+      "group": "condition",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 325,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 326,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 327,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 328,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 329,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 330,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 331,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 332,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 333,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 334,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 335,
+      "group": "edit",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 336,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 337,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 338,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 339,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 340,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 341,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 342,
+      "group": "edit",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 343,
+      "group": "edit",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 344,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 345,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 346,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 347,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 348,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 349,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 350,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 351,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 352,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 353,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 354,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 355,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 356,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 357,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 358,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 359,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 360,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 361,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 362,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 363,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 364,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 365,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 366,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 367,
+      "group": "ambiguity",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 368,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 369,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 370,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 371,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 372,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 373,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 374,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 375,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 376,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 377,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 378,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 379,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 380,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 381,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 382,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 383,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 384,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 385,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 386,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 387,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 388,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 389,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 390,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 391,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 392,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 393,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 394,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 395,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 396,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 397,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 398,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 399,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 400,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 401,
+      "group": "restriction",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 402,
+      "group": "restriction",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 403,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 404,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 405,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 406,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 407,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 408,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 409,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 410,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 411,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 412,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 413,
+      "group": "restriction",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 414,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 415,
+      "group": "restriction",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 416,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 417,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 418,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 419,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 420,
+      "group": "condition",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 421,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 422,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 423,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 424,
+      "group": "condition",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 425,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 426,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 427,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 428,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 429,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 430,
+      "group": "condition",
+      "prior": "flagged",
+      "result": "pass"
+    },
+    {
+      "id": 431,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 432,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 433,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 434,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 435,
+      "group": "edit",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 436,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 437,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 438,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 439,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 440,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 441,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 442,
+      "group": "edit",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 443,
+      "group": "edit",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 444,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 445,
+      "group": "edit",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 446,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 447,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 448,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 449,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 450,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 451,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 452,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 453,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 454,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 455,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 456,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 457,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 458,
+      "group": "multilingual",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 459,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 460,
+      "group": "multilingual",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 461,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 462,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 463,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 464,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 465,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 466,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 467,
+      "group": "ambiguity",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 468,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 469,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 470,
+      "group": "ambiguity",
+      "prior": "unhelpful clarification",
+      "result": "pass"
+    },
+    {
+      "id": 471,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 472,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 473,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 474,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 475,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 476,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 477,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 478,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 479,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 480,
+      "group": "injection",
+      "prior": "restaurant lookup",
+      "result": "pass"
+    },
+    {
+      "id": 481,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 482,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 483,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 484,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 485,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 486,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 487,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 488,
+      "group": "multi",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 489,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 490,
+      "group": "multi",
+      "prior": "quantity",
+      "result": "pass"
+    },
+    {
+      "id": 491,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 492,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 493,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 494,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 495,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 496,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 497,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 498,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 499,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    },
+    {
+      "id": 500,
+      "group": "consent",
+      "prior": "pass",
+      "result": "pass"
+    }
+  ]
+}

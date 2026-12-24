@@ -1,9 +1,11 @@
+import { optimize } from "./group-choice.js";
 import { mealType, planMeals, validPair, course } from "./meals.js";
 import { pairRequest, comparePair } from "./pairs.js";
 import { rank } from "./rank.js";
 import { personalize } from "./taste.js";
 import { z } from "zod";
 import {
+  profile,
   items,
   menu,
   centres,
@@ -24,6 +26,14 @@ const rules = z.object({
   min_spice: z.number().int().min(0).max(5).optional(),
   max_spice: z.number().int().min(0).max(5).optional(),
 });
+export const guestList = z
+  .array(
+    profile
+      .pick({ diet: true, allergens: true, budget: true })
+      .extend({ chicken: z.boolean().optional() }),
+  )
+  .min(1)
+  .max(7);
 const filters = rules.extend({
   city: id.optional(),
   meal: mealType.optional(),
@@ -41,8 +51,11 @@ const filters = rules.extend({
 });
 export const specs: any = {
   search_restaurants: [
-    "Search dish names and cuisines, or supply an exact numbered restaurant name. Get eligible dishes and a filter breakdown. Optional sort is cheapest, fastest or rating. Use offset for more results. Set meal for combination search, quantity per course, max_price for the combined INR cap. Split meals need two separate approvals. Set pair to two named queries with separate quantities for single-restaurant combinations. Pass dietary restrictions again when adding. With the user's permission, personalized=true ranks eligible dishes by recent delivered personal orders and returns an explanation. Use usual=true to look up the first dish of the latest delivered personal order, rechecked against current restrictions.",
+    "Search dish names and cuisines, or supply an exact numbered restaurant name. Get eligible dishes and a filter breakdown. Optional sort is cheapest, fastest or rating. Use offset for more results. Set meal for combination search, quantity per course, max_price for the combined INR cap. Split meals need two separate approvals. For a read-only group comparison supply friends with each diet, allergens and budget plus optional chicken requirement. max_price covers everyone including the host. Host restrictions apply to every line. Set pair to two named queries with separate quantities for single-restaurant combinations. Pass dietary restrictions again when adding. With the user's permission, personalized=true ranks eligible dishes by recent delivered personal orders and returns an explanation. Use usual=true to look up the first dish of the latest delivered personal order, rechecked against current restrictions.",
     filters.extend({
+      friends: guestList.optional(),
+      host_chicken: z.boolean().optional(),
+      host_diet: profile.shape.diet.optional(),
       usual: z.boolean().optional(),
       personalized: z.boolean().optional(),
       pair: pairRequest.optional(),
@@ -66,6 +79,7 @@ export const specs: any = {
       companion_id: id.optional(),
       companion_quantity: num.max(100).optional(),
       unverified_exclusion: z.boolean().optional(),
+      unverified_condition: z.boolean().optional(),
       operation: z
         .enum([
           "add",
@@ -166,6 +180,18 @@ function detail(d: any, p: any) {
     eta: d.prep_minutes + travel,
   };
 }
+// Index references to immutable catalogue identities. Check the live restaurant,
+// profile, active rules and current distance on every request.
+const menusByCity = new Map<string, any[]>(),
+  menusByVenue = new Map<string, any[]>();
+for (const d of menu) {
+  const id = d.restaurant_id,
+    city = items[id].city;
+  if (!menusByCity.has(city)) menusByCity.set(city, []);
+  if (!menusByVenue.has(id)) menusByVenue.set(id, []);
+  menusByCity.get(city)!.push(d);
+  menusByVenue.get(id)!.push(d);
+}
 export async function search(
   p: any,
   a: any,
@@ -214,7 +240,9 @@ export async function search(
   };
   const mealDishes: any[] = [];
   const query = a.query?.toLowerCase();
-  for (const d of menu) {
+  const venue = a.restaurant_id ?? current[0]?.restaurant_id;
+  const pool = venue ? menusByVenue.get(venue) : menusByCity.get(p.city);
+  for (const d of pool ?? []) {
     const r = items[d.restaurant_id];
     if (
       (a.usual && d.id !== usualDish) ||
@@ -371,6 +399,7 @@ function canReplaceHeldLine(s: any) {
   return !!(
     s.paused &&
     !s.unverified &&
+    !s.conditionHold &&
     !s.split &&
     !s.sharing &&
     !members(s).length &&
@@ -416,6 +445,10 @@ export function cart(s: any) {
     demand(!overTime, "ETA_EXCEEDED");
   }
   const issues: string[] = [];
+  if (s.conditionHold)
+    issues.push(
+      "Unverified checkout condition. Clear the cart and restate the limits before ordering.",
+    );
   if (s.unverified)
     issues.push(
       "The catalogue cannot verify this exclusion. Clear the cart and start again.",
@@ -503,7 +536,8 @@ export function edit(s: any, a: any) {
         a.allergens?.length ||
         a.max_price ||
         a.max_eta_minutes ||
-        a.unverified_exclusion,
+        a.unverified_exclusion ||
+        a.unverified_condition,
       "MISSING_RESTRICTION",
     );
     // Even after the last conflicting dish is removed, its replacement
@@ -512,6 +546,7 @@ export function edit(s: any, a: any) {
     s.restricted = true;
     s.rules = tighten(s.rules, a, s.profile);
     s.paused = true;
+    if (a.unverified_condition) s.conditionHold = true;
     if (a.unverified_exclusion) s.unverified = true;
     if (s.split) {
       s.split.rules = tighten(s.split.rules, a, s.profile);
@@ -668,6 +703,7 @@ export function edit(s: any, a: any) {
     s.rules = {};
     delete s.paused;
     delete s.unverified;
+    delete s.conditionHold;
   }
   s.version++;
   delete s.preview;
@@ -756,6 +792,24 @@ export async function run(owner: string, name: string, args: any) {
   }
   if (["search_restaurants", "get_menu"].includes(name)) {
     const s = await stateFor(owner);
+    if (a.friends) {
+      demand(
+        !a.meal &&
+          !a.pair &&
+          !a.query &&
+          !a.restaurant_id &&
+          !a.cuisine &&
+          !a.usual &&
+          !a.personalized &&
+          !a.quantity &&
+          !a.city &&
+          !a.min_rating &&
+          !a.sort,
+        "INVALID_SEARCH",
+      );
+      const groups = compareGroup(s, a.friends, a);
+      return { groups, version: s.version, dishes: [], count: groups.length };
+    }
     if (s.unverified && a.for_cart) throw Error("CHECKOUT_PAUSED");
     if (a.pair) {
       demand(!a.meal && !a.usual && !a.query, "INVALID_SEARCH");
@@ -900,36 +954,44 @@ export async function run(owner: string, name: string, args: any) {
   });
 }
 // Each member must have an eligible portion at one venue. Use the host's delivery location.
-export function groupPlan(host: any, friends: any[]) {
-  const people = [host, ...friends.map((f) => ({ ...host, ...f }))];
-  const places = new Set(
-    menu
-      .filter((d) => items[d.restaurant_id].city === host.city)
-      .map((d) => d.restaurant_id),
-  );
-  const results: any[] = [];
-  for (const id of places) {
-    const choices = menu.filter((d) => d.restaurant_id === id);
-    const lines = people.map(
-      (person) =>
-        choices
-          .filter(
-            (d) =>
-              !eligible(d, person) &&
-              d.price <= person.budget &&
-              !eligible(d, host),
-          )
-          .sort((a, b) => a.price - b.price || b.rating - a.rating)[0],
+export function compareGroup(s: any, friends: any[], a: any = {}) {
+  const c = cart(s);
+  demand(!c.hold, "CHECKOUT_PAUSED");
+  return groupPlan(s.profile, friends, {
+    ...a,
+    ...tighten(s.rules, a, s.profile),
+  });
+}
+// A whole new meal comparison. It cannot change or add to an existing cart.
+export function groupPlan(host: any, friends: any[], rules: any = {}) {
+  const cap = Math.min(host.budget, rules.max_price ?? Infinity),
+    minutes = rules.max_eta_minutes ?? 99999;
+  const people = [
+    {
+      ...host,
+      diet: rules.host_diet ?? host.diet,
+      chicken: rules.host_chicken,
+    },
+    ...friends,
+  ];
+  const venues: any[][][] = [];
+  for (const [id, ds] of menusByVenue) {
+    const v = items[id];
+    if (!v.is_open || v.city !== host.city) continue;
+    const available = ds
+      .filter((d) => !eligible(d, host, rules))
+      .map((d) => detail(d, host))
+      .filter((d) => d.eta <= minutes);
+    venues.push(
+      people.map((p) =>
+        available.filter(
+          (d) =>
+            !eligible(d, { ...p, city: host.city }) &&
+            d.price <= p.budget &&
+            (!p.chicken || /\bchicken\b/i.test(d.name)),
+        ),
+      ),
     );
-    if (lines.every(Boolean)) {
-      const total = lines.reduce((sum, d) => sum + d.price, 0);
-      results.push({
-        restaurant: items[id].name,
-        total,
-        withinHostBudget: total <= host.budget,
-        lines: lines.map((d) => detail(d, host)),
-      });
-    }
   }
-  return results.sort((a, b) => a.total - b.total).slice(0, 3);
+  return optimize(venues, cap, minutes);
 }

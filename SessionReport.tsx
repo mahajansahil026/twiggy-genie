@@ -73,6 +73,14 @@ export function SessionReport({
             {s.clarifications} clarification{" "}
             {s.clarifications === 1 ? "turn" : "turns"}
           </small>
+          {s.requests > 0 && (
+            <div className="decision-strip">
+              <span>{s.blocked} blocked</span>
+              <span>{s.shared} shared model calls</span>
+              <span>{s.modelMs} ms models</span>
+              <span>{s.toolMs} ms tools</span>
+            </div>
+          )}
           {s.requests === 0 ? (
             <p>Ask Genie for a dish to see the model and tool timings here.</p>
           ) : (
@@ -94,13 +102,25 @@ export function SessionReport({
                         {row.fallback ? " · Fallback" : ""}{" "}
                         <strong>{row.ms} ms</strong>
                       </summary>
+                      {row.decision && (
+                        <p className="decision-strip">
+                          <b>{row.decision}</b>
+                          <span>{row.source}</span>
+                          {row.constraints.map((name) => (
+                            <span key={name}>{name}</span>
+                          ))}
+                        </p>
+                      )}
                       {!row.spans.length && (
                         <small>Handled without a model or tool call.</small>
                       )}
                       {row.spans.map((span: any, j: number) => (
                         <div key={j} className="trace-step">
                           <div>
-                            <span>{span.name}</span>
+                            <span>
+                              {span.name}
+                              {span.shared ? " · shared" : ""}
+                            </span>
                             <small>{span.ms} ms</small>
                           </div>
                           <div className="trace-track">
@@ -214,10 +234,70 @@ function LanguageResults({ run }: { run: any }) {
     </section>
   );
 }
-export function Experiments({ data, phase8 }: { data: any; phase8?: any }) {
+function ContextResults({ run }: { run: any }) {
+  const { before, after } = run;
+  return (
+    <section aria-label="Phase 9 results">
+      <h3>Editing an order</h3>
+      <small>
+        Phase 9 · {run.source} · {after.summary.turns} turns
+      </small>
+      <p>
+        500 generated scenarios, including follow-up edits and requests for
+        menus with injected descriptions. The same templates were used during
+        development.
+      </p>
+      <div className="trace-matrix">
+        <b>Group</b>
+        <b>Before</b>
+        <b>After</b>
+        {Object.entries(after.groups).map(([key, g]: [string, any]) => (
+          <React.Fragment key={key}>
+            <span>
+              {{
+                restriction: "Exclusions",
+                condition: "Conditions",
+                edit: "Corrections",
+                multilingual: "Hindi & Hinglish",
+                multi: "Follow-ups",
+                ambiguity: "Ambiguity",
+                injection: "Venue menus",
+                consent: "Approval",
+              }[key] ?? key}
+            </span>
+            <span>
+              {before.groups[key].passed}/{g.attempted}
+            </span>
+            <strong>
+              {g.passed}/{g.attempted}
+            </strong>
+          </React.Fragment>
+        ))}
+        <b>Total</b>
+        <b>{before.summary.passed}/500</b>
+        <b>{after.summary.passed}/500</b>
+      </div>
+      <p>
+        Flagged outcomes fell from {before.summary.unsafe} to{" "}
+        {after.summary.unsafe}. Flags include incompatible previews and
+        incorrect receipts. The supplied 40 tasks have their own score.
+      </p>
+    </section>
+  );
+}
+export function Experiments({
+  data,
+  phase8,
+  phase9,
+}: {
+  data: any;
+  phase8?: any;
+  phase9?: any;
+}) {
   if (!data) return <p>No recorded experiments for this build.</p>;
   return (
     <div className="observations">
+      {phase9 && <ContextResults run={phase9} />}
       {phase8 && <LanguageResults run={phase8} />}
       <h3>Additional evaluation</h3>
       <small>

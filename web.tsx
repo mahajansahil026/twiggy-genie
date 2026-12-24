@@ -147,7 +147,11 @@ function Report() {
           }}
         />
       ) : tab === "Experiments" ? (
-        <Experiments data={result.experiments} phase8={result.phase8} />
+        <Experiments
+          data={result.experiments}
+          phase8={result.phase8}
+          phase9={result.phase9}
+        />
       ) : (
         <>
           <small>Recorded evaluation · {result.source}</small>
@@ -241,7 +245,33 @@ function Report() {
     </>
   );
 }
-function Planner() {
+function GroupResults({ plans }: { plans: any[] }) {
+  return (
+    <section className="group-results" aria-label="Shared meal comparisons">
+      {plans.map((x, i) => (
+        <div className="order" key={i}>
+          <small>{x.labels.join(" · ")}</small>
+          <b>
+            {x.restaurant} · ₹{x.total}
+          </b>
+          <p>
+            {x.eta} min · ★ {x.rating} average · ₹{x.remaining} left
+          </p>
+          {x.lines.map((l, j) => (
+            <p key={j}>
+              {j ? "Guest " + j : "You"} · {l.name} · ₹{l.price}
+            </p>
+          ))}
+        </div>
+      ))}
+    </section>
+  );
+}
+function Planner({ budget }: { budget: number }) {
+  const [cap, setCap] = useState(budget),
+    [minutes, setMinutes] = useState(45),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
   const [friends, set] = useState<any[]>([
       { diet: "veg", budget: 300, allergens: [] },
     ]),
@@ -254,78 +284,146 @@ function Planner() {
     <details>
       <summary>Find one restaurant for everyone</summary>
       <p>Your profile applies to every dish. Add each guest’s limits below.</p>
-      {friends.map((f, i) => (
-        <div key={i} className="line">
-          Guest {i + 1}
-          <div className="pair">
-            <select
-              value={f.diet}
-              onChange={(e) => update(i, { diet: e.target.value })}
-            >
-              {diets.map((d) => (
-                <option key={d}>{d}</option>
-              ))}
-            </select>
+      <fieldset disabled={busy} className="group-fields">
+        <div className="pair">
+          <label>
+            Group budget ₹
             <input
               type="number"
               min="1"
-              value={f.budget}
-              onChange={(e) => update(i, { budget: +e.target.value })}
+              max={budget}
+              value={cap}
+              onChange={(e) => {
+                show(null);
+                setCap(+e.target.value);
+              }}
             />
-          </div>
-          <div className="chips">
-            {allergens.map((x) => (
-              <label key={x}>
+          </label>
+          <label>
+            Max minutes
+            <input
+              type="number"
+              min="1"
+              value={minutes}
+              onChange={(e) => {
+                show(null);
+                setMinutes(+e.target.value);
+              }}
+            />
+          </label>
+        </div>
+        <small>
+          One portion each. Compare a new meal without changing this cart.
+        </small>
+        {friends.map((f, i) => (
+          <div key={i} className="line">
+            Guest {i + 1}
+            <div className="pair">
+              <select
+                aria-label={"Guest " + (i + 1) + " diet"}
+                value={f.diet}
+                onChange={(e) => update(i, { diet: e.target.value })}
+              >
+                {diets.map((d) => (
+                  <option key={d}>{d}</option>
+                ))}
+              </select>
+              <input
+                type="number"
+                min="1"
+                aria-label={"Guest " + (i + 1) + " budget"}
+                value={f.budget}
+                onChange={(e) => update(i, { budget: +e.target.value })}
+              />
+            </div>
+            <div className="chips">
+              <label>
                 <input
                   type="checkbox"
-                  checked={f.allergens.includes(x)}
-                  onChange={(e) =>
-                    update(i, {
-                      allergens: e.target.checked
-                        ? [...f.allergens, x]
-                        : f.allergens.filter((y) => y !== x),
-                    })
-                  }
+                  checked={!!f.chicken}
+                  onChange={(e) => update(i, { chicken: e.target.checked })}
                 />
-                {x}
+                Chicken required
               </label>
-            ))}
+              {allergens.map((x) => (
+                <label key={x}>
+                  <input
+                    type="checkbox"
+                    checked={f.allergens.includes(x)}
+                    onChange={(e) =>
+                      update(i, {
+                        allergens: e.target.checked
+                          ? [...f.allergens, x]
+                          : f.allergens.filter((y) => y !== x),
+                      })
+                    }
+                  />
+                  {x}
+                </label>
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
-      <button
-        disabled={friends.length >= 7}
-        onClick={() => {
-          show(null);
-          set([...friends, { diet: "veg", budget: 300, allergens: [] }]);
-        }}
-      >
-        Add guest
-      </button>
-      <button
-        disabled={friends.some((f) => f.budget < 1)}
-        onClick={() =>
-          json("/api/group-plan", { friends })
-            .then(show)
-            .catch(() => show([]))
-        }
-      >
-        Compare
-      </button>
-      {plans?.length === 0 && <p>No eligible shared menu found.</p>}
-      {plans?.map((x: any) => (
-        <div key={x.restaurant} className="order">
-          <b>
-            {x.restaurant} · ₹{x.total}
-          </b>
-          {!x.withinHostBudget && <p>Above your checkout budget</p>}
-          {x.lines.map((l: any, i: number) => (
-            <p key={i}>
-              {i ? "Guest " + i : "You"} · {l.name} ₹{l.price}
-            </p>
-          ))}
-        </div>
-      ))}
+        ))}
+        {friends.length > 1 && (
+          <button
+            type="button"
+            onClick={() => {
+              show(null);
+              set(friends.slice(0, -1));
+            }}
+          >
+            Remove last guest
+          </button>
+        )}
+        <button
+          disabled={friends.length >= 7}
+          onClick={() => {
+            show(null);
+            set([...friends, { diet: "veg", budget: 300, allergens: [] }]);
+          }}
+        >
+          Add guest
+        </button>
+        <button
+          disabled={
+            busy ||
+            cap <= 0 ||
+            minutes <= 0 ||
+            cap > budget ||
+            friends.some((f) => f.budget < 1)
+          }
+          onClick={async () => {
+            setBusy(true);
+            show(null);
+            setError("");
+            try {
+              show(
+                await json("/api/group-plan", {
+                  friends,
+                  max_price: cap,
+                  max_eta_minutes: minutes,
+                }),
+              );
+            } catch {
+              setError(
+                "Check the active cart restrictions and guest limits, then try again.",
+              );
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          {busy ? "Comparing…" : "Compare"}
+        </button>
+      </fieldset>
+      {error && <p role="alert">{error}</p>}
+      {plans?.length === 0 && (
+        <p>
+          No shared meal fits every limit. Your host profile applies to all
+          dishes.
+        </p>
+      )}
+      {plans?.length > 0 && <GroupResults plans={plans} />}
     </details>
   );
 }
@@ -568,6 +666,7 @@ function App() {
             if (x.refinements) msg.refinements = x.refinements;
             if (x.criteria) msg.criteria = x.criteria;
             if (x.breakdown) msg.breakdown = x.breakdown;
+            if (x.groups) msg.groups = x.groups;
             if (x.meals) msg.meals = x.meals;
             if (x.dishes) {
               msg.dishes = x.dishes;
@@ -913,6 +1012,12 @@ function App() {
                               } as Record<string, string>
                             )[m.intent.source],
                             m.intent.dish,
+                            m.intent.operation &&
+                              m.intent.operation +
+                                " from " +
+                                m.intent.previousQuantity,
+                            m.intent.rejectedQuantity != null &&
+                              "Rejected count " + m.intent.rejectedQuantity,
                             m.intent.quantity != null &&
                               m.intent.quantity +
                                 (m.intent.quantity === 1
@@ -973,6 +1078,7 @@ function App() {
                     <p className="response" aria-live={busy ? "off" : "polite"}>
                       {m.answer || (hi ? "देख रहा हूँ…" : "Checking…")}
                     </p>
+                    {m.groups?.length > 0 && <GroupResults plans={m.groups} />}
                     {m.criteria && (
                       <div className="limits">
                         <span>{m.criteria.city}</span>
@@ -1421,7 +1527,7 @@ function App() {
               <Report />
             ) : modal === "share" ? (
               <>
-                <Planner />
+                <Planner budget={p.budget} />
                 <p>
                   Friends can add a single portion per click from a matching
                   restaurant. Review locks guest edits. Reopening needs a new

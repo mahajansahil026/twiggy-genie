@@ -160,3 +160,55 @@
     padding: 10px;
   }
 }
+.decision-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 10px 0;
+  font-size: 12px;
+}
+.decision-strip span,
+.decision-strip b {
+  background: #edf5ee;
+  color: #225e44;
+  border-radius: 8px;
+  padding: 5px 9px;
+}
+.group-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.group-fields .pair label {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+}
+.group-fields input[type="number"] {
+  width: 100%;
+  min-width: 0;
+}
+.group-results .order {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 16px;
+  background: #f6faf5;
+  border: 1px solid #d8e6d8;
+  border-radius: 16px;
+  color: #18382a;
+  overflow-wrap: anywhere;
+}
+.group-results .order small {
+  font-weight: 750;
+  color: #28704c;
+}
+.group-results .order p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #39574b;
+}

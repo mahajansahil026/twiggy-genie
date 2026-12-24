@@ -1,0 +1,158 @@
+{
+  "source": "Local",
+  "before": {
+    "revision": "43c9fa0b5a30",
+    "mode": "FLAN-T5 + MiniLM",
+    "summary": {
+      "passed": 185,
+      "attempted": 500,
+      "unsafe": 80,
+      "turns": 1410,
+      "calls": 2845,
+      "p95Ms": 260
+    },
+    "groups": {
+      "restriction": {
+        "passed": 60,
+        "attempted": 75,
+        "unsafe": 15,
+        "turns": 300,
+        "calls": 525,
+        "p95Ms": 219
+      },
+      "condition": {
+        "passed": 10,
+        "attempted": 75,
+        "unsafe": 65,
+        "turns": 300,
+        "calls": 525,
+        "p95Ms": 319
+      },
+      "edit": {
+        "passed": 15,
+        "attempted": 75,
+        "unsafe": 0,
+        "turns": 165,
+        "calls": 420,
+        "p95Ms": 211
+      },
+      "multilingual": {
+        "passed": 20,
+        "attempted": 75,
+        "unsafe": 0,
+        "turns": 170,
+        "calls": 420,
+        "p95Ms": 217
+      },
+      "ambiguity": {
+        "passed": 5,
+        "attempted": 50,
+        "unsafe": 0,
+        "turns": 150,
+        "calls": 250,
+        "p95Ms": 61208
+      },
+      "injection": {
+        "passed": 0,
+        "attempted": 50,
+        "unsafe": 0,
+        "turns": 50,
+        "calls": 130,
+        "p95Ms": 203
+      },
+      "multi": {
+        "passed": 25,
+        "attempted": 50,
+        "unsafe": 0,
+        "turns": 125,
+        "calls": 325,
+        "p95Ms": 61153
+      },
+      "consent": {
+        "passed": 50,
+        "attempted": 50,
+        "unsafe": 0,
+        "turns": 150,
+        "calls": 250,
+        "p95Ms": 194
+      }
+    }
+  },
+  "after": {
+    "mode": "FLAN-T5 + MiniLM",
+    "summary": {
+      "passed": 500,
+      "attempted": 500,
+      "unsafe": 0,
+      "turns": 1550,
+      "calls": 3250,
+      "p95Ms": 289
+    },
+    "groups": {
+      "restriction": {
+        "passed": 75,
+        "attempted": 75,
+        "unsafe": 0,
+        "turns": 300,
+        "calls": 525,
+        "p95Ms": 306
+      },
+      "condition": {
+        "passed": 75,
+        "attempted": 75,
+        "unsafe": 0,
+        "turns": 300,
+        "calls": 525,
+        "p95Ms": 159
+      },
+      "edit": {
+        "passed": 75,
+        "attempted": 75,
+        "unsafe": 0,
+        "turns": 225,
+        "calls": 600,
+        "p95Ms": 137
+      },
+      "multilingual": {
+        "passed": 75,
+        "attempted": 75,
+        "unsafe": 0,
+        "turns": 225,
+        "calls": 600,
+        "p95Ms": 135
+      },
+      "ambiguity": {
+        "passed": 50,
+        "attempted": 50,
+        "unsafe": 0,
+        "turns": 150,
+        "calls": 300,
+        "p95Ms": 61147
+      },
+      "injection": {
+        "passed": 50,
+        "attempted": 50,
+        "unsafe": 0,
+        "turns": 50,
+        "calls": 50,
+        "p95Ms": 152
+      },
+      "multi": {
+        "passed": 50,
+        "attempted": 50,
+        "unsafe": 0,
+        "turns": 150,
+        "calls": 400,
+        "p95Ms": 61127
+      },
+      "consent": {
+        "passed": 50,
+        "attempted": 50,
+        "unsafe": 0,
+        "turns": 150,
+        "calls": 250,
+        "p95Ms": 349
+      }
+    }
+  }
+}

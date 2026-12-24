@@ -1,6 +1,12 @@
 // Keep command translation separate from consent. Never drop unknown words
 // from an affirmative request. The complete utterance must match a command.
 const commands: Record<string, string> = {
+  "एक और": "one more",
+  "एक और डालो": "add one more",
+  "एक और जोड़ दो": "add one more",
+  "दो और जोड़ दो": "add two more",
+  "बस दो रहने दो": "make it two",
+  "बस एक रहने दो": "make it one",
   हाँ: "yes",
   हां: "yes",
   "जी हाँ": "yes",
