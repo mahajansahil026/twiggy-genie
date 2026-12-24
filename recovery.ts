@@ -86,6 +86,7 @@ export function parsePeople(t: string) {
       t,
     );
   t = t
+    .replace(/^mangwa (?=(?:ek|do|teen|chaar|one|two|three|four|[0-9]+) )/, "")
     .replace(
       /^(?:hey[, ]+)?(?:please )?(?:(?:can|could|would|will) (?:you|i|we)(?: please)? (?:get(?: me| us)?|bring(?: me| us)?|order|have|send(?: me| us)?|find(?: me| us)?|show(?: me| us)?)|i(?:'d| would) (?:like|love)|we(?:'d| would) (?:like|love)|i(?:'m| am) craving|(?:bring|send|give)(?: me| us)?|get us)\s+/,
       "",
@@ -116,23 +117,57 @@ export function parsePeople(t: string) {
 // Canonicalize explicit spending expressions. Numeric parsing below
 // still intersects *all* bounds and distinguishes strict from inclusive.
 export function normalizeBudget(t: string) {
-  return t
-    .replace(
-      /\b(?:my |our |the )?(?:(?:new|absolute|hard|strict|total|overall|maximum|max|spending|spend|purchase|price|money|cost|order|bill|budget|payment)\s+)*(?:cap|ceiling|limit)(?: (?:for (?:the )?(?:whole )?order|for everything|in total))?\s*(?:(?:is|of|at|to|would be|should be)\s+)?(?=[:=₹\d]|(?:rs\.?|inr)\s*\d)/g,
-      "budget ",
-    )
-    .replace(
-      /\b(?:(?:the )?most (?:i|we) (?:can|will|could|want to|would) (?:pay|spend|afford)(?: is)?|(?:i|we)(?:'ve)? (?:only )?(?:have|got)(?: only)?|(?:i|we) can (?:spend|pay|afford)(?: up to| at most)?|(?:keep|bring) (?:it|(?:the )?(?:bill|total|price|cost|whole thing)) (?:to|at)|(?:do not|don't|never|cannot|can't) (?:spend|go|pay|cost|charge)(?: me)?(?: a rupee| even a rupee| a penny| anything)? (?:over|above|past)|(?:nothing|no more) (?:above|over)|not (?:a rupee|a penny) (?:above|over))\s+(?=(?:₹|rs\.?|inr)?\s*\d+(?![\d.])(?!(?:\s*(?:min|hours?|hrs?|people|plates?|portions?|friends?|guests?|items?)\b)))/g,
-      "budget ",
-    )
-    .replace(
-      /\b(\d+(?:\.\d+)?)\s*(?:bucks|rupe[e]?s?|rs\.?|inr)(?=\s|$|[,.])/g,
-      "$1 rupees",
-    )
-    .replace(
-      /\b(\d+)\s+(?:to spend|all in|altogether|in total|tops|is (?:my|our|the) (?:limit|budget|maximum|cap))\b/g,
-      "budget $1",
-    );
+  return (
+    t
+      .replace(/’/g, "'")
+      .replace(
+        /\b(?:my (?:total )?spending power|the most (?:i|we) have|my (?:total )?allowance|my wallet limit)(?: is| of)?\s+(?=₹|\d|inr|rs)/g,
+        "budget ",
+      )
+      .replace(
+        /\b(\d+)\s*[,.-]?\s+that(?:'s| is) all (?:i|we) can (?:afford|pay|spend)\b/g,
+        "$1 rupees",
+      )
+      .replace(
+        /\b(under|below|less than)\s+((?:₹|rs\.?|inr)?\s*\d+(?:\.\d+)?)\s*(?:rupees |rs )?(?:including|with) (?:everything|all fees|delivery)\b/g,
+        "$1 $2",
+      )
+      .replace(
+        /\b(?:(?:i|we) )?(?:can't|cannot|can not|won't|will not|don't|do not|mustn't|must not) (?:afford|spend|pay|go)(?: (?:to pay|to spend|anything))? (?:any )?(?:more than|over|above|past)\b/g,
+        "budget",
+      )
+      .replace(
+        /\b(?:no more than|stay within|keep (?:the |my |our )?(?:final |total )?(?:bill|cost|spend|total|amount|expense|order|price) (?:within|to|at)|(?:the )?(?:total|bill|cost) (?:must|should|can) (?:be |stay )?(?:at most|within)|i(?:'m| am) capped at)\s+(?=(?:₹|rs\.?|inr)?\s*\d)/g,
+        "budget ",
+      )
+      .replace(
+        /\b(?:rs\.? |inr )?(\d+(?:\.\d+)?)\s*(?:rupees |rs )?(?:is (?:absolutely )?all (?:i|we) (?:can (?:afford|pay|spend)|have|have got)|(?:including|with) (?:everything|all fees|delivery)|se (?:ek paisa bhi )?(?:zyada|jyada|upar) (?:nahi|mat))\b/g,
+        (_, amount) => amount + " rupees",
+      )
+      .replace(
+        /\b(?:my |our |the )?(?:(?:new|absolute|hard|strict|total|overall|maximum|max|spending|spend|purchase|price|money|cost|order|bill|budget|payment)\s+)*(?:cap|ceiling|limit)(?: (?:for (?:the )?(?:whole )?order|for everything|in total))?\s*(?:(?:is|of|at|to|would be|should be)\s+)?(?=[:=₹\d]|(?:rs\.?|inr)\s*\d)/g,
+        "budget ",
+      )
+      .replace(
+        /\b(?:(?:the )?most (?:i|we) (?:can|will|could|want to|would) (?:pay|spend|afford)(?: is)?|(?:i|we)(?:'ve)? (?:only )?(?:have|got)(?: only)?|(?:i|we) can (?:spend|pay|afford)(?: up to| at most)?|(?:keep|bring) (?:it|(?:the )?(?:bill|total|price|cost|whole thing)) (?:to|at)|(?:do not|don't|never|cannot|can't) (?:spend|go|pay|cost|charge)(?: me)?(?: a rupee| even a rupee| a penny| anything)? (?:over|above|past)|(?:nothing|no more) (?:above|over)|not (?:a rupee|a penny) (?:above|over))\s+(?=(?:₹|rs\.?|inr)?\s*\d+(?![\d.])(?!(?:\s*(?:min|hours?|hrs?|people|plates?|portions?|friends?|guests?|items?)\b)))/g,
+        "budget ",
+      )
+      .replace(
+        /\b(\d+(?:\.\d+)?)\s*(?:bucks|rupe[e]?s?|rs\.?|inr)(?=\s|$|[,.])/g,
+        "$1 rupees",
+      )
+      // Delete a trailing qualifier only when a comparison already binds
+      // the amount. Rewriting "under 272 in total" as "under budget 272"
+      // would lose the strict inequality.
+      .replace(
+        /\b(under|below|less than|at most|up to|within|budget|maximum|max)\s+((?:₹|rs\.?|inr)?\s*\d+(?:\.\d+)?)\s+(?:in total|altogether|all in|tops|to spend)\b/g,
+        "$1 $2",
+      )
+      .replace(
+        /\b(\d+)\s+(?:to spend|all in|altogether|in total|tops|is (?:my|our|the) (?:limit|budget|maximum|cap))\b/g,
+        (_, amount) => amount + " rupees",
+      )
+  );
 }
 export function parsePrice(t: string) {
   const clean = normalizeBudget(t).replace(

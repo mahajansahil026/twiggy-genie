@@ -16,11 +16,22 @@ async function loadEncoder() {
   });
 }
 let loading: ReturnType<typeof loadEncoder> | undefined;
-let busy = 0;
+import { encoderPool } from "./inference-pool.js";
 let retryAt = 0;
+// Share identical in-flight computations, never store personal queries after completion.
+const running = new Map<string, Promise<number[][]>>();
 export async function encode(texts: string[]) {
-  if (busy >= 4 || Date.now() < retryAt) throw Error("ENCODER_BUSY");
-  busy++;
+  const key = JSON.stringify(texts);
+  const previous = running.get(key);
+  if (previous) return previous;
+  const task = encodeBatch(texts).finally(() => running.delete(key));
+  running.set(key, task);
+  return task;
+}
+async function encodeBatch(texts: string[]): Promise<number[][]> {
+  if (Date.now() < retryAt) throw Error("ENCODER_BUSY");
+  const release = await encoderPool.acquire();
+  if (!release) throw Error("ENCODER_BUSY");
   try {
     if (process.env.TEST_DB && process.env.SIMULATE_MODEL_FAILURE === "both")
       throw Error("Simulated outage");
@@ -33,7 +44,7 @@ export async function encode(texts: string[]) {
     retryAt = Date.now() + 5000;
     throw e;
   } finally {
-    busy--;
+    release();
   }
 }
 const vectors = new Map<string, number[]>();

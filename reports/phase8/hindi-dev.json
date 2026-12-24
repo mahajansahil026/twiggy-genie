@@ -1,0 +1,23 @@
+{
+  "source": "https://amazon-massive-nlu-dataset.s3.amazonaws.com/amazon-massive-dataset-1.1.tar.gz",
+  "digest": "5ec38fdc3a424ba4ce85de7f8c2ac0a3a8838417f1df60a4a8cc5ea4fd1e700c",
+  "train": 257,
+  "dev": 44,
+  "candidates": [
+    {
+      "lambda": 0.0001,
+      "correct": 38,
+      "loss": 0.28649542916984233
+    },
+    {
+      "lambda": 0.001,
+      "correct": 38,
+      "loss": 0.32042419200615885
+    },
+    {
+      "lambda": 0.01,
+      "correct": 37,
+      "loss": 0.4772960608869449
+    }
+  ]
+}

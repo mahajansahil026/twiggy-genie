@@ -149,6 +149,30 @@ const words: Record<string, string> = {
   वाली: "wali",
   कृपया: "please",
   भी: "also",
+  इसमें: "isme",
+  बिल्कुल: "bilkul",
+  बिलकुल: "bilkul",
+  होना: "hona",
+  डालना: "dalna",
+  डालो: "dalo",
+  लेना: "lena",
+  मेरा: "my",
+  बजट: "budget",
+  सिर्फ: "only",
+  अभी: "now",
+  ज़्यादा: "zyada",
+  ज्यादा: "zyada",
+  पैसा: "paisa",
+  खर्च: "spend",
+  मेरे: "mere",
+  दोस्त: "friend",
+  को: "ko",
+  कृप्या: "please",
+  गंभीर: "severe",
+  सख्त: "strict",
+  महंगा: "expensive",
+  चाहिएगा: "chahiye",
+  मुझको: "mujhe",
 };
 const hundreds: Record<string, number> = {
   ek: 1,
@@ -207,6 +231,8 @@ export function normalizeTurn(message: string) {
       /\b(\d+)\s*(?:hours?|hrs?|h)\s+(?:and\s+)?(\d+)\s*(?:minutes?|mins?|m)\b/g,
       (_, hours, minutes) => 60 * Number(hours) + Number(minutes) + " minutes",
     )
+    .replace(/\b(?:budget hai|budget mera|mera budget(?: hai)?)\b/g, "budget")
+    .replace(/\b(?:doodh|dudh)\b/g, "milk")
     .replace(/\bno later than\b/g, "within")
     .replace(/\bkam spicy\b/g, "mild")
     .replace(/\bspicy nahi\b/g, "not spicy")

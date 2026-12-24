@@ -13,6 +13,14 @@ const aliases: [RegExp, string[]][] = [
   [/\bgluten\b/g, ["gluten"]],
   [/\b(?:soy|soya|soybeans?)\b/g, ["soy"]],
 ];
+// Match only supported catalogue aliases, irrespective of sentiment.
+export function mentionedAllergens(text: string) {
+  return [
+    ...new Set(
+      aliases.flatMap(([pattern, names]) => (text.match(pattern) ? names : [])),
+    ),
+  ];
+}
 // Remove recognised exclusions only from the retrieval hint. Exclusions
 // and cart eligibility are always derived from the original request.
 export function removeNegativeHints(text: string) {
@@ -33,6 +41,48 @@ export function removeNegativeHints(text: string) {
 }
 export function normalizeExclusions(t: string) {
   return t
+    .replace(/’/g, "'")
+    .replace(
+      /\b(?:is |are )?(?:a )?(?:no[- ]go|out of the question|forbidden|prohibited|unsafe|not allowed|not suitable)(?: for (?:me|us))?\b/g,
+      "allergy",
+    )
+    .replace(/\b(?:with)?out (?:even )?(?:any )?traces? of\b/g, "without")
+    .replace(
+      /\b(?:i|we)(?:'m| am| are|'re) (?:not allowed|unable|not supposed) to (?:eat|have|consume|take)\b/g,
+      "avoid",
+    )
+    .replace(/\b(?:is|are) (?:really )?bad for (?:me|us)\b/g, "allergy")
+    .replace(
+      /\b(?:no|avoid|without) (?:milk or dairy|dairy or milk)(?: products)?\b/g,
+      "avoid dairy",
+    )
+    .replace(/\b(?:non[- ]dairy|lactose[- ]free)\b/g, "dairy free")
+    .replace(
+      /\b(?:make sure|ensure|check that|please check|please ensure)(?: that)? (?:it|this|the (?:dish|meal|food|order)) (?:doesn't|does not|shouldn't|should not|must not|can't|cannot) (?:have|contain|include|use)(?: any)?\b/g,
+      "avoid",
+    )
+    .replace(
+      /\b(?:(?:does|must|can|should) not|doesn't|mustn't|shouldn't|can't|cannot) (?:contain|include|use|be made with)(?: any)?\b/g,
+      "avoid",
+    )
+    .replace(
+      /\b(?:(?:i|we)(?:'m| am| are|'re)? (?:supposed to |need to |have to |must |should )?|(?:my |our )?(?:doctor|dietician|dietitian) (?:told|asked|advised) (?:me|us) to )?(?:cut (?:out|down on)|steer clear of|stay (?:well )?away from|keep away from|watch out for|eliminate|avoid consuming)(?: any| all)?\b/g,
+      "avoid",
+    )
+    .replace(
+      /\b(?:(?:can't|cannot|can not|unable to|don't|doesn't) (?:tolerate|handle|digest|do|consume|eat|have)|(?:sensitive|allergic|intolerant) to|sensitivity to|bad reaction to|adverse reaction to|react badly to)(?: any)?\b/g,
+      "avoid",
+    )
+    .replace(
+      /\b(?:doesn't|does not|doesnt|doesn’t|won't|will not) (?:suit|agree with|work for) (?:me|us|my friend)\b/g,
+      "allergy",
+    )
+    .replace(
+      /\b(?:bilkul |jaraa? bhi |zara bhi )?nahi(?: hona chahiye| chahiye| dalna| daalna| rakhna)?\b/g,
+      "nahi",
+    )
+    .replace(/\b(?:doodh|dudh|दूध)\b/g, "milk")
+    .replace(/\b(?:mat (?:dalo|daalo|dalna|daalna|rakhna))\b/g, "nahi")
     .replace(
       /\b(?:keep|leave) (?:the |any )?([a-z -]{2,35}?) (?:out of|off|away from) (?:my|the|our) (?:order|dish|food|plate|meal|cart)\b/g,
       "avoid $1",

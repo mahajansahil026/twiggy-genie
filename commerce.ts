@@ -49,15 +49,16 @@ export const specs: any = {
     }),
   ],
   get_menu: [
-    "List eligible dishes. Pass replace_dish_id to compare hypothetical cart totals and ETAs. For a named replacement or a hold with can_replace, set allow_restaurant_change to include other venues only in a single-line personal cart. Show any venue change before selection. Use returned version as expected_version on swap.",
+    "List eligible dishes. Pass replace_dish_id to compare hypothetical cart totals and ETAs. For a named replacement or a hold with can_replace, set allow_restaurant_change to include other venues only in a single-line personal cart. For a partial swap pass replace_quantity to remove and quantity to add. Show any venue change before selection. Use returned version as expected_version on swap.",
     filters.extend({
       restaurant_id: id,
       replace_dish_id: id.optional(),
+      replace_quantity: num.max(100).optional(),
       allow_restaurant_change: z.boolean().optional(),
     }),
   ],
   add_to_cart: [
-    "Add one item or set quantity, remove, clear or swap. Supply request restrictions on adds. For a new cart-wide limit or exclusion use operation restrict. This invalidates previews. Read hold before reviewing. On refusal, dismiss_preview revokes all approval IDs without clearing the cart. On a hold reduce quantities, remove or clear. If can_replace is true you may also swap after a get_menu quote using its version and the same quantity. The new basket must pass every check. For swap specify replace_dish_id. For a quoted pair use operation pair with dish_id, quantity, companion_id, companion_quantity, expected_version and restrictions. For a quoted meal send operation meal, meal type, main dish_id, companion_id, quantity, expected_version and restrictions. After a split main is placed, use continue_meal for a second preview only on request.",
+    "Add one item or set quantity, remove, clear or swap. Supply request restrictions on adds. For a new cart-wide limit or exclusion use operation restrict. This invalidates previews. Read hold before reviewing. On refusal, dismiss_preview revokes all approval IDs without clearing the cart. On a hold reduce quantities, remove or clear. If can_replace is true you may also swap after a get_menu quote using its version and the same quantity. The new basket must pass every check. For swap specify replace_dish_id. For a partial swap in a personal cart supply replace_quantity for the old portions, quantity for the new portions, and the quoted expected_version. For a quoted pair use operation pair with dish_id, quantity, companion_id, companion_quantity, expected_version and restrictions. For a quoted meal send operation meal, meal type, main dish_id, companion_id, quantity, expected_version and restrictions. After a split main is placed, use continue_meal for a second preview only on request.",
     rules.extend({
       dish_id: id.optional(),
       quantity: num.max(100).optional(),
@@ -81,6 +82,7 @@ export const specs: any = {
         ])
         .optional(),
       replace_dish_id: id.optional(),
+      replace_quantity: num.max(100).optional(),
       expected_version: z.number().int().nonnegative().optional(),
     }),
   ],
@@ -640,7 +642,20 @@ export function edit(s: any, a: any) {
           "GUEST_PORTIONS",
         );
         demand(Object.hasOwn(s.cart, a.replace_dish_id), "MISSING_ORIGINAL");
-        delete s.cart[a.replace_dish_id];
+        if (a.replace_quantity != null) {
+          demand(
+            !s.paused &&
+              !s.sharing &&
+              !members(s).length &&
+              a.expected_version != null &&
+              a.replace_quantity <= s.cart[a.replace_dish_id] &&
+              key !== a.replace_dish_id,
+            "INVALID_PARTIAL_SWAP",
+          );
+          s.cart[a.replace_dish_id] -= a.replace_quantity;
+        }
+        if (a.replace_quantity == null || !s.cart[a.replace_dish_id])
+          delete s.cart[a.replace_dish_id];
       }
       s.rules = tighten(s.rules, a, s.profile);
       const conflict = eligible(items[key], s.profile, a);
@@ -677,6 +692,7 @@ export async function run(owner: string, name: string, args: any) {
     // Price the full replacement in a copy. Keep the current venue first.
     // Never offer to move the other lines, guest portions or split meals.
     const across = !!(
+      !a.replace_quantity &&
       a.allow_restaurant_change &&
       (a.query?.trim() || canReplaceHeldLine(s)) &&
       Object.keys(s.cart).length === 1 &&
@@ -688,7 +704,7 @@ export async function run(owner: string, name: string, args: any) {
       ...a,
       restaurant_id: across ? undefined : a.restaurant_id,
       ...tighten(s.rules, a, s.profile),
-      quantity: original.quantity,
+      quantity: a.quantity ?? a.replace_quantity ?? original.quantity,
       offset: 0,
       limit: across ? menu.length : 25,
     });
@@ -715,7 +731,7 @@ export async function run(owner: string, name: string, args: any) {
           expected_version: s.version,
           replace_dish_id: original.id,
           dish_id: d.id,
-          quantity: original.quantity,
+          quantity: a.quantity ?? a.replace_quantity ?? original.quantity,
         });
         dishes.push({
           ...d,

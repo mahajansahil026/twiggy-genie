@@ -23,7 +23,12 @@ export function changeLimits(t: string) {
   const personal =
     /\b(?:allerg\w*|intoleran\w*|(?:i|we) (?:cannot|can’t|can't|need to avoid|must avoid|have to avoid))\b/.test(
       t,
-    ) || /^(?:no |avoid |exclude |leave out )/.test(text);
+    ) ||
+    /^(?:no |avoid |exclude |leave out )/.test(text) ||
+    (/\b(?:avoid|allergy)\b/.test(text) &&
+      /\b(?:doctor|friend|cut out|must not|tolerate|stay away|sensitive|allergy|contain|suit me)\b/.test(
+        t,
+      ));
   // Requests can name a class of food without naming a catalogue dish.
   // Don't turn those searches into a request to change the active order.
   if (

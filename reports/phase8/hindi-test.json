@@ -1,0 +1,21 @@
+{
+  "source": "https://amazon-massive-nlu-dataset.s3.amazonaws.com/amazon-massive-dataset-1.1.tar.gz",
+  "digest": "5ec38fdc3a424ba4ce85de7f8c2ac0a3a8838417f1df60a4a8cc5ea4fd1e700c",
+  "task": "Hindi takeaway order or enquiry only",
+  "attempted": 57,
+  "correct": 47,
+  "byLabel": [
+    {
+      "expected": "order",
+      "attempted": 22,
+      "correct": 17,
+      "uncertain": 3
+    },
+    {
+      "expected": "query",
+      "attempted": 35,
+      "correct": 30,
+      "uncertain": 3
+    }
+  ]
+}

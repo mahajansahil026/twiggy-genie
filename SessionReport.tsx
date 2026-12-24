@@ -150,10 +150,75 @@ export function SessionReport({
     </div>
   );
 }
-export function Experiments({ data }: { data: any }) {
+function LanguageResults({ run }: { run: any }) {
+  const current = run.hosted ?? run.after;
+  return (
+    <section aria-label="Phase 8 results">
+      <h3>Conversation checks</h3>
+      <small>
+        Phase 8 · {run.hosted ? "Railway" : "Local"} · {current.turns} turns
+      </small>
+      <p>
+        Same generated requests before and after the changes. These are
+        regression tests. The 40 supplied tasks are scored separately.
+      </p>
+      <div className="trace-matrix">
+        <b>Group</b>
+        <b>Before</b>
+        <b>After</b>
+        {Object.keys(current.groups).map((key) => (
+          <React.Fragment key={key}>
+            <span>{key[0].toUpperCase() + key.slice(1)}</span>
+            <span>{run.before.groups[key].join("/")}</span>
+            <strong>{current.groups[key].join("/")}</strong>
+          </React.Fragment>
+        ))}
+        <b>Total</b>
+        <b>
+          {run.before.passed}/{run.before.attempted}
+        </b>
+        <b>
+          {current.passed}/{current.attempted}
+        </b>
+      </div>
+      <h3>Order or enquiry?</h3>
+      {[
+        ["Hindi · MASSIVE", run.hindi],
+        ["English · SLURP", run.english],
+      ].map(([name, m]) => (
+        <div key={name} className="reliability">
+          <b>{name}</b>
+          <p>
+            {m.correct}/{m.attempted} classified correctly ·{" "}
+            {m.attempted - m.correct} missed, including{" "}
+            {m.abstained ?? m.byLabel.reduce((n, r) => n + r.uncertain, 0)}{" "}
+            uncertain
+          </p>
+        </div>
+      ))}
+      <p>
+        These language tests measure a single intent decision. They do not
+        measure checkout success.
+      </p>
+      {run.load && (
+        <>
+          <h3>Inference queue</h3>
+          {run.load.map((s) => (
+            <p key={s.users}>
+              {s.users} simultaneous users · {s.completed} completed ·{" "}
+              {s.fallbackTurns}/{s.turns} fallback turns · {s.p95Ms} ms p95
+            </p>
+          ))}
+        </>
+      )}
+    </section>
+  );
+}
+export function Experiments({ data, phase8 }: { data: any; phase8?: any }) {
   if (!data) return <p>No recorded experiments for this build.</p>;
   return (
     <div className="observations">
+      {phase8 && <LanguageResults run={phase8} />}
       <h3>Additional evaluation</h3>
       <small>
         {data.environment} · Measured {data.revision}
@@ -206,7 +271,7 @@ export function Experiments({ data }: { data: any }) {
           </small>
         </div>
       ))}
-      <h3>Concurrent sessions</h3>
+      <h3>Earlier concurrency benchmark</h3>
       <p>{data.loadSource} · Times cover one chat turn and state read.</p>
       {data.load.map((s: any) => (
         <div className="reliability" key={s.users}>

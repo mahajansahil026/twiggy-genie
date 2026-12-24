@@ -24,6 +24,7 @@ import {
   cities,
 } from "./db.js";
 import { run, specs, cart, edit } from "./commerce.js";
+import { encoderPool, decoderPool } from "./inference-pool.js";
 import { chat, port, model, currentPreview, forgetSession } from "./agent.js";
 const app = express();
 app.disable("x-powered-by");
@@ -51,7 +52,7 @@ const runningRevision =
     /^[a-f0-9]{7,12}/i,
   )?.[0] || null;
 function report(
-  name: "results" | "repeated" | "challenges" | "feasibility" | "checkout",
+  name: "results" | "repeated" | "challenges" | "feasibility" | "checkout" | "phase8" | "load",
 ) {
   const path = reportDir + name + ".json";
   return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
@@ -66,6 +67,26 @@ app.get("/api/report", (_, res) => {
   const json = JSON.stringify({
     ...sample,
     runningRevision,
+    phase8: existsSync("reports/phase8/local.json")
+      ? {
+          before: JSON.parse(
+            readFileSync("reports/phase8/baseline.json", "utf8"),
+          ).summary,
+          after: JSON.parse(readFileSync("reports/phase8/local.json", "utf8"))
+            .summary,
+          hindi: JSON.parse(
+            readFileSync("reports/phase8/hindi-test.json", "utf8"),
+          ),
+          english: JSON.parse(
+            readFileSync("reports/phase7/holdout.json", "utf8"),
+          ).summary,
+          hosted: hostedReport ? report("phase8")?.summary : undefined,
+          load:
+            hostedReport && report("phase8")?.summary
+              ? report("load")?.levels
+              : undefined,
+        }
+      : undefined,
     experiments: existsSync("reports/research/summary.json")
       ? JSON.parse(readFileSync("reports/research/summary.json", "utf8"))
       : null,
@@ -91,6 +112,10 @@ app.get("/health", async (_, res) => {
   }
   res.json({
     database: databaseKind,
+    inferenceQueue: {
+      encoder: encoderPool.stats(),
+      decoder: decoderPool.stats(),
+    },
     ranking: semantic ? "MiniLM" : "structured",
     revision: runningRevision,
     ok: true,

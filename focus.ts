@@ -21,7 +21,7 @@ async function loadGenerator() {
   });
 }
 let engine: ReturnType<typeof loadGenerator> | undefined;
-let active = 0;
+import { decoderPool } from "./inference-pool.js";
 let retryAt = 0;
 async function generator() {
   if (Date.now() < retryAt) throw Error("MODEL_COOLDOWN");
@@ -67,11 +67,11 @@ export async function classify(
       context +
       "\nAnswer with the letter.";
   const label = intent ? "FLAN-T5 intent" : "FLAN-T5 choice";
-  if (active >= 4) {
+  const release = await decoderPool.acquire();
+  if (!release) {
     emit({ inference: label, ok: false, ms: 0 });
     return;
   }
-  active++;
   try {
     const generate = await generator();
     const answer = await generate(prompt, {
@@ -96,7 +96,7 @@ export async function classify(
   } catch {
     emit({ inference: label, ok: false, ms: Date.now() - start });
   } finally {
-    active--;
+    release();
   }
 }
 
@@ -104,11 +104,11 @@ export async function classify(
 export async function focus(text: string, emit: (e: any) => void) {
   if (!generative) return text;
   const start = Date.now();
-  if (active >= 4) {
+  const release = await decoderPool.acquire();
+  if (!release) {
     emit({ inference: "FLAN-T5", ok: false, ms: 0 });
     return text;
   }
-  active++;
   try {
     const generate = await generator();
     const answer = await generate(
@@ -141,6 +141,6 @@ export async function focus(text: string, emit: (e: any) => void) {
     emit({ inference: "FLAN-T5", ok: false, ms: Date.now() - start });
     return text;
   } finally {
-    active--;
+    release();
   }
 }

@@ -1,8 +1,59 @@
 import { parsePeople } from "./recovery.js";
 
+// Accept only a complete chain of corrections to a single count. Don't
+// drop free-form conditions, item names or trailing consent.
+export function finalCount(text: string) {
+  const suffix =
+    text.match(
+      /\s+(?:under|below|within|at most|without|avoid|up to)\s+.+$/,
+    )?.[0] ?? "";
+  if (suffix) text = text.slice(0, -suffix.length);
+  const parts = text
+    .split(
+      /\s*[,;.]\s*|\s+(?=(?:actually|no wait|sorry|wait|i meant|on second thought)\b)/,
+    )
+    .filter(Boolean);
+  if (
+    parts.length < 2 ||
+    !/^(?:make (?:it|that)|change (?:it|that) to|set (?:it|that) to) /.test(
+      text,
+    )
+  )
+    return;
+  let final: string | undefined;
+  let amended = false;
+  for (const p of parts) {
+    const correction =
+      /^(?:actually|no wait|no|sorry|wait|i meant|on second thought|instead|rather)\b/.test(
+        p,
+      );
+    amended ||= correction;
+    const body = p.replace(
+      /^(?:actually|no wait|no|sorry|wait|i meant|on second thought|instead|rather)\b\s*/,
+      "",
+    );
+    if (!body && correction) continue;
+    const hit = body.match(
+      /^(?:(?:make (?:it|that)|change (?:it|that) to|set (?:it|that) to) )?(?:just |only )?(one|two|three|four|five|six|seven|eight|nine|ten|\d+)(?: plates?| portions?)?(?: instead)?(?: please)?$/,
+    );
+    if (!hit || (final && !amended)) return;
+    final = hit[1];
+  }
+  if (
+    amended &&
+    final &&
+    /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)(?: portions?| plates?)?(?: instead)?(?: please)?$/.test(
+      text,
+    )
+  )
+    return "make it " + final + suffix;
+}
+
 // No normalization here produces consent. These rewrites can only
 // request a price check, a proposed replacement or a quantity change.
 export function correction(t: string) {
+  const amended = finalCount(t);
+  if (amended) return { edit: amended };
   const sentence = t
     .replace(
       /^(make (?:it|that) (?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)) and (no|without|under|within|avoid) /,

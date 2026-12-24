@@ -14,19 +14,21 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run typecheck && npm run model && npm run build
-      - run: npm run policy
+      - run: npm run policy && npm run test:pool
       - run: npm run test:resilience
       - name: Check conversations, sample tasks and synthetic requests on isolated databases
         run: |
           set -euo pipefail
-          for port in 4318 4320 4321; do
+          for port in 4318 4320 4321 4322; do
             SANDBOX_PORT="$port" npm run sandbox &
           done
-          for port in 4318 4320 4321; do
+          for port in 4318 4320 4321 4322; do
             curl -fsS --retry 20 --retry-all-errors --retry-delay 1 "http://127.0.0.1:$port/health" >/dev/null
           done
           BASE=http://127.0.0.1:4321 npm run test:blind &
           blind=$!
+          BASE=http://127.0.0.1:4322 REPORT_DIR=data/phase8 npm run test:phase8 &
+          multilingual=$!
           (
             set -e
             export BASE=http://127.0.0.1:4320
@@ -41,6 +43,8 @@ jobs:
           npm run test:checkout
           npm run test:phase7
           npm run test:feasibility
+          npm run test:decisions
+          wait "$multilingual"
           wait "$samples"
           wait "$blind"
           node -e "const r=require('./reports/results.json').summary;if(r.attempted!==40||r.violations||r.passed<35||!r.inferenceCalls||r.inferenceFailures)process.exit(1)"

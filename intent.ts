@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hindiIntent } from "./hindi-intent.js";
 import { head } from "./intent-weights.js";
 import { classify } from "./focus.js";
 import { encode, semantic } from "./rank.js";
@@ -86,8 +87,12 @@ export async function extractIntent(
   text: string,
   args: any,
   emit: (e: any) => void,
+  hindi?: string,
 ) {
-  const signal = await classifyRequest(text, emit);
+  const signal =
+    hindi && !/^(?:order|get me|mangwa|show|find)\b/.test(text)
+      ? hindiIntent(hindi)
+      : await classifyRequest(text, emit);
   const hard = slots.safeParse({
     quantity: args.quantity ?? parsePeople(text) ?? 1,
     cap: args.max_price ?? parsePrice(text),
@@ -97,5 +102,44 @@ export async function extractIntent(
     diet: args.diet,
   });
   if (!hard.success) return;
-  return { ...signal, ...hard.data };
+  return {
+    ...signal,
+    ...hard.data,
+    budget: budgetEvidence(text, hard.data.cap),
+  };
+}
+function budgetEvidence(text: string, cap?: number) {
+  if (cap == null) return;
+  const strict =
+    /\b(?:under|below|less than)\s*(?:₹|inr|rs\.?)?\s*(\d+(?:\.\d+)?)\b|\b(\d+(?:\.\d+)?)\s+se kam\b/g;
+  for (const m of text.matchAll(strict)) {
+    const amount = Number(m[1] ?? m[2]);
+    if (Math.ceil(amount) - 1 === cap) return { amount, inclusive: false };
+  }
+  return { amount: cap, inclusive: true };
+}
+const editPlan = slots.extend({
+  quantity: z.number().int().min(0).max(100).optional(),
+  action: z.enum(["quantity", "replace", "restrict"]),
+  source: z.literal("explicit"),
+  unverified: z.boolean(),
+});
+export function editIntent(
+  action: "quantity" | "replace" | "restrict",
+  quantity: number | undefined,
+  dish: string | undefined,
+  rules: any,
+) {
+  const out = editPlan.safeParse({
+    action,
+    quantity,
+    dish,
+    source: "explicit",
+    exclusions: rules.allergens ?? [],
+    minutes: rules.max_eta_minutes,
+    cap: rules.max_price,
+    diet: rules.diet,
+    unverified: !!rules.unverified_exclusion,
+  });
+  return out.success ? out.data : undefined;
 }

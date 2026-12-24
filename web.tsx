@@ -147,7 +147,7 @@ function Report() {
           }}
         />
       ) : tab === "Experiments" ? (
-        <Experiments data={result.experiments} />
+        <Experiments data={result.experiments} phase8={result.phase8} />
       ) : (
         <>
           <small>Recorded evaluation · {result.source}</small>
@@ -895,9 +895,16 @@ function App() {
                               ? "Order request"
                               : m.intent.action === "query"
                                 ? "Browsing"
-                                : "Intent unclear",
+                                : ((
+                                    {
+                                      restrict: "Updated limits",
+                                      quantity: "Quantity edit",
+                                      replace: "Proposed swap",
+                                    } as Record<string, string>
+                                  )[m.intent.action] ?? "Intent unclear"),
                             (
                               {
+                                hindi: "Hindi intent classifier",
                                 explicit: "Explicit wording",
                                 agreement: "MiniLM and FLAN-T5 agree",
                                 encoder: "MiniLM estimate",
@@ -906,11 +913,15 @@ function App() {
                               } as Record<string, string>
                             )[m.intent.source],
                             m.intent.dish,
-                            m.intent.quantity +
-                              (m.intent.quantity === 1
-                                ? " portion"
-                                : " portions"),
+                            m.intent.quantity != null &&
+                              m.intent.quantity +
+                                (m.intent.quantity === 1
+                                  ? " portion"
+                                  : " portions"),
                             m.intent.cap && "Up to ₹" + m.intent.cap,
+                            m.intent.budget?.inclusive === false &&
+                              "Strictly below ₹" + m.intent.budget.amount,
+                            m.intent.unverified && "Unverified restriction",
                             m.intent.minutes &&
                               "Within " + m.intent.minutes + " min",
                             m.intent.diet,

@@ -30,6 +30,11 @@ try {
     if (width === 1280) {
       await tap("Eval");
       await p.getByText(/\d+\/40 passed/).waitFor();
+      await tap("Experiments");
+      const languages = p.getByRole("region", { name: "Phase 8 results" });
+      await languages.getByText("200/200", { exact: true }).waitFor();
+      await languages.getByText(/47\/57 classified correctly/).waitFor();
+      await tap("Results");
       await p.getByText("Why five requests stayed incomplete").waitFor();
       await p.getByText(/Case 5 · Pune · 0 of 500 matching/).click();
       await p.getByText(/Hyderabad.*Paneer Biryani.*two approvals/).waitFor();
