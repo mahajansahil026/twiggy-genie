@@ -7,7 +7,7 @@ const aliases: [RegExp, string[]][] = [
   ],
   [/\b(?:peanuts?|ground[ -]?nuts?|m[ou]o?ng(?:ph?|f)ali)\b/g, ["peanut"]],
   [/\bnuts?\b/g, ["peanut", "tree_nut"]],
-  [/\b(?:milk|doodh|dairy|lactose)\b/g, ["dairy"]],
+  [/\b(?:milk|doodh|dudh|dairy|lactose)\b/g, ["dairy"]],
   [/\b(?:egg[s]?|anda)\b/g, ["egg"]],
   [/\b(?:shrimp|prawns?|crab|lobster|shellfish)\b/g, ["shellfish"]],
   [/\bgluten\b/g, ["gluten"]],
@@ -56,6 +56,10 @@ export function normalizeExclusions(t: string) {
     );
   return t
     .replace(/’/g, "'")
+    .replace(
+      /\bse (?:dikk?at|parhej|parhez|takleef|taklif)(?: hoti)? hai\b/g,
+      "allergy",
+    )
     .replace(
       /\b(?:is |are )?(?:a )?(?:no[- ]go|out of the question|forbidden|prohibited|unsafe|not allowed|not suitable)(?: for (?:me|us))?\b/g,
       "allergy",

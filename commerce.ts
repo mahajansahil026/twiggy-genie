@@ -79,6 +79,21 @@ export const specs: any = {
       companion_id: id.optional(),
       companion_quantity: num.max(100).optional(),
       unverified_exclusion: z.boolean().optional(),
+      clarify_allergens: z
+        .array(
+          z.enum([
+            "dairy",
+            "egg",
+            "gluten",
+            "peanut",
+            "shellfish",
+            "soy",
+            "tree_nut",
+          ]),
+        )
+        .min(1)
+        .max(7)
+        .optional(),
       unverified_condition: z.boolean().optional(),
       operation: z
         .enum([
@@ -400,6 +415,7 @@ function canReplaceHeldLine(s: any) {
     s.paused &&
     !s.unverified &&
     !s.conditionHold &&
+    !s.pendingAllergens?.length &&
     !s.split &&
     !s.sharing &&
     !members(s).length &&
@@ -445,6 +461,12 @@ export function cart(s: any) {
     demand(!overTime, "ETA_EXCEEDED");
   }
   const issues: string[] = [];
+  if (s.pendingAllergens?.length)
+    issues.push(
+      "Clarify whether to exclude " +
+        s.pendingAllergens.join(" and ") +
+        ". Specify the exclusions or clear the cart.",
+    );
   if (s.conditionHold)
     issues.push(
       "Unverified checkout condition. Clear the cart and restate the limits before ordering.",
@@ -537,7 +559,8 @@ export function edit(s: any, a: any) {
         a.max_price ||
         a.max_eta_minutes ||
         a.unverified_exclusion ||
-        a.unverified_condition,
+        a.unverified_condition ||
+        a.clarify_allergens?.length,
       "MISSING_RESTRICTION",
     );
     // Even after the last conflicting dish is removed, its replacement
@@ -546,6 +569,17 @@ export function edit(s: any, a: any) {
     s.restricted = true;
     s.rules = tighten(s.rules, a, s.profile);
     s.paused = true;
+    // A clarification survives reloads and other clients. Only a matching
+    // explicit exclusion or a cart reset can retire it. Keep unrelated holds.
+    if (s.pendingAllergens || a.clarify_allergens) {
+      const pending = new Set<string>([
+        ...(s.pendingAllergens ?? []),
+        ...(a.clarify_allergens ?? []),
+      ]);
+      for (const tag of a.allergens ?? []) pending.delete(norm(tag));
+      if (pending.size) s.pendingAllergens = [...pending];
+      else delete s.pendingAllergens;
+    }
     if (a.unverified_condition) s.conditionHold = true;
     if (a.unverified_exclusion) s.unverified = true;
     if (s.split) {
@@ -704,6 +738,7 @@ export function edit(s: any, a: any) {
     delete s.paused;
     delete s.unverified;
     delete s.conditionHold;
+    delete s.pendingAllergens;
   }
   s.version++;
   delete s.preview;

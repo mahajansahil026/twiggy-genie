@@ -10,6 +10,7 @@
     "test:desktop": "node desktop-test.mjs",
     "test:hindi": "tsx hindi-eval.ts",
     "train:hindi": "tsx hindi-eval.ts --train",
+    "test:allergy": "tsx --test allergy-test.ts",
     "test:decisions": "tsx decision-tests.ts",
     "test:pool": "tsx pool-test.ts",
     "test:context": "tsx context-test.ts",

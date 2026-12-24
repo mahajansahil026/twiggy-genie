@@ -5,7 +5,7 @@ export { model } from "./interpret.js";
 import { extractIntent, editIntent } from "./intent.js";
 import { correction, retain, carryLimits } from "./turn-policy.js";
 import { checkout } from "./checkout.js";
-import { verifySafety } from "./safety-intent.js";
+import { verifySafety, forgetSafety } from "./safety-intent.js";
 import { groupRequest } from "./group-intent.js";
 import { portionEdit, forgetEdits } from "./portion-plan.js";
 import { cartEdit } from "./cart-edits.js";
@@ -36,6 +36,7 @@ const candidates = new Map<string, any>();
 const activity = new Map<string, number>();
 export function forgetSession(session: string) {
   forgetEdits(session);
+  forgetSafety(session);
   activity.delete(session);
   candidates.delete(session);
   swaps.delete(session);
@@ -132,7 +133,14 @@ export async function chat(
   );
   try {
     if (!guestSearch) {
-      const intervention = await verifySafety(t, unknown, call, emit);
+      const intervention = await verifySafety(
+        t,
+        unknown,
+        call,
+        emit,
+        session,
+        /[?？؟…]|\.\s*\./.test(message),
+      );
       if (intervention) {
         pending.delete(session);
         swaps.delete(session);
