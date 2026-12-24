@@ -4,6 +4,14 @@
 
 A simulated food-ordering assistant for six Indian cities. Use the React chat or an authenticated MCP client. All orders stay in the simulation. There is no payment or delivery integration.
 
+## Phase 11 · Final verification
+
+[Submission and walkthrough checklist](PHASE11.md) · [Availability history](https://github.com/mahajansahil026/twiggy-genie/actions/workflows/availability.yml)
+
+Use **Try the demo** with the default ₹500 limit. Send **Order dosa**, **Is that under 250?**, then **How much for two of the same?** The first question compares the existing price with a hypothetical limit. The second quotes two portions. Check the single read-only tool call and unchanged basket. **Yes, but only if it is under 250** instead applies a strict ₹249 maximum and prevents checkout. Clear the cart before testing **Order paneer** followed by **Please, I need dairy-free food**. The restriction invalidates the earlier approval even if delivered after a conversational prefix.
+
+Run `npm run test:phase11` on the sandbox for six read-only quote checks, stop and conditional consent, exclusions, stale approval rejection and a browsing control. The earlier evaluations below retain their measured versions. The running revision is shown separately.
+
 ## Phase 10 · Try a question, an edit and a constraint
 
 [15-minute interview walkthrough](PHASE10-WALKTHROUGH.md) · [Tests and outcomes](reports/phase10/summary.json) · [Measured application](https://github.com/mahajansahil026/twiggy-genie/tree/f6b56cb7823b559696ca6579134ffa189937a092)
@@ -103,7 +111,7 @@ Run `npm run test:understanding` for 30 language and cart checks and `npm run te
 2. Say **make it two**. The cart keeps the permitted quantity. Review the order and explicitly approve it. After delivery, **find my usual** searches for the exact first dish of the latest eligible personal receipt. The result still needs a selection and a fresh preview. The corresponding MCP call is `search_restaurants` with `{"usual":true}`.
 3. Try **डोसा तीन सौ रुपये तक बिना मूंगफली** in a fresh cart. Other supported inputs include **within 15m**, **in a quarter of an hour**, and **I cannot eat peanuts or sesame**. The last example asks for a different request because sesame is unverified.
 
-Run `npm run test:phase6` against the sandbox. The extended lifecycle test observes separate personal and shared orders. Run `npm run check:live` to verify the public frontend, database health, model configuration and recorded evaluation without placing an order. [GitHub Actions](.github/workflows/availability.yml) requests a daily sample at approximately 09:17 IST through 31 January 2027. A successful sample cannot establish continuous uptime. The Eval panel labels the recorded benchmark separately from the current deployment.
+Run `npm run test:phase6` against the sandbox. The extended lifecycle test observes separate personal and shared orders. Run `npm run check:live` to verify the public frontend, database health, model configuration and recorded evaluation without placing an order. [GitHub Actions](.github/workflows/availability.yml) requests four read-only samples daily at approximately 05:47, 11:47, 17:47 and 23:47 IST through 31 January 2027. A successful sample cannot establish continuous uptime. The Eval panel labels the recorded benchmark separately from the current deployment.
 
 ## Phase 5 • Release review
 

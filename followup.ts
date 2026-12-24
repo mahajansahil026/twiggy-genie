@@ -1,6 +1,14 @@
 import { exclusions, normalizeExclusions } from "./restrictions.js";
 import { normalizeBudget, parseMinutes, parsePrice } from "./recovery.js";
 
+// A personal requirement can follow a conversational prefix or a sentence.
+// Keep routing and extraction in agreement, including "dairy-free food".
+export function personalRequirement(t: string) {
+  return /\b(?:i|we) (?:need|require|must have|have to have)\b.*\b(?:free|without|no|exclude|avoid|skip|vegan|jain|vegetarian)\b/.test(
+    t,
+  );
+}
+
 // Only explicit changes to an order. A comparison like “show milder options
 // without dairy” is a search and must not mutate an existing basket.
 export function changeLimits(t: string) {
@@ -33,9 +41,7 @@ export function changeLimits(t: string) {
       text,
     );
   const personal =
-    /^(?:i|we) (?:need|require|must have)\b.*\b(?:free|without|no|exclude|avoid|skip|vegan|jain|vegetarian)\b/.test(
-      t,
-    ) ||
+    personalRequirement(t) ||
     /\b(?:allerg\w*|intoleran\w*|(?:i|we) (?:cannot|can’t|can't|need to avoid|must avoid|have to avoid))\b/.test(
       t,
     ) ||
@@ -79,7 +85,7 @@ export function changeLimits(t: string) {
     /\b(?:allerg\w*|intoleran\w*|no |avoid |without |free|bina |nahi|exclude |leave out )/.test(
       text,
     );
-  if (!direct && !numeric && !warning && !bound) return;
+  if (!personal && !direct && !numeric && !warning && !bound) return;
   if (
     !direct &&
     !numeric &&

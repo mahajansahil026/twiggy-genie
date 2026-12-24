@@ -15,6 +15,7 @@
     "test:context": "tsx context-test.ts",
     "test:phase9": "tsx phase9-regression.ts",
     "browser:phase10": "node phase10-browser.mjs",
+    "test:phase11": "tsx phase11-test.ts",
     "test:phase10": "tsx phase10-test.ts",
     "eval:phase10": "tsx phase10-eval.ts",
     "eval:phase9": "tsx phase9-eval.ts",

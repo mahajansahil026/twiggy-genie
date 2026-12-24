@@ -3,7 +3,7 @@ import { parsePeople, parsePrice } from "./recovery.js";
 import { findLine } from "./followup.js";
 const simulation = z
   .object({
-    operation: z.enum(["set", "add", "remove", "double", "ask"]),
+    operation: z.enum(["set", "add", "remove", "double", "current", "ask"]),
     portions: z.number().int().min(0).max(100),
     cap: z.number().int().nonnegative().optional(),
     target: z.string().max(80).optional(),
@@ -14,6 +14,22 @@ const numbers = /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b/g;
 // This interpreter has no write capability. Ambiguous quotes must never
 // fall through to "add" parsing. Treat the price in a question as hypothetical.
 export function quotePlan(text: string) {
+  // Answer a question about the existing price without tightening the budget.
+  // A condition ("only if…") must still take the restriction path.
+  if (
+    /^(?:(?:can|could) (?:i|we) afford (?:it|that|this|my cart|this order)|is (?:it|this|that|my cart) (?:within|under) (?:my|our) budget|how much (?:is|does) (?:that|it|this|my cart)(?: cost)?)$/.test(
+      text,
+    )
+  )
+    return simulation.parse({ operation: "current", portions: 0 });
+  const current = text.match(
+    /^(?:(?:can|could) you (?:tell me|check) (?:if|whether)|is|would) (?:that|this|it|(?:my |the )?(?:cart|bill|total|order))(?: be| come to| is)? ((?:under|below|within|at most|less than|up to) (?:₹\s*|rs\.? ?|inr )?\d+(?:\.\d+)?(?: rupees)?)(?: in total| altogether)?$/,
+  );
+  if (current) {
+    const cap = parsePrice(current[1]);
+    if (cap != null && cap >= 0)
+      return simulation.parse({ operation: "current", portions: 0, cap });
+  }
   if (
     !/^(?:(?:can|could|would) you (?:please )?tell me )?(?:how much|price for|quote for|what if|what would|what(?:'s| is) the total|(?:can|could) (?:we|i) (?:afford|get)|would .+ fit |if i |if we )/.test(
       text,
@@ -33,6 +49,8 @@ export function quotePlan(text: string) {
   )
     return;
   const q = text
+    .replace(/\bof (?:the )?same(?: dish| item)?(?= cost| in total|$)/, "")
+    .trim()
     .replace(/\b(?:a pair|a second one)\b/g, "two")
     .replace(/\banother one\b/g, "one more");
   const pricing = q.match(
@@ -81,6 +99,24 @@ export function quote(
   if (!cart.lines.length) return ask("Which dish should I price first?");
   if (cart.split || cart.groupLocked !== undefined || cart.hold)
     return "Please resolve the hold or finish the shared or split meal before comparing personal portions. Nothing changed.";
+  if (plan.operation === "current") {
+    const ceiling = plan.cap ?? cart.limits.cap;
+    const room = ceiling - cart.total;
+    emit({ decision: "quote" });
+    return (
+      (room < 0 ? "No. " : "Yes. ") +
+      "Your cart is ₹" +
+      cart.total +
+      (room === 0
+        ? ", exactly at"
+        : ", ₹" + Math.abs(room) + (room < 0 ? " over" : " below")) +
+      " the ₹" +
+      ceiling +
+      " maximum. Your saved cart limit is still ₹" +
+      cart.limits.cap +
+      "."
+    );
+  }
   const line = plan.target
     ? findLine(cart.lines, plan.target)
     : cart.lines.length === 1

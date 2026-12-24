@@ -5,9 +5,9 @@ on:
     branches: [main]
     paths: ['check-live.mjs', '.github/workflows/availability.yml']
   schedule:
-    # Approximately 09:17 in India. Cron has no year field, so guard it below.
-    - cron: '47 3 23-31 12 *'
-    - cron: '47 3 * 1 *'
+    # Four read-only samples daily through 31 January. No year field in cron.
+    - cron: '17 0,6,12,18 23-31 12 *'
+    - cron: '17 0,6,12,18 * 1 *'
 permissions:
   contents: read
 jobs:
@@ -29,4 +29,10 @@ jobs:
         with:
           node-version: 24
       - if: steps.window.outputs.active == 'true'
-        run: node check-live.mjs
+        run: |
+          node check-live.mjs
+          echo "Public app, database, report and access checks passed at $(date -u)." >> "$GITHUB_STEP_SUMMARY"
+      - if: failure()
+        run: |
+          echo "::error::Check the Railway service, plan and remaining usage, then the Neon project. Verify the original public domain after recovery."
+          echo "See [recovery steps](https://github.com/$GITHUB_REPOSITORY/blob/main/PHASE11.md#hosting-and-recovery)." >> "$GITHUB_STEP_SUMMARY"

@@ -9,7 +9,7 @@ import { verifySafety } from "./safety-intent.js";
 import { groupRequest } from "./group-intent.js";
 import { portionEdit, forgetEdits } from "./portion-plan.js";
 import { cartEdit } from "./cart-edits.js";
-import { changeLimits } from "./followup.js";
+import { changeLimits, personalRequirement } from "./followup.js";
 import { suggestedSort } from "./rank.js";
 import { normalizeTurn, orderBy, refine, comparison } from "./dialogue.js";
 import { focus } from "./focus.js";
@@ -164,6 +164,7 @@ export async function chat(
     }
     const estimate =
       !guestSearch &&
+      !personalRequirement(t) &&
       !/\b(?:avoid|without|no |skip|allerg\w*|exclude|intoleran\w*|bina|nahi|only if|provided)\b/.test(
         t,
       ) &&
@@ -236,7 +237,7 @@ export async function chat(
       return "Use + on a dish to add one portion to the shared cart. Leave guest mode for your own checkout.";
     }
     const decline =
-      /^(?:no|stop|cancel|nahi|no thanks|none|neither|no thank you|cancel checkout|stop checkout|not now|don't order|do not order)$/.test(
+      /^(?:no|stop|cancel|nahi|no thanks|none|neither|no thank you|cancel checkout|stop checkout|not now|(?:please )?(?:don't|do not) (?:order|place (?:it|the order)|confirm|check out)(?: yet)?|wait|hold on)$/.test(
         t,
       );
     if (!guestSearch && (uncertain || (decline && !previous?.dessert))) {
@@ -315,7 +316,8 @@ export async function chat(
       !decline &&
       (conditional ||
         !catalogueQuery(t) ||
-        /\b(?:(?:i|we) (?:need|require|must have)\b.*\b(?:free|without|no|exclude|avoid|skip|vegan|jain|vegetarian)|need to avoid|have to avoid|must avoid|allerg\w*|intoleran(?:t|ce))\b/.test(
+        personalRequirement(t) ||
+        /\b(?:need to avoid|have to avoid|must avoid|allerg\w*|intoleran(?:t|ce))\b/.test(
           t,
         ) ||
         /^(?:avoid|exclude|no|without|leave out) /.test(t) ||
