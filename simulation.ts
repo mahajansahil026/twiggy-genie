@@ -3,7 +3,15 @@ import { parsePeople, parsePrice } from "./recovery.js";
 import { findLine } from "./followup.js";
 const simulation = z
   .object({
-    operation: z.enum(["set", "add", "remove", "double", "current", "ask"]),
+    operation: z.enum([
+      "set",
+      "add",
+      "remove",
+      "double",
+      "current",
+      "second",
+      "ask",
+    ]),
     portions: z.number().int().min(0).max(100),
     cap: z.number().int().nonnegative().optional(),
     target: z.string().max(80).optional(),
@@ -23,7 +31,7 @@ export function quotePlan(text: string) {
   )
     return simulation.parse({ operation: "current", portions: 0 });
   const current = text.match(
-    /^(?:(?:can|could) you (?:tell me|check) (?:if|whether)|is|would) (?:that|this|it|(?:my |the )?(?:cart|bill|total|order))(?: be| come to| is)? ((?:under|below|within|at most|less than|up to) (?:₹\s*|rs\.? ?|inr )?\d+(?:\.\d+)?(?: rupees)?)(?: in total| altogether)?$/,
+    /^(?:(?:can|could) you (?:tell me|check) (?:if|whether)|is|would) (?:that|this|it|(?:my |the )?(?:cart|bill|total|order))(?: be| come to| is)? ((?:under|below|within|at most|less than|up to) (?:₹\s*|rs\.? ?|inr )?\d+(?:\.\d+)?(?: rupees)?)(?: in total| altogether)?(?:,? (?:including|with) (?:delivery(?: fees?| charges?)?|all fees|everything))?$/,
   );
   if (current) {
     const cap = parsePrice(current[1]);
@@ -48,6 +56,21 @@ export function quotePlan(text: string) {
     )
   )
     return;
+  // "A second dosa" is a proposed total of two. Keep an unknown
+  // dish name so that a different line cannot be priced by accident.
+  const second = text.match(
+    /^(?:(?:can|could|would) you (?:please )?tell me )?how much(?: more| extra)? would a second ([a-z -]+?) cost$/,
+  );
+  if (second) {
+    const target = second[1];
+    if (target.length > 80)
+      return simulation.parse({ operation: "ask", portions: 0 });
+    return simulation.parse({
+      operation: "second",
+      portions: 2,
+      target: /^(?:one|portion|serving)$/.test(target) ? undefined : target,
+    });
+  }
   const q = text
     .replace(/\bof (?:the )?same(?: dish| item)?(?= cost| in total|$)/, "")
     .trim()
@@ -114,7 +137,7 @@ export function quote(
       ceiling +
       " maximum. Your saved cart limit is still ₹" +
       cart.limits.cap +
-      "."
+      ". The simulation adds no delivery fee."
     );
   }
   const line = plan.target
@@ -125,6 +148,12 @@ export function quote(
   if (!line)
     return ask(
       "Which cart item should I price? Try ‘How much for two of the first one?’",
+    );
+  if (plan.operation === "second" && line.quantity !== 1)
+    return ask(
+      "There are already " +
+        line.quantity +
+        " portions. How many should I price in total?",
     );
   const n =
     plan.operation === "double"
@@ -174,6 +203,9 @@ export function quote(
     line.name +
     " would bring the cart to ₹" +
     total +
+    (plan.operation === "second"
+      ? " (₹" + (total - cart.total) + " more)"
+      : "") +
     " • " +
     eta +
     " min. " +

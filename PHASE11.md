@@ -24,6 +24,19 @@ Use the first 15 minutes as a timed practice session. Leave up to five minutes f
 
 The normal simulated lifecycle takes about a minute. Demonstrate cancellation on a **separate** order while still placed or accepted. For group planning, use the [four-diner example](PHASE9-WALKTHROUGH.md). A vegetarian host cannot admit a chicken dish.
 
+### Four fixes you can demonstrate in two minutes
+
+Start with an empty cart, a vegetarian profile in Bengaluru and a ₹1,000 budget. Send **Order dosa**. Explain each difference using the cart and the tool trace.
+
+| Say this | What went wrong before | What to show now |
+|---|---|---|
+| Is that under 250 rupees, including delivery? | The fee qualifier caused a question to tighten the saved budget. | [Quote handling](simulation.ts) uses only `view_cart`. The simulation adds no fee. ₹272 is ₹23 above the strict maximum of ₹249. The saved limit remains ₹1,000. |
+| How much more would a second dosa cost? | The chat started a new search. | ₹272 extra, ₹544 total, one real portion. If two already exist, Genie asks what quantity to price. An unknown name cannot silently select a different item. |
+| Make it two → Just kidding, go back to one | The correction left two portions in the basket. | [Portion handling](portion-plan.ts) sets one portion and requires a fresh review. An old approval fails. A tentative question leaves the quantity unchanged. |
+| 250 is my hard stop → Review → yes | The numeric cap was missed and a later approval could order over budget. | [Budget parsing](recovery.ts) treats ₹250 as inclusive. The ₹22 excess pauses checkout. The [test](phase11-test.ts) also tries the obsolete confirmation directly. |
+
+The interview may ask why a question clears chat consent but leaves cart data intact. Chat consent determines whether the next message can authorize an order. Cart limits determine which orders the database allows. An explicit restriction or quantity edit changes the cart version and invalidates the old receipt.
+
 ## 3. Practice the hard questions
 
 **Why is the confirmation ID in code?** A model can misunderstand a conditional yes. A server-side preview binds the receipt to the authenticated account and current basket. Under a database lock, placement checks the stored hash, current receipt and five-minute expiry. The ID is consumed on placement. Outside Genie a third-party assistant must still ask the human.

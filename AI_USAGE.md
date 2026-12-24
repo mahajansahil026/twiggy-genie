@@ -4,6 +4,8 @@
 
 Codex helped exercise the release using synthetic accounts, investigate additional conversational failures, write [regression tests](phase11-test.ts), verify the linked hosting services and prepare the [rehearsal](PHASE11.md). It also updated the scheduled public availability checks. Phase 11 changed intent routing, quote handling and refusal recognition. The original model weights remain in use. Verify the actual runs and personally rehearse the code paths before submitting.
 
+For the final maintenance pass, Codex reproduced four failures using separate test users and edited the budget parser, quote interpreter and portion grammar. Tests cover inclusive and strict prices, named and ambiguous lines, stale approvals, conditional consent and a tentative correction. The same model weights and catalogue remain in use. These phrases are now regression cases.
+
 ## Phase 10
 
 Codex assisted with the benchmark, implementation, browser checks, evaluation, deployment and rehearsal notes. The agent retained FLAN-T5, MiniLM and the existing Hindi classifier. The change adds contrast examples and deterministic interpretation, validation and routing. No new foundation model training or hosted model API was used. MiniLM cannot set a budget, approve a cart or authorize an order.

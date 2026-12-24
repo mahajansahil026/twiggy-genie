@@ -28,7 +28,7 @@ const numeral = (s: string) => parsePeople("for " + s);
 function plan(text: string): Plan | undefined {
   const s = text
     .replace(
-      /^(?:(?:actually|please|sorry|wait|no wait|instead|on second thought|just|hey|yes but|yes, but)[, ]+|(?:could|can|would) you )+/,
+      /^(?:(?:actually|please|sorry|wait|no wait|instead|on second thought|just kidding|just|hey|yes but|yes, but)[, ]+|(?:could|can|would) you )+/,
       "",
     )
     .replace(/,? (?:please|thanks|instead)$/, "")
@@ -84,7 +84,7 @@ function plan(text: string): Plan | undefined {
   );
   if (amended) return make("set", numeral(amended[2]));
   const conditionalEdit = core.match(
-    new RegExp("^make (?:it|that) " + amount + "(?: first)?$"),
+    new RegExp("^(?:make (?:it|that)|go back to) " + amount + "(?: first)?$"),
   );
   if (conditionalEdit) return make("set", numeral(conditionalEdit[1]));
   if (

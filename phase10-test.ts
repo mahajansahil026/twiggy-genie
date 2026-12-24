@@ -76,6 +76,14 @@ const pair = {
 const check = (q: string) => quote(pair, quotePlan(q)!, () => {});
 assert.match(check("how much for two"), /which cart item/i);
 assert.match(check("how much for two of the first one"), /₹654/);
+assert.match(
+  check("how much more would a second idli cost"),
+  /₹492.*₹110 more/,
+);
+assert.match(
+  check("how much more would a second one cost"),
+  /which cart item/i,
+);
 const a = await fresh(profile),
   b = await fresh(profile);
 const rate = async (vote: string, id?: string) =>

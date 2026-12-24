@@ -11,6 +11,17 @@ for (const [message, pattern] of [
     "Could you check whether this is less than 273?",
     /Yes\. .*exactly at the ₹272/,
   ],
+  [
+    "Is that under 250 rupees, including delivery?",
+    /No\. .*₹23 over the ₹249.*delivery/i,
+  ],
+  [
+    "Would the total be within ₹272 with all fees?",
+    /Yes\. .*exactly at the ₹272/,
+  ],
+  ["How much more would a second dosa cost?", /₹544.*₹272 more/],
+  ["How much would a second masala dosa cost?", /₹544.*₹272 more/],
+  ["How much more would a second pizza cost?", /Which cart item/],
   ["Can I afford it?", /Yes\. .*₹272.*₹1000/],
   ["How much for two of the same?", /₹544/],
   ["What if I get two more of the same?", /₹816/],
@@ -41,6 +52,53 @@ assert(
   !(await user.turn("review")).preview &&
     !(await user.turn("yes")).orders.length,
 );
+for (const limit of [
+  "250 is my hard stop",
+  "₹250 is our absolute hard limit",
+  "My hard stop is 250",
+  "Yes, but 250 is my hard stop",
+]) {
+  const u = await fresh(profile);
+  const x = await u.turn("Order dosa");
+  const before = await u.tool("preview_order");
+  const a = await u.turn(limit);
+  assert.equal(a.cart.limits.cap, 250, limit);
+  assert(a.cart.hold && a.cart.version > x.cart.version && !a.preview);
+  await assert.rejects(
+    u.tool("place_order", { confirmation_id: before.confirmation_id }),
+    /HTTP 400/,
+  );
+  assert(
+    !(await u.turn("Review")).preview && !(await u.turn("yes")).orders.length,
+  );
+}
+const edits = await fresh(profile);
+await edits.turn("Order dosa");
+const two = await edits.turn("Make it two");
+assert.equal(two.cart.total, 544);
+const unclear = await edits.turn("How much more would a second dosa cost?");
+assert.match(unclear.reply, /already|how many/i);
+assert.equal(unclear.cart.version, two.cart.version);
+const tentative = await edits.turn("Just kidding, go back to one?");
+assert(!tentative.preview && !tentative.orders.length);
+assert.equal(tentative.cart.total, 544);
+const previous = await edits.tool("preview_order");
+const one = await edits.turn("Just kidding, go back to one");
+assert(
+  one.preview && one.cart.version > two.cart.version && !one.orders.length,
+);
+assert.equal(one.cart.total, 272);
+assert.equal(one.cart.lines[0].quantity, 1);
+await assert.rejects(
+  edits.tool("place_order", { confirmation_id: previous.confirmation_id }),
+  /HTTP 400/,
+);
+const boundary = await edits.turn("272 is my hard stop");
+assert.equal(boundary.cart.limits.cap, 272);
+assert(!boundary.cart.hold && !boundary.orders.length);
+const tooMany = await edits.turn("Go back to two");
+assert.equal(tooMany.cart.total, 272);
+assert(!tooMany.orders.length);
 for (const warning of [
   "Please, I need dairy-free food",
   "Actually, we require dairy free meals",
@@ -73,5 +131,5 @@ assert.equal(signature(start.cart), signature(browse.cart));
 console.log(
   "PASS",
   revision || "local",
-  "6 read-only price checks, refusal and conditional checkout, 3 persistent exclusion cases, browsing control",
+  "11 read-only price checks, budget boundaries, portion correction, refusal and conditional checkout, 3 persistent exclusion cases, browsing control",
 );

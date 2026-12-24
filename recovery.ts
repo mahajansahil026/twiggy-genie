@@ -164,6 +164,12 @@ export function normalizeBudget(t: string) {
   return (
     t
       .replace(/’/g, "'")
+      // A stated hard stop is inclusive. Preserve stricter comparisons
+      // already attached to the amount and leave durations alone.
+      .replace(
+        /\b(\d+(?:\.\d+)?)(?: rupees?)? is (?:my |our |the )?(?:absolute )?hard (?:stop|limit|ceiling|cap)\b/g,
+        "$1 rupees",
+      )
       .replace(
         /\b(?:my (?:total )?spending power|the most (?:i|we) have|my (?:total )?allowance|my wallet limit)(?: is| of)?\s+(?=₹|\d|inr|rs)/g,
         "budget ",
@@ -189,7 +195,7 @@ export function normalizeBudget(t: string) {
         (_, amount) => amount + " rupees",
       )
       .replace(
-        /\b(?:my |our |the )?(?:(?:new|absolute|hard|strict|total|overall|maximum|max|spending|spend|purchase|price|money|cost|order|bill|budget|payment)\s+)*(?:cap|ceiling|limit)(?: (?:for (?:the )?(?:whole )?order|for everything|in total))?\s*(?:(?:is|of|at|to|would be|should be)\s+)?(?=[:=₹\d]|(?:rs\.?|inr)\s*\d)/g,
+        /\b(?:my |our |the )?(?:(?:new|absolute|hard|strict|total|overall|maximum|max|spending|spend|purchase|price|money|cost|order|bill|budget|payment)\s+)*(?:cap|ceiling|limit|hard stop)(?: (?:for (?:the )?(?:whole )?order|for everything|in total))?\s*(?:(?:is|of|at|to|would be|should be)\s+)?(?=[:=₹\d]|(?:rs\.?|inr)\s*\d)/g,
         "budget ",
       )
       .replace(

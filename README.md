@@ -10,7 +10,9 @@ A simulated food-ordering assistant for six Indian cities. Use the React chat or
 
 Use **Try the demo** with the default ₹500 limit. Send **Order dosa**, **Is that under 250?**, then **How much for two of the same?** The first question compares the existing price with a hypothetical limit. The second quotes two portions. Check the single read-only tool call and unchanged basket. **Yes, but only if it is under 250** instead applies a strict ₹249 maximum and prevents checkout. Clear the cart before testing **Order paneer** followed by **Please, I need dairy-free food**. The restriction invalidates the earlier approval even if delivered after a conversational prefix.
 
-Run `npm run test:phase11` on the sandbox for six read-only quote checks, stop and conditional consent, exclusions, stale approval rejection and a browsing control. The earlier evaluations below retain their measured versions. The running revision is shown separately.
+For the final fixes, start with a ₹1,000 budget and **Order dosa**. Ask **Is that under 250 rupees, including delivery?** and **How much more would a second dosa cost?** The ₹272 item stays in the cart. The quote shows ₹272 extra and ₹544 total. Send **Make it two**, then **Just kidding, go back to one**. Check the new ₹272 preview. Send **250 is my hard stop**. This inclusive limit blocks the order by ₹22.
+
+Run `npm run test:phase11` on the sandbox for 11 read-only quote checks, budget boundaries, quantity corrections, refusal, conditional consent, exclusions, stale approval rejection and a browsing control. The earlier evaluations below retain their measured versions. The running revision is shown separately.
 
 ## Phase 10 · Try a question, an edit and a constraint
 
