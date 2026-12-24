@@ -28,7 +28,9 @@ import {
 import { run, specs, cart, edit, compareGroup, guestList } from "./commerce.js";
 import { encoderPool, decoderPool } from "./inference-pool.js";
 import { chat, port, model, currentPreview, forgetSession } from "./agent.js";
+import { authRoutes, authLimit, configureIngress } from "./auth-limit.js";
 const app = express();
+configureIngress(app, process.env);
 app.disable("x-powered-by");
 app.use(express.json({ limit: "64kb" }));
 app.use((req, res, next) => {
@@ -148,10 +150,7 @@ app.get("/health", async (_, res) => {
 });
 const attempts = new Map<string, number>();
 setInterval(() => attempts.clear(), 60000).unref();
-app.post(["/api/eval/token", "/api/signup", "/api/login"], async (req, res) => {
-  const ip = req.ip || "";
-  attempts.set(ip, (attempts.get(ip) || 0) + 1);
-  if (attempts.get(ip)! > 120) return res.sendStatus(429);
+app.post(authRoutes, authLimit(), async (req, res) => {
   let owner = secret(),
     email: string | null = null,
     pass: string | null = null;

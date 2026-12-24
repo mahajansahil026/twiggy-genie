@@ -157,6 +157,14 @@ A request with `personalized: true` retrieves up to ten completed, uncancelled, 
 
 The profile uses a text address for display. ETA uses provided coordinates or a city mean. No geocoding runs. Prices are integer INR and the simulation adds no fees. Parallel preparation uses maximum prep time plus rounded-up travel at 20 km/h over Haversine distance. Closing status uses is_open. Status advances every 15 seconds from the persisted placement time. Cancellation is terminal and permitted during the first two stages.
 
+## Authentication request limits
+
+[The middleware](auth-limit.ts) shares a 120-request, one-minute window across signup, login and evaluation token creation for each normalized IP. Chat still has a separate per-account limit. These counters live in a single process. Users behind one NAT can share an IP, and multiple replicas would need a shared counter.
+
+Direct connections use the socket peer. Leave `TRUST_RAILWAY_EDGE=0` unless the only public entry is Railway's HTTPS edge and **every** private caller is trusted. Check for TCP proxies and other services before enabling it. For that isolated deployment, set `TRUST_RAILWAY_EDGE=1` in the Railway service and deploy. The platform must also supply `RAILWAY_SERVICE_ID`. The application discards the incoming forwarded chain, validates one edge-provided `X-Real-IP` and supplies that address to [Express with one trusted hop](https://expressjs.com/en/guide/behind-proxies/). Missing or malformed addresses fail closed on authentication routes.
+
+[Railway's header reference](https://docs.railway.com/networking/public-networking/specs-and-limits) describes the client address. [Railway's explanation of ingress](https://station.railway.com/questions/asp-net-core-10-secure-forwarded-heade-506a954b) covers header replacement and the private-network exception. A header alone cannot establish that a request crossed the public edge. Disable this mode before allowing untrusted direct ingress. Run `npm run test:auth-limit` for direct and simulated edge tests. The test-only server echoes the selected address. The public app does not.
+
 ## Authorization and consistency
 
 Every protected request resolves a bearer digest to an account. Tools take no owner argument. The evaluation endpoint creates a new isolated identity on every call. A group invite grants one add operation per request and no host read or checkout access. The guest and host profiles must both permit that item. The planner finds cheapest eligible portions at a common restaurant, and flags carts above the host cap.

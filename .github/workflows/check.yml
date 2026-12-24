@@ -15,6 +15,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run typecheck && npm run model && npm run build
       - run: npm run policy && npm run test:pool
+      - run: npm run test:auth-limit
       - run: npm run test:resilience
       - name: Check conversations, sample tasks and synthetic requests on isolated databases
         run: |
