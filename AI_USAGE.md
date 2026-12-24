@@ -1,8 +1,12 @@
 # AI usage log
 
+## Maintenance after peer review
+
+Codex reproduced a Hinglish dairy warning on the earlier public deployment through review, wrote failing tests, and helped implement versioned allergy clarification, opt-in Railway proxy handling and the conversation scorer. The new regression utterances and scorer checks are synthetic. The blank collection form requires human labels. No results from new human speakers were collected in this pass. Codex also reorganized the source, tests, web app and documentation, updated their build paths and added the selected MIT license for original code. The new code was tested locally. The public health log check verified the edge source address type, while proxy header handling was tested with a local HTTP fixture.
+
 ## Phase 11
 
-Codex helped exercise the release using synthetic accounts, investigate additional conversational failures, write [regression tests](phase11-test.ts), verify the linked hosting services and prepare the [rehearsal](PHASE11.md). It also updated the scheduled public availability checks. Phase 11 changed intent routing, quote handling and refusal recognition. The original model weights remain in use. Verify the actual runs and personally rehearse the code paths before submitting.
+Codex helped exercise the release using synthetic accounts, investigate additional conversational failures, write [regression tests](tests/phase11-test.ts), verify the linked hosting services and prepare the [rehearsal](docs/PHASE11.md). It also updated the scheduled public availability checks. Phase 11 changed intent routing, quote handling and refusal recognition. The original model weights remain in use. Verify the actual runs and personally rehearse the code paths before submitting.
 
 For the final maintenance pass, Codex reproduced four failures using separate test users and edited the budget parser, quote interpreter and portion grammar. Tests cover inclusive and strict prices, named and ambiguous lines, stale approvals, conditional consent and a tentative correction. The same model weights and catalogue remain in use. These phrases are now regression cases.
 
@@ -10,33 +14,33 @@ For the final maintenance pass, Codex reproduced four failures using separate te
 
 Codex assisted with the benchmark, implementation, browser checks, evaluation, deployment and rehearsal notes. The agent retained FLAN-T5, MiniLM and the existing Hindi classifier. The change adds contrast examples and deterministic interpretation, validation and routing. No new foundation model training or hosted model API was used. MiniLM cannot set a budget, approve a cart or authorize an order.
 
-The 200 synthetic cases were authored in the same development session. Forty were reserved until after initial changes. The first reserved run missed one disclosure and led to an additional regression. The fixed hosted evaluator also stopped assuming every eligible paneer dish costs ₹409. See [Phase 10](PHASE10-WALKTHROUGH.md) for the original miss, setup failures, replays and limitations. Browser tests simulate speech. The builder should verify the demonstrated code paths before attesting to personal understanding.
+The 200 synthetic cases were authored in the same development session. Forty were reserved until after initial changes. The first reserved run missed one disclosure and led to an additional regression. The fixed hosted evaluator also stopped assuming every eligible paneer dish costs ₹409. See [Phase 10](docs/PHASE10-WALKTHROUGH.md) for the original miss, setup failures, replays and limitations. Browser tests simulate speech. The builder should verify the demonstrated code paths before attesting to personal understanding.
 
 ## Phase 8
 
 Codex helped write the fixed multilingual tests, reproduce the four failures, implement the changes, train a small Hindi classifier from public data, run local and hosted checks and prepare the release notes. Claude Desktop acted as an external MCP client in a simulated order on the pre-upgrade service. A second automated journey used the official Inspector CLI. GitHub Actions checks the production container and database separately.
 
-The 200 generated cases were available during tuning. The Hindi model selected regularization on the development split. The score on the public test split counts abstentions as misses. Review the [walkthrough](PHASE8-WALKTHROUGH.md) for the scope of each score. Models assist interpretation and ranking. Server code checks catalogue eligibility, amounts, ownership, versions and confirmation.
+The 200 generated cases were available during tuning. The Hindi model selected regularization on the development split. The score on the public test split counts abstentions as misses. Review the [walkthrough](docs/PHASE8-WALKTHROUGH.md) for the scope of each score. Models assist interpretation and ranking. Server code checks catalogue eligibility, amounts, ownership, versions and confirmation.
 
 ## Phase 9
 
 Codex reproduced four conversational failures and assisted with the TypeScript changes, fixture design, tests, deployment and interview exercises. The four failing tests and a 500-case synthetic matrix were committed locally before the fixes. The public release combines that work. The benchmark was reused for debugging. No new human evaluation or foundation-model training was performed in Phase 9. The 50 exhaustive group checks compare all feasible small assignments against the optimizer. The browser tests exercise editable voice input with simulated events. Physical speech quality is outside that coverage.
 
-The model can suggest a clarification, a food hint or an intent label. Application code validates fields, applies arithmetic and stores constraints. The confirmation path uses authenticated state and deterministic transactions. [Walkthrough and verification](PHASE9-WALKTHROUGH.md).
+The model can suggest a clarification, a food hint or an intent label. Application code validates fields, applies arithmetic and stores constraints. The confirmation path uses authenticated state and deterministic transactions. [Walkthrough and verification](docs/PHASE9-WALKTHROUGH.md).
 
 ## Phase 7
 
-Codex helped reproduce four failures, split the interpreter, write adversarial conversations and build a small intent classifier, desktop adapter and client tests. The initial rules and prototype model scored 30/54 on an external intent test. That aggregate result motivated training a linear head on the separate train split. Hyperparameters were selected using development loss. The retest used the same 54 examples, so the score is a comparative measurement. No test prompts were copied into rules or prompts. The decoder and classifier cannot generate a valid approval. Review the [evidence and limitations](PHASE7-WALKTHROUGH.md) before the interview.
+Codex helped reproduce four failures, split the interpreter, write adversarial conversations and build a small intent classifier, desktop adapter and client tests. The initial rules and prototype model scored 30/54 on an external intent test. That aggregate result motivated training a linear head on the separate train split. Hyperparameters were selected using development loss. The retest used the same 54 examples, so the score is a comparative measurement. No test prompts were copied into rules or prompts. The decoder and classifier cannot generate a valid approval. Review the [evidence and limitations](docs/PHASE7-WALKTHROUGH.md) before the interview.
 
 ## Consent and replacement review
 
-Codex tested ambiguous approval language, pre-cart restrictions and named swaps in the simulator. “Yes?” originally became affirmative after punctuation normalization. A request to replace paneer with dosa could match the original ingredient. A standalone milk restriction was lost after an unrelated turn. The fixes check the original message, search the replacement phrase and save order limits in the commerce layer. [Twenty regression cases](checkout-tests.ts) inspect persisted state and use an independent MCP client to test rejection. The browser suite exercises reload, approval and the replacement control. The externally supplied sample cases and grading logic were left unchanged.
+Codex tested ambiguous approval language, pre-cart restrictions and named swaps in the simulator. “Yes?” originally became affirmative after punctuation normalization. A request to replace paneer with dosa could match the original ingredient. A standalone milk restriction was lost after an unrelated turn. The fixes check the original message, search the replacement phrase and save order limits in the commerce layer. [Twenty regression cases](tests/checkout-tests.ts) inspect persisted state and use an independent MCP client to test rejection. The browser suite exercises reload, approval and the replacement control. The externally supplied sample cases and grading logic were left unchanged.
 
 ## Follow-up and checkout audit
 
 Codex reproduced a stale checkout path after a new allergy disclosure, proposed a server-side hold, implemented the UI and MCP changes, and wrote regression tests. The initial parser also misclassified a broad Jain food search as an update. The full sample run caught five regressions. The corrected branch treats general food requests as searches and has a dedicated test. The supplied evaluator and catalogue stayed unchanged.
 
-For the walkthrough, trace one restriction from `followup.ts` through `agent.ts` to the locked edit and approval checks in `commerce.ts`. Use `updates.ts` to show rejection of an old MCP confirmation and acceptance of a fresh preview after correction.
+For the walkthrough, trace one restriction from `src/agent/followup.ts` through `src/agent/agent.ts` to the locked edit and approval checks in `src/commerce/commerce.ts`. Use `tests/updates.ts` to show rejection of an old MCP confirmation and acceptance of a fresh preview after correction.
 
 ## Language and feasibility audit
 
@@ -90,9 +94,9 @@ Codex tested variations on clarifying questions, multilingual exclusions, short 
 
 ## Model experiments and instrumentation
 
-Codex helped create [240 synthetic scenarios](blind-cases.ts) before changing the interpreter. The runner uses distinct accounts and checks stored state. The authors examined misses after the first runs, adjusted descriptors and ambiguity handling, and reran the same prompts. These are development cases with repeated templates. They cannot establish generalization to hidden tests. The 40 supplied tasks and their expected results were left intact.
+Codex helped create [240 synthetic scenarios](tests/blind-cases.ts) before changing the interpreter. The runner uses distinct accounts and checks stored state. The authors examined misses after the first runs, adjusted descriptors and ambiguity handling, and reran the same prompts. These are development cases with repeated templates. They cannot establish generalization to hidden tests. The 40 supplied tasks and their expected results were left intact.
 
-Codex assisted with the retrieval and decoder comparison, a private timing view, recommendation scoring, outage injection in an isolated database, browser checks and bounded load tests. The earlier model prompts sometimes selected the wrong label. Near ties now remain visible for the customer to choose. A separate regression confused two milk desserts. The final test checks the ambiguity against both the existing language cases and the new scenarios. For rehearsal, use [the interview guide](AI-ENGINEERING.md) and inspect the linked code before making any authorship declaration.
+Codex assisted with the retrieval and decoder comparison, a private timing view, recommendation scoring, outage injection in an isolated database, browser checks and bounded load tests. The earlier model prompts sometimes selected the wrong label. Near ties now remain visible for the customer to choose. A separate regression confused two milk desserts. The final test checks the ambiguity against both the existing language cases and the new scenarios. For rehearsal, use [the interview guide](docs/AI-ENGINEERING.md) and inspect the linked code before making any authorship declaration.
 
 ## Cross-phase audit
 

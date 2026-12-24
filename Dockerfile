@@ -2,8 +2,9 @@ FROM node:24-bookworm-slim
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --ignore-scripts
-COPY model.mjs dataset.ts ./
-RUN npm run model && node --import tsx dataset.ts && chown -R node:node /app/data
+COPY src/agent/model.mjs ./src/agent/
+COPY src/storage/dataset.ts ./src/storage/
+RUN npm run model && node --import tsx src/storage/dataset.ts && chown -R node:node /app/data
 COPY . .
 RUN npm run build && npm run build:server
 USER node

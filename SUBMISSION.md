@@ -1,6 +1,6 @@
 # Twiggy Genie • Final submission
 
-[Phase 11 final rehearsal](PHASE11.md) · [Phase 10 walkthrough](PHASE10-WALKTHROUGH.md) · [Phase 9 walkthrough](PHASE9-WALKTHROUGH.md) · [Phase 8 walkthrough](PHASE8-WALKTHROUGH.md) · [Phase 7 walkthrough](PHASE7-WALKTHROUGH.md) · [Eight engineering decisions](AI-ENGINEERING.md) · [Timed rehearsal](PHASE6-WALKTHROUGH.md) · [Live health](https://twiggy-genie-production-53b1cfae.up.railway.app/health) · [Latest CI](https://github.com/mahajansahil026/twiggy-genie/actions)
+[Phase 11 final rehearsal](docs/PHASE11.md) · [Phase 10 walkthrough](docs/PHASE10-WALKTHROUGH.md) · [Phase 9 walkthrough](docs/PHASE9-WALKTHROUGH.md) · [Phase 8 walkthrough](docs/PHASE8-WALKTHROUGH.md) · [Phase 7 walkthrough](docs/PHASE7-WALKTHROUGH.md) · [Eight engineering decisions](docs/AI-ENGINEERING.md) · [Timed rehearsal](docs/PHASE6-WALKTHROUGH.md) · [Live health](https://twiggy-genie-production-53b1cfae.up.railway.app/health) · [Latest CI](https://github.com/mahajansahil026/twiggy-genie/actions)
 
 ## Copy these two links into the portal
 
