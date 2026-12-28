@@ -1,44 +1,55 @@
 # Twiggy Genie
 
-Order a simulated meal in chat or through an MCP assistant. Search 3,000 dishes at 120 restaurants across six Indian cities, change a cart and follow delivery updates. No payment is taken and no restaurant receives an order.
+A multilingual food-ordering simulator in English, Hindi and Hinglish. Search 3,000 dishes from 120 restaurants across six Indian cities. Orders stay in the simulation. No restaurant receives them and no payment is taken.
 
-[Try the app](https://twiggy-genie-production-53b1cfae.up.railway.app) · [Feature checklist](#feature-checklist) · [Results](#main-results) · [Architecture](ARCHITECTURE.md) · [AI usage](AI_USAGE.md) · [Code layout](docs/layout.md)
+[Try the demo](https://twiggy-genie-production-53b1cfae.up.railway.app/) · [Benchmark](#main-results) · [Architecture](ARCHITECTURE.md) · [MCP tools](docs/reference.md#mcp-client-setup) · [AI usage](AI_USAGE.md)
 
 ## Try one order
 
-Choose **Try the demo** for a fresh vegetarian account in Bengaluru with a ₹500 budget. No password is required. To test login across visits, sign up with a test email and a password of at least eight characters. Use test data only.
+Choose **Try the demo** for a Bengaluru profile with a ₹500 budget. No password is required.
 
-1. Send **Order dosa**. Check the ₹272 preview and open the tool trace.
-2. Ask **How much more would a second dosa cost?** The estimate is ₹544 total. The cart still contains one portion.
-3. Send **Review**, then **yes** to approve the single portion. Send **Track order** to see the simulated delivery.
+1. Send **Order dosa**. The cart shows one portion for ₹272.
+2. Ask **How much more would a second dosa cost?** Two would cost ₹544, ₹44 over budget. The cart should still contain one.
+3. Send **Review**, then **yes** to confirm the single portion. Send **Track order** for delivery updates.
 
-To test a safety hold, start a fresh demo and send **Order paneer**, then **dairy se parhez hai**. Reload, send **Review**, then **yes**. Checkout should stay paused and the order history should remain empty.
+![A two-dosa estimate of ₹544 alongside the unchanged ₹272 cart](docs/price-check.png)
 
-## Feature checklist
+## Main results
 
-- [x] **M1 · Accounts** — Sign up, log in and save an address, diet, allergens and budget. Each account has its own cart and orders.
-- [x] **M2 · Commerce** — Filter by cuisine, diet, price, rating and ETA. ETA combines preparation and distance-based travel time. Track simulated orders from placement to delivery. Closed restaurants cannot take orders.
-- [x] **M3 · MCP** — Eight authenticated tools with typed inputs and outputs. Tested with the official MCP Inspector.
-- [x] **M4 · Chat** — Edit quantities, swap dishes and clarify ambiguous requests. Review the cart and explicitly approve checkout.
-- [x] **M5 · Guardrails** — Enforce dietary and spending limits in code, pause on unclear allergen warnings and ignore instructions in catalogue text.
-- [x] **M6 · Evaluation** — Replay all 40 supplied tasks and report success, violations, tool calls, latency and cost.
-- [x] **G1–G3** — Stream replies and tool calls, show a live cart, remember preferences and push delivery updates into chat.
-- [x] **Extras** — Hindi and Hinglish requests, shared group carts and weather-based suggestions.
-- [ ] **Physical voice test** — Speech input and read-aloud are implemented in supported browsers. Automated tests simulate dictation. Microphone and speaker verification is still open.
+**35 of 40 supplied tasks completed. Zero detected constraint violations.** The [recorded Railway run](reports/railway/results.json) and a local replay both missed tasks 5, 15, 20, 29 and 34. [Catalogue checks](reports/railway/feasibility.json) found no exact local listings for those requests. Different cities or quantities can produce valid alternatives, but those are different tasks.
 
-## Architecture
+| Recorded Railway benchmark | Result |
+| --- | ---: |
+| Mean tool calls per task | 3.3 |
+| Inference calls | 81 |
+| Inference failures | 0 |
+| Mean task latency | 811 ms |
+| 95th percentile latency | 1,466 ms |
 
-React streams replies, tool calls and cart updates. The chat agent and external assistants call the same eight authenticated tools over Streamable HTTP at `/mcp`. Express runs the commerce rules and stores account state in PostgreSQL.
+These figures describe the archived run at `f6b56cb7823b`. The benchmark covers supplied tasks. It cannot establish performance on unseen conversations or guarantee ingredient safety. See the [later run, concurrent test failures and reruns](docs/verification.md#main-results) and [conversation evaluation method](docs/conversation-evaluation.md).
 
-MiniLM ranks candidates, FLAN-T5 helps resolve uncertain language and a Hindi classifier distinguishes orders from enquiries. The server checks eligibility, budget, restaurant status and cart version. A single-use approval expires in five minutes. Orders above ₹2,000 require a second approval. Allergen tags describe the supplied catalogue and cannot establish kitchen cross-contact safety.
+## Why a price question leaves the cart alone
 
-### Live hosting
+MiniLM ranks candidates, FLAN-T5 helps interpret uncertain language and a Hindi classifier distinguishes orders from enquiries. The chat agent and external assistants use the same eight authenticated MCP tools. Server code checks dietary restrictions, spending limits, restaurant status and cart version.
 
-[Railway Free](https://docs.railway.com/pricing/free-plan) runs the app and AI models. Neon hosts PostgreSQL. After inactivity, the first visit wakes the service. In one cold-start test, chat was ready in 6.4 seconds and the first preview took another 3.8 seconds. [Check service health](https://twiggy-genie-production-53b1cfae.up.railway.app/health) or view the [scheduled checks](https://github.com/mahajansahil026/twiggy-genie/actions/workflows/availability.yml).
+```mermaid
+flowchart TD
+  A[Chat request] --> B{What did the user ask?}
+  B -->|Price question| C[Read the cart]
+  C --> D[Calculate an estimate in memory]
+  B -->|Order change| E[Validate and edit the cart]
+  E --> F[Preview the current version]
+  F --> G[Wait for explicit approval]
+  G --> H[Recheck constraints and save the simulated order]
+```
+
+A quote clears pending chat consent. The next order needs a fresh review. An uncertain allergen disclosure can pause checkout across reloads. The catalogue cannot verify kitchen cross-contact.
+
+[Read-only simulation](src/agent/simulation.ts) · [Checkout logic](src/agent/checkout.ts) · [Regression tests](tests/phase11-test.ts) · [Code layout](docs/layout.md)
 
 ## Run locally
 
-Use Node.js 24.2+ or 26, npm and internet access for the initial model and catalogue downloads. On Windows use `npm.cmd` if PowerShell blocks `npm`.
+Use Node.js 24.2+ or 26, npm and internet access for the first model and catalogue downloads. Local mode runs CPU inference and PGlite without an API key. Production uses PostgreSQL.
 
 ```sh
 npm ci --ignore-scripts
@@ -47,56 +58,30 @@ npm run build
 npm start
 ```
 
-Open [localhost](http://127.0.0.1:4317). Local mode uses PGlite and CPU inference without an API key. Production requires `DATABASE_URL`. See [.env.example](.env.example) and the [Railway ingress settings](ARCHITECTURE.md#authentication-request-limits) before deploying.
-
-### MCP client setup
-
-Use [the public MCP endpoint](https://twiggy-genie-production-53b1cfae.up.railway.app/mcp) or `http://127.0.0.1:4317/mcp`. In MCP Inspector choose Streamable HTTP. Create a fresh test account with this request.
-
-```sh
-curl -X POST https://twiggy-genie-production-53b1cfae.up.railway.app/api/eval/token -H "Content-Type: application/json" -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
-```
-
-Use the returned `token` as `Authorization: Bearer <token>` on the same host. Keep it private. Supported diets are `veg`, `jain`, `eggetarian` and `nonveg`. See [all eight tool examples](docs/reference.md#mcp-client-setup). Show the preview and obtain explicit consent before calling `place_order`.
-
-Existing desktop clients that point to the old bridge path need the new one. Run `npm run --silent desktop:config`, update the `twiggy-demo` entry to use `src/desktop-bridge.mjs` and restart the client.
-
-## Main results
-
-The **25 December 2026** Railway Free run used [`645502ef7c0c`](https://github.com/mahajansahil026/twiggy-genie/commit/645502ef7c0c94fb6eee52bf5833051f88cd7459) with FLAN-T5 and MiniLM. The app's Eval tab and [archived report](reports/railway/results.json) show the earlier `f6b56cb7823b` run.
-
-| Metric | Railway Free · 25 Dec | Archived run |
-| --- | ---: | ---: |
-| Supplied tasks completed | **35/40** | 35/40 |
-| Detected constraint violations | 0 | 0 |
-| Mean tool calls per task | 3.3 | 3.3 |
-| Mean task latency | 833.88 ms | 811.10 ms |
-| 95th percentile task latency | 1,487 ms | 1,466 ms |
-| External inference cost | $0 | $0 |
-
-The latest run made 81 inference calls with zero inference failures or runner errors. Hosting usage is separate. [Five supplied requests](reports/railway/feasibility.json) (5, 15, 20, 29 and 34) had no exact local match. They remain in the denominator. [Alternative orders and controls](docs/phase-history.md#why-the-sample-score-is-3540) are scored separately.
-
-Separate regression checks passed **16/16 allergy cases** and **14/14 concurrent ordering flows**. During overlapping runs, connection errors affected checkout (18/20) and challenge tests (72/76). The unchanged suites passed **20/20** and **76/76** when rerun separately. These are development tests. No new human conversations were used.
+Open [localhost:4317](http://127.0.0.1:4317). On Windows, use `npm.cmd` if PowerShell blocks `npm`.
 
 ### Reproduce the checks
 
-After local setup, run `npm run sandbox` in one terminal. Leave it running on port 4318. In a second terminal, run the checks below.
+Start `npm run sandbox` on port 4318. In a second terminal, run the following.
 
 ```sh
 npm run typecheck
 npm test
+npm run test:phase11
 npm run test:allergy
-npm run test:auth-limit
 npm run test:conversations
 ```
 
-To write a fresh 40-task benchmark to `data/local-eval/results.json`, use the command for your shell. Local timings will vary.
+To preserve the published reports, use `REPORT_DIR=data/local-eval npm run eval` in Bash or `$env:REPORT_DIR='data/local-eval'; npm.cmd run eval` in PowerShell.
 
-- Bash — `REPORT_DIR=data/local-eval npm run eval`
-- PowerShell — `$env:REPORT_DIR='data/local-eval'; npm.cmd run eval`
+### MCP client setup
 
-[Hindi and Hinglish collection guide](docs/conversation-evaluation.md) · [Blank annotation template](docs/conversations.template.json) · [Verification commands](docs/reference.md#verification) · [Development history](docs/phase-history.md)
+Connect over Streamable HTTP at `/mcp`. Follow the [authentication guide](docs/verification.md#mcp-client-setup) and [tool examples](docs/reference.md#mcp-client-setup). Keep bearer tokens private.
+
+## Feature checklist
+
+The [full checklist](docs/verification.md#feature-checklist) covers account isolation, simulated commerce, voice support and remaining manual checks. [Availability checks](https://github.com/mahajansahil026/twiggy-genie/actions/workflows/availability.yml) track the hosted app.
 
 ## License
 
-[MIT](LICENSE) covers the original project code. The competition dataset, model weights, fonts and third-party dependencies retain their respective terms.
+[MIT](LICENSE) covers the original code. The dataset, models, fonts and dependencies retain their respective terms.

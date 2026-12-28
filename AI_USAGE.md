@@ -1,5 +1,9 @@
 # AI usage log
 
+## Portfolio documentation
+
+Codex reorganized the README and verification notes, checked the recorded evaluation against a local replay and captured the price estimate using the existing browser test. No new human conversations were collected.
+
 ## Maintenance after peer review
 
 Codex reproduced a Hinglish dairy warning on the earlier public deployment through review, wrote failing tests, and helped implement versioned allergy clarification, opt-in Railway proxy handling and the conversation scorer. The new regression utterances and scorer checks are synthetic. The blank collection form requires human labels. No results from new human speakers were collected in this pass. Codex also reorganized the source, tests, web app and documentation, updated their build paths and added the selected MIT license for original code. The new code was tested locally. The public health log check verified the edge source address type, while proxy header handling was tested with a local HTTP fixture.
